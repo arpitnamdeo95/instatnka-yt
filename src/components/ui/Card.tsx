@@ -8,17 +8,14 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({
   children,
   hover = false,
-  glass = false,
   className = "",
   ...props
 }: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-slate-200/80 ${
-        glass ? "glass-card" : "bg-white"
-      } shadow-sm ${
+      className={`rounded-2xl border border-forest/15 bg-cream-2 shadow-[4px_6px_0px_rgba(18,56,41,0.07)] ${
         hover
-          ? "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-200"
+          ? "transition-all duration-200 hover:-translate-y-1 hover:shadow-[8px_12px_0px_rgba(18,56,41,0.12)] hover:border-peacock/40"
           : ""
       } ${className}`}
       {...props}
@@ -38,12 +35,12 @@ export function Badge({
   className?: string;
 }) {
   const styles: Record<string, string> = {
-    default: "bg-slate-100 text-slate-700",
-    violet: "bg-indigo-50 text-indigo-700 border border-indigo-200/60",
-    teal: "bg-teal-50 text-teal-700 border border-teal-200/60",
-    amber: "bg-amber-50 text-amber-800 border border-amber-200/60",
-    danger: "bg-red-50 text-red-700 border border-red-200/60",
-    success: "bg-emerald-50 text-emerald-700 border border-emerald-200/60",
+    default: "bg-forest/10 text-forest",
+    violet: "bg-peacock/12 text-peacock border border-peacock/25",
+    teal: "bg-forest text-cream-2",
+    amber: "bg-gold/25 text-forest border border-gold/50",
+    danger: "bg-red-50 text-red-700 border border-red-200",
+    success: "bg-emerald-50 text-emerald-800 border border-emerald-200",
   };
   return (
     <span
@@ -57,7 +54,7 @@ export function Badge({
 export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-lg bg-slate-200/80 ${className}`}
+      className={`animate-pulse rounded-lg bg-forest/10 ${className}`}
       aria-hidden="true"
     />
   );

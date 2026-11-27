@@ -1,23 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --brand-navy: #0a1128;
-  --brand-violet: #6366f1;
-  --brand-teal: #14b8a6;
-  --brand-amber: #f59e0b;
+  --cream: #f5efe4;
+  --cream-2: #fbf8f1;
+  --sand: #ede3d2;
+  --forest: #123829;
+  --forest-2: #1f5c45;
+  --peacock: #0f766e;
+  --terracotta: #d96038;
+  --gold: #e2a53a;
+  --plum: #6d28d9;
+  --sage: #a9c4a5;
+  --ink: #1b2b24;
+  --muted: #5c6861;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-navy: var(--brand-navy);
-  --color-violet: var(--brand-violet);
-  --color-teal: var(--brand-teal);
-  --color-amber: var(--brand-amber);
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-sand: var(--sand);
+  --color-forest: var(--forest);
+  --color-forest-2: var(--forest-2);
+  --color-peacock: var(--peacock);
+  --color-terracotta: var(--terracotta);
+  --color-gold: var(--gold);
+  --color-plum: var(--plum);
+  --color-sage: var(--sage);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
-  --font-display: var(--font-outfit), system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), Georgia, serif;
+  --font-display: var(--font-dm-serif), Georgia, serif;
+  --font-devanagari: var(--font-noto-devanagari), serif;
 }
 
 html {
@@ -25,26 +39,27 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--cream);
+  color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Premium glass card utility */
-.glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+/* Subtle editorial dot pattern */
+.bg-editorial-dots {
+  background-image: radial-gradient(rgba(18, 56, 41, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-.glass-dark {
-  background: rgba(10, 17, 40, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+.sun-glow-bg {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(226, 165, 58, 0.34) 0%,
+    rgba(217, 96, 56, 0.14) 38%,
+    rgba(15, 118, 110, 0.08) 62%,
+    transparent 75%
+  );
 }
 
 /* 3D card flip perspective */
@@ -63,49 +78,4 @@ body {
 
 .rotate-y-180 {
   transform: rotateY(180deg);
-}
-
-/* Lightweight 2D train fallback animation */
-@keyframes trainGlide {
-  0% {
-    transform: translateX(-18%);
-  }
-  50% {
-    transform: translateX(4%);
-  }
-  100% {
-    transform: translateX(-18%);
-  }
-}
-
-@keyframes trackMove {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: -80px 0;
-  }
-}
-
-.animate-train-glide {
-  animation: trainGlide 9s ease-in-out infinite;
-}
-
-.animate-track-scroll {
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(20, 184, 166, 0.5) 0px,
-    rgba(20, 184, 166, 0.5) 18px,
-    transparent 18px,
-    transparent 40px
-  );
-  background-size: 80px 4px;
-  animation: trackMove 0.9s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-train-glide,
-  .animate-track-scroll {
-    animation: none !important;
-  }
 }

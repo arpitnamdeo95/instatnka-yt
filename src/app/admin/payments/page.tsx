@@ -27,10 +27,10 @@ export default function AdminPaymentsPage() {
     <div className="space-y-6 max-w-6xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-slate-900">
+          <h1 className="font-serif text-2xl sm:text-3xl text-forest">
             Payments Overview
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             Verified Razorpay transactions, plan statuses, and CSV export.
           </p>
         </div>
@@ -42,7 +42,7 @@ export default function AdminPaymentsPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="bg-sand/60 border-b border-forest/15 text-xs uppercase text-muted font-mono">
               <tr>
                 <th className="px-5 py-3.5">Razorpay ID</th>
                 <th className="px-5 py-3.5">Student</th>
@@ -51,16 +51,16 @@ export default function AdminPaymentsPage() {
                 <th className="px-5 py-3.5">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-forest/10">
               {payments.map((p) => (
-                <tr key={p.id}>
-                  <td className="px-5 py-4 font-mono text-xs font-semibold text-slate-800">{p.id}</td>
-                  <td className="px-5 py-4 text-slate-700">{p.student}</td>
-                  <td className="px-5 py-4 font-bold text-slate-900">{p.amount}</td>
+                <tr key={p.id} className="hover:bg-cream">
+                  <td className="px-5 py-4 font-mono text-xs font-semibold text-peacock">{p.id}</td>
+                  <td className="px-5 py-4 text-ink">{p.student}</td>
+                  <td className="px-5 py-4 font-bold text-forest">{p.amount}</td>
                   <td className="px-5 py-4">
                     <Badge variant="success">{p.status}</Badge>
                   </td>
-                  <td className="px-5 py-4 text-slate-500">{p.date}</td>
+                  <td className="px-5 py-4 text-muted">{p.date}</td>
                 </tr>
               ))}
             </tbody>

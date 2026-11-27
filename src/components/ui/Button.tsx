@@ -16,27 +16,27 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
+    "inline-flex items-center justify-center font-semibold rounded-full transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
 
   const variants: Record<string, string> = {
     primary:
-      "bg-gradient-to-r from-[#6366F1] to-[#4F46E5] text-white shadow-md shadow-indigo-500/20 hover:shadow-lg hover:shadow-indigo-500/30 hover:brightness-105",
+      "bg-terracotta text-cream-2 hover:bg-forest shadow-[4px_6px_0px_rgba(18,56,41,0.14)]",
     teal:
-      "bg-gradient-to-r from-[#14B8A6] to-[#0D9488] text-white shadow-md shadow-teal-500/20 hover:brightness-105",
+      "bg-forest text-cream-2 hover:bg-forest-2 shadow-[4px_6px_0px_rgba(18,56,41,0.14)]",
     secondary:
-      "bg-[#0A1128] text-white hover:bg-[#162044] shadow-sm",
+      "bg-forest-2 text-cream-2 hover:bg-forest shadow-sm",
     outline:
-      "border-2 border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40",
+      "border-2 border-forest bg-transparent text-forest hover:bg-forest hover:text-cream",
     ghost:
-      "text-slate-600 hover:text-slate-900 hover:bg-slate-100",
+      "text-forest/80 hover:text-forest hover:bg-forest/5",
     danger:
       "bg-red-600 text-white hover:bg-red-700 shadow-sm",
   };
 
   const sizes: Record<string, string> = {
-    sm: "h-9 px-3.5 text-sm gap-1.5",
+    sm: "h-9 px-4 text-xs sm:text-sm gap-1.5",
     md: "h-11 px-5 text-sm gap-2",
-    lg: "h-12 px-6 text-base gap-2.5",
+    lg: "h-12 px-7 text-sm sm:text-base gap-2",
   };
 
   return (

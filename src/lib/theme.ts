@@ -1,35 +1,30 @@
 /**
- * Centralized brand design tokens for InstantKA.
- * Re-theme the entire site (including 3D scene colors) from this single file.
+ * Enriched Premium Editorial Palette for InstantKA.
+ * Foundation: Warm Cream & Deep Forest, elevated with Peacock Teal,
+ * Antique Gold, Terracotta, and Royal Plum accents.
  */
 export const theme = {
   brand: {
     name: "InstantKA",
-    taglineEn: "Master Current Affairs & GK for SSC & Railway Exams",
-    taglineHi: "SSC और रेलवे परीक्षाओं के लिए करंट अफेयर्स और GK में महारत हासिल करें",
+    taglineEn: "Master Current Affairs & GK visually. Remember for life.",
+    taglineHi: "करंट अफेयर्स और GK को विज़ुअल रूप से सीखें। जीवन भर याद रखें।",
     domain: "https://instantka.com",
     priceInr: 449,
     pricePaise: 44900,
     trialDays: 7,
   },
   colors: {
-    navy: "#0A1128",
-    navyLight: "#162044",
-    violet: "#6366F1",
-    violetDark: "#4F46E5",
-    teal: "#14B8A6",
-    tealDark: "#0D9488",
-    amber: "#F59E0B",
-    surface: "#F8FAFC",
-    surfaceCard: "#FFFFFF",
-    textPrimary: "#0F172A",
-    textSecondary: "#475569",
-    border: "#E2E8F0",
-    danger: "#EF4444",
-    success: "#10B981",
-  },
-  fonts: {
-    display: "var(--font-outfit), system-ui, sans-serif",
-    body: "var(--font-plus-jakarta), system-ui, sans-serif",
+    cream: "#F5EFE4",
+    cream2: "#FBF8F1",
+    sand: "#EDE3D2",
+    forest: "#123829",
+    forest2: "#1F5C45",
+    peacock: "#0F766E",
+    terracotta: "#D96038",
+    gold: "#E2A53A",
+    plum: "#6D28D9",
+    sage: "#A9C4A5",
+    ink: "#1B2B24",
+    muted: "#5C6861",
   },
 } as const;

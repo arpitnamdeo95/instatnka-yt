@@ -29,61 +29,91 @@ export default function MockTestsPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
-          Full-Length Mock Tests
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Real SSC & Railway exam interface with section timers, negative marking, and verifiable certificates.
-        </p>
-      </div>
+    <div className="min-h-screen bg-cream bg-editorial-dots">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <Badge variant="violet" className="mb-2">TCS iON Exam Interface</Badge>
+            <h1 className="font-serif text-2xl sm:text-4xl text-forest">
+              Full-Length Mock Tests
+            </h1>
+            <p className="text-sm text-muted mt-1">
+              Real SSC &amp; Railway exam interface with section timers, negative marking, question palette, and verifiable certificates.
+            </p>
+          </div>
+          <Link href="/challenge/ssc-duel-1">
+            <Button variant="outline" size="sm">
+              1v1 Friend Duel →
+            </Button>
+          </Link>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {mocks.map((mock) => (
-          <Card key={mock.id} hover className="p-6 flex flex-col justify-between gap-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <Badge variant="violet">SSC / Railway Pattern</Badge>
-                <span className="text-xs font-semibold text-teal-600 flex items-center gap-1">
-                  <Award className="h-3.5 w-3.5" /> Certificate ≥ {mock.passMark}
-                </span>
-              </div>
-              <h2 className="font-display text-xl font-bold text-slate-900">
-                {mock.title}
-              </h2>
-              <div className="flex flex-wrap gap-1.5">
-                {mock.sections.map((s) => (
-                  <span
-                    key={s}
-                    className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
-                  >
-                    {s}
+        {/* Sunday All-India Live Mega Mock Banner */}
+        <Card className="p-6 bg-forest text-cream border-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <Badge className="bg-gold/25 text-gold border border-gold/40">
+              Sunday 10:00 AM IST • Live Mega Mock
+            </Badge>
+            <h2 className="font-serif text-2xl text-cream">
+              All-India SSC CGL &amp; RRB NTPC Live Scholarship Test
+            </h2>
+            <p className="text-xs text-sage">
+              Compete simultaneously with 10,000+ aspirants across India. Instant AIR Rank &amp; Percentile.
+            </p>
+          </div>
+          <Link href="/mock-tests/ssc-cgl-ca-mock-1" className="shrink-0">
+            <Button variant="primary">Enter Live Lobby</Button>
+          </Link>
+        </Card>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {mocks.map((mock, i) => (
+            <Card key={mock.id} hover className="p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Badge variant={i === 0 ? "teal" : "violet"}>
+                    {i === 0 ? "Free Sample Mock" : "SSC / Railway Pattern"}
+                  </Badge>
+                  <span className="text-xs font-semibold text-peacock flex items-center gap-1">
+                    <Award className="h-3.5 w-3.5 text-gold" /> Certificate ≥ {mock.passMark}
                   </span>
-                ))}
+                </div>
+                <h2 className="font-serif text-xl text-forest">
+                  {mock.title}
+                </h2>
+                <div className="flex flex-wrap gap-1.5">
+                  {mock.sections.map((s) => (
+                    <span
+                      key={s}
+                      className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-medium text-forest"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-4 pt-4 border-t border-slate-100">
-              <div className="flex items-center justify-between text-xs text-slate-600">
-                <span className="flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5" /> {mock.duration} mins
-                </span>
-                <span>{mock.questions} Questions</span>
-                <span className="flex items-center gap-1 text-red-600">
-                  <AlertCircle className="h-3.5 w-3.5" /> -{mock.negative} Neg
-                </span>
+              <div className="space-y-4 pt-4 border-t border-forest/10">
+                <div className="flex items-center justify-between text-xs text-muted">
+                  <span className="flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5 text-peacock" /> {mock.duration} mins
+                  </span>
+                  <span>{mock.questions} Questions</span>
+                  <span className="flex items-center gap-1 text-terracotta font-semibold">
+                    <AlertCircle className="h-3.5 w-3.5" /> -{mock.negative} Neg
+                  </span>
+                </div>
+
+                <Link href={`/mock-tests/${mock.id}`} className="block">
+                  <Button variant="primary" className="w-full">
+                    Start Mock Test
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
-
-              <Link href={`/mock-tests/${mock.id}`} className="block">
-                <Button variant="primary" className="w-full">
-                  Start Mock Test
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        ))}
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );

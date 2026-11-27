@@ -39,6 +39,7 @@ export function ContentDetailClient({
   const [activeTab, setActiveTab] = useState<"quiz" | "flashcards" | "pdf">("quiz");
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [bookmarked, setBookmarked] = useState<Record<string, boolean>>({});
+  const [videoStartSec, setVideoStartSec] = useState(0);
 
   const title = locale === "hi" && content.title_hi ? content.title_hi : content.title_en;
   const topicName = topic ? (locale === "hi" ? topic.name_hi : topic.name_en) : "GK";
@@ -82,10 +83,12 @@ export function ContentDetailClient({
           {title}
         </h1>
 
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-900 shadow-lg">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-forest shadow-lg border border-forest/20">
           <iframe
             className="absolute inset-0 h-full w-full"
-            src={`https://www.youtube-nocookie.com/embed/${content.youtube_id}`}
+            src={`https://www.youtube-nocookie.com/embed/${content.youtube_id}?start=${videoStartSec}${
+              videoStartSec > 0 ? "&autoplay=1" : ""
+            }`}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -161,16 +164,30 @@ export function ContentDetailClient({
             return (
               <Card key={q.id} className="p-5 sm:p-6 space-y-4">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                    {t("quiz.question")} {qIdx + 1} • {t("common.freePreview")}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-peacock">
+                      {t("quiz.question")} {qIdx + 1} • {t("common.freePreview")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVideoStartSec((qIdx + 1) * 85);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full bg-terracotta/10 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-terracotta hover:bg-terracotta/20 cursor-pointer"
+                    >
+                      <PlayCircle className="h-3 w-3" />
+                      Watch at {String(Math.floor(((qIdx + 1) * 85) / 60)).padStart(2, "0")}:
+                      {String(((qIdx + 1) * 85) % 60).padStart(2, "0")}
+                    </button>
+                  </div>
                   <button
                     type="button"
                     onClick={() => toggleBookmark(q.id)}
                     className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                       bookmarked[q.id]
-                        ? "text-amber-500 bg-amber-50"
-                        : "text-slate-400 hover:bg-slate-100"
+                        ? "text-gold bg-gold/15"
+                        : "text-muted hover:bg-sand"
                     }`}
                     aria-label="Bookmark question"
                   >

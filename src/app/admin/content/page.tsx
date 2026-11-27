@@ -13,10 +13,10 @@ export default function AdminContentPage() {
     <div className="space-y-6 max-w-6xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-slate-900">
-            Content Classes & PDFs
+          <h1 className="font-serif text-2xl sm:text-3xl text-forest">
+            Content Classes &amp; PDFs
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             Manage YouTube classes, bilingual titles, topics, SEO tags, and protected PDFs.
           </p>
         </div>
@@ -28,7 +28,7 @@ export default function AdminContentPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="bg-sand/60 border-b border-forest/15 text-xs uppercase text-muted font-mono">
               <tr>
                 <th className="px-5 py-3.5">Title (EN / HI)</th>
                 <th className="px-5 py-3.5">Topic</th>
@@ -37,19 +37,19 @@ export default function AdminContentPage() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-forest/10">
               {classes.map((c) => {
                 const topic = DEMO_TOPICS.find((t) => t.id === c.topic_id);
                 return (
-                  <tr key={c.id} className="hover:bg-slate-50/70">
+                  <tr key={c.id} className="hover:bg-cream">
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-900">{c.title_en}</p>
-                      <p className="text-xs text-slate-500">{c.title_hi}</p>
+                      <p className="font-semibold text-forest">{c.title_en}</p>
+                      <p className="text-xs text-muted">{c.title_hi}</p>
                     </td>
                     <td className="px-5 py-4">
                       <Badge variant="violet">{topic?.name_en || "GK"}</Badge>
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{c.month}</td>
+                    <td className="px-5 py-4 text-muted">{c.month}</td>
                     <td className="px-5 py-4">
                       <Badge variant={c.published ? "success" : "default"}>
                         {c.published ? "Published" : "Draft"}

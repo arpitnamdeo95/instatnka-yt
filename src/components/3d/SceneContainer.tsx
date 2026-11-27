@@ -1,23 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Fallback2DHero } from "./Fallback2DHero";
 
-const LazyTrainScene = dynamic(() => import("./TrainScene"), {
+const LazyKnowledgeScene = dynamic(() => import("./KnowledgeScene"), {
   ssr: false,
   loading: () => <Fallback2DHero />,
 });
 
 function shouldUse2DFallback(): boolean {
   if (typeof window === "undefined") return true;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
 
-  // 1. Respect prefers-reduced-motion
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return true;
-  }
-
-  // 2. Check Save-Data or slow connection
   const nav = navigator as Navigator & {
     connection?: { saveData?: boolean; effectiveType?: string };
     deviceMemory?: number;
@@ -26,8 +21,6 @@ function shouldUse2DFallback(): boolean {
   if (nav.connection?.effectiveType && ["slow-2g", "2g"].includes(nav.connection.effectiveType)) {
     return true;
   }
-
-  // 3. Hardware concurrency & RAM check for low-end devices
   if (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency < 2) {
     return true;
   }
@@ -35,7 +28,6 @@ function shouldUse2DFallback(): boolean {
     return true;
   }
 
-  // 4. WebGL capability check
   try {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
@@ -50,39 +42,30 @@ function shouldUse2DFallback(): boolean {
 export function SceneContainer() {
   const [useFallback, setUseFallback] = useState(true);
   const [mounted, setMounted] = useState(false);
-  const scrollProgress = useRef(0);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       setMounted(true);
       setUseFallback(shouldUse2DFallback());
     });
-
-    const handleScroll = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0) {
-        scrollProgress.current = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   if (!mounted || useFallback) {
-    return <Fallback2DHero />;
+    return (
+      <div className="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] flex items-center justify-center">
+        <div className="absolute inset-0 sun-glow-bg pointer-events-none" />
+        <Fallback2DHero />
+      </div>
+    );
   }
 
   return (
-    <div
-      aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#0A1128] via-[#111936] to-[#0A1128]"
-    >
-      <LazyTrainScene scrollProgress={scrollProgress} />
+    <div className="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] flex items-center justify-center">
+      <div className="absolute inset-0 sun-glow-bg pointer-events-none" />
+      <div className="relative w-full max-w-[360px] h-full rounded-t-[180px] border-[3px] border-forest bg-cream-2 overflow-hidden shadow-[10px_14px_0px_rgba(18,56,41,0.12)]">
+        <LazyKnowledgeScene />
+      </div>
     </div>
   );
 }

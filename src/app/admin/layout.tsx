@@ -30,15 +30,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-cream flex flex-col md:flex-row">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-[#0A1128] text-slate-300 shrink-0">
-        <div className="p-4 border-b border-white/10 flex items-center justify-between">
+      <aside className="w-full md:w-64 bg-forest text-cream/85 shrink-0 border-r border-forest/20">
+        <div className="p-4 border-b border-cream/10 flex items-center justify-between">
           <div>
-            <p className="font-display font-bold text-white text-lg">InstantKA Admin</p>
-            <p className="text-[11px] text-teal-400">Role-Protected Console</p>
+            <p className="font-serif text-cream text-lg">InstantKA Admin</p>
+            <p className="text-[11px] font-mono uppercase tracking-wider text-gold">
+              Role-Protected Console
+            </p>
           </div>
-          <Link href="/dashboard" className="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+          <Link href="/dashboard" className="text-xs text-sage hover:text-cream flex items-center gap-1">
             <ArrowLeft className="h-3.5 w-3.5" /> App
           </Link>
         </div>
@@ -53,8 +55,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 href={item.href}
                 className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? "bg-[#6366F1] text-white"
-                    : "hover:bg-white/10 hover:text-white"
+                    ? "bg-cream-2 text-forest font-bold shadow-sm"
+                    : "text-cream/80 hover:bg-white/10 hover:text-cream"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
