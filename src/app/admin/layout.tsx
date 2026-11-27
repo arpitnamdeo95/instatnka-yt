@@ -1,0 +1,72 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  FileVideo,
+  HelpCircle,
+  Trophy,
+  Users,
+  CreditCard,
+  Tag,
+  UploadCloud,
+  ArrowLeft,
+} from "lucide-react";
+
+const adminLinks = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/content", label: "Content & PDFs", icon: FileVideo },
+  { href: "/admin/questions", label: "Question Bank", icon: HelpCircle },
+  { href: "/admin/mock-tests", label: "Mock Tests", icon: Trophy },
+  { href: "/admin/students", label: "Students", icon: Users },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/coupons", label: "Coupons & Referrals", icon: Tag },
+  { href: "/admin/uploads", label: "Bulk CSV Upload", icon: UploadCloud },
+];
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
+      {/* Sidebar */}
+      <aside className="w-full md:w-64 bg-[#0A1128] text-slate-300 shrink-0">
+        <div className="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <p className="font-display font-bold text-white text-lg">InstantKA Admin</p>
+            <p className="text-[11px] text-teal-400">Role-Protected Console</p>
+          </div>
+          <Link href="/dashboard" className="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+            <ArrowLeft className="h-3.5 w-3.5" /> App
+          </Link>
+        </div>
+
+        <nav className="p-3 flex md:flex-col gap-1 overflow-x-auto">
+          {adminLinks.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? "bg-[#6366F1] text-white"
+                    : "hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 p-4 sm:p-8 overflow-x-auto">{children}</div>
+    </div>
+  );
+}

@@ -1,0 +1,170 @@
+"use client";
+
+import React, { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  Smartphone,
+  Laptop,
+  Copy,
+  Check,
+  CreditCard,
+  Shield,
+  Trash2,
+  AlertTriangle,
+} from "lucide-react";
+import { Card, Badge } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+
+interface DeviceRow {
+  id: string;
+  label: string;
+  last_seen_at: string;
+}
+
+function AccountContentInner() {
+  const searchParams = useSearchParams();
+  const deviceLimitHit = searchParams.get("device_limit") === "1";
+
+  const [copied, setCopied] = useState(false);
+  const [devices, setDevices] = useState<DeviceRow[]>([
+    { id: "d1", label: "Chrome on Android (Redmi Note 12)", last_seen_at: "Active now" },
+    { id: "d2", label: "Edge on Windows 11", last_seen_at: "2 hours ago" },
+  ]);
+
+  useEffect(() => {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!supabaseUrl || supabaseUrl.includes("placeholder")) return;
+
+    fetch("/api/account/devices")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.devices && data.devices.length > 0) {
+          setDevices(data.devices);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const referralCode = "IKA-RAHUL26";
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(`${window.location.origin}/login?ref=${referralCode}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleRemoveDevice = async (id: string) => {
+    setDevices((d) => d.filter((x) => x.id !== id));
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (supabaseUrl && !supabaseUrl.includes("placeholder")) {
+      await fetch("/api/account/devices", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId: id }),
+      }).catch(() => {});
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
+      <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+        My Account
+      </h1>
+
+      {deviceLimitHit && (
+        <Card className="p-4 border-amber-300 bg-amber-50 flex items-center gap-3 text-amber-900 text-sm">
+          <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />
+          <span>
+            You have reached the maximum of <strong>2 active devices</strong>. Remove an older device below to log in on this device.
+          </span>
+        </Card>
+      )}
+
+      {/* Subscription Status */}
+      <Card className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-indigo-600" />
+            <h2 className="font-display font-bold text-slate-900">Subscription Status</h2>
+            <Badge variant="teal">7-Day Free Trial</Badge>
+          </div>
+          <p className="text-sm text-slate-600">
+            Your trial ends in <strong>6 days</strong>. Upgrade to Yearly Pass for uninterrupted access.
+          </p>
+        </div>
+        <Link href="/pricing">
+          <Button variant="primary">Upgrade (₹449/yr)</Button>
+        </Link>
+      </Card>
+
+      {/* Referral Card */}
+      <Card className="p-6 space-y-3 bg-indigo-50/50 border-indigo-100">
+        <h2 className="font-display font-bold text-indigo-950">Refer & Earn Rewards</h2>
+        <p className="text-sm text-indigo-900/80">
+          Share your referral code with friends. When they subscribe, both of you receive bonus access days!
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex-1 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 font-mono text-sm font-bold text-indigo-700">
+            {referralCode}
+          </div>
+          <Button variant="outline" onClick={handleCopy}>
+            {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+            {copied ? "Copied!" : "Copy Invite Link"}
+          </Button>
+        </div>
+      </Card>
+
+      {/* Active Devices (Max 2) */}
+      <Card className="p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Shield className="h-5 w-5 text-teal-600" />
+            <h2 className="font-display font-bold text-slate-900">
+              Active Devices ({devices.length} / 2)
+            </h2>
+          </div>
+          <Badge variant="default">Max 2 Allowed</Badge>
+        </div>
+
+        <div className="space-y-3">
+          {devices.map((dev) => (
+            <div
+              key={dev.id}
+              className="flex items-center justify-between rounded-xl border border-slate-200 p-4"
+            >
+              <div className="flex items-center gap-3">
+                {dev.label.toLowerCase().includes("android") ||
+                dev.label.toLowerCase().includes("iphone") ? (
+                  <Smartphone className="h-5 w-5 text-slate-500" />
+                ) : (
+                  <Laptop className="h-5 w-5 text-slate-500" />
+                )}
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">{dev.label}</p>
+                  <p className="text-xs text-slate-500">{dev.last_seen_at}</p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-red-600 hover:bg-red-50"
+                onClick={() => handleRemoveDevice(dev.id)}
+              >
+                <Trash2 className="h-4 w-4" /> Remove
+              </Button>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-4xl px-4 py-12 text-sm text-slate-500">Loading account...</div>}>
+      <AccountContentInner />
+    </Suspense>
+  );
+}

@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --brand-navy: #0a1128;
+  --brand-violet: #6366f1;
+  --brand-teal: #14b8a6;
+  --brand-amber: #f59e0b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: var(--brand-navy);
+  --color-violet: var(--brand-violet);
+  --color-teal: var(--brand-teal);
+  --color-amber: var(--brand-amber);
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-outfit), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Premium glass card utility */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.glass-dark {
+  background: rgba(10, 17, 40, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+/* 3D card flip perspective */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Lightweight 2D train fallback animation */
+@keyframes trainGlide {
+  0% {
+    transform: translateX(-18%);
+  }
+  50% {
+    transform: translateX(4%);
+  }
+  100% {
+    transform: translateX(-18%);
+  }
+}
+
+@keyframes trackMove {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -80px 0;
+  }
+}
+
+.animate-train-glide {
+  animation: trainGlide 9s ease-in-out infinite;
+}
+
+.animate-track-scroll {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(20, 184, 166, 0.5) 0px,
+    rgba(20, 184, 166, 0.5) 18px,
+    transparent 18px,
+    transparent 40px
+  );
+  background-size: 80px 4px;
+  animation: trackMove 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-train-glide,
+  .animate-track-scroll {
+    animation: none !important;
+  }
+}

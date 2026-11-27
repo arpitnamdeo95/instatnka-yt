@@ -1,0 +1,79 @@
+{
+  "common": {
+    "brand": "InstantKA",
+    "startFree": "Start free for 7 days",
+    "login": "Log in",
+    "logout": "Log out",
+    "pricing": "Pricing",
+    "dashboard": "Dashboard",
+    "practice": "Practice",
+    "dailyQuiz": "Daily Quiz",
+    "flashcards": "Flashcards",
+    "mockTests": "Mock Tests",
+    "saved": "Saved",
+    "weakTopics": "Weak Topics",
+    "account": "Account",
+    "admin": "Admin",
+    "language": "हिंदी",
+    "loading": "Loading...",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search...",
+    "allMonths": "All Months",
+    "allTopics": "All Topics",
+    "freePreview": "Free Preview",
+    "premium": "Premium",
+    "unlockAll": "Unlock All Access"
+  },
+  "home": {
+    "heroBadge": "For SSC & Railway Aspirants",
+    "heroTitle": "Crack Current Affairs & GK Faster",
+    "heroSubtitle": "Watch free YouTube classes, then master every topic with smart quizzes, Leitner flashcards, watermarked PDFs, and real SSC/Railway mock tests.",
+    "heroCta": "Start free for 7 days",
+    "heroSecondary": "Explore Free Classes",
+    "scene2Title": "Everything You Need in One Place",
+    "scene2Subtitle": "Built for fast revision on any phone, even on slow mobile data.",
+    "features": {
+      "pdfs": { "title": "PDF Notes", "desc": "Clean, exam-ready class notes for instant offline revision." },
+      "flashcards": { "title": "Smart Flashcards", "desc": "5-box Leitner memory system so you never forget key facts." },
+      "quizzes": { "title": "Topic Quizzes", "desc": "Timed MCQs with clear explanations after every question." },
+      "mocks": { "title": "Full Mock Tests", "desc": "Real SSC & Railway pattern with negative marking and section scores." },
+      "gk": { "title": "Daily Current Affairs", "desc": "10 fresh questions every morning at IST midnight with streak tracking." },
+      "certificates": { "title": "Verified Certificates", "desc": "Earn shareable PDF certificates with unique verification codes." }
+    },
+    "pricingTitle": "Simple, Student-Friendly Pricing",
+    "pricingSubtitle": "Start with a 7-day free trial. No card required to start.",
+    "yearlyPlan": "Yearly All-Access Pass",
+    "perYear": "/ year",
+    "ctaFinalTitle": "Ready to Boost Your Score?",
+    "ctaFinalDesc": "Join thousands of SSC & Railway students revising smarter every day."
+  },
+  "nav": {
+    "home": "Home",
+    "classes": "Classes",
+    "daily": "Daily",
+    "mocks": "Mocks",
+    "saved": "Saved"
+  },
+  "quiz": {
+    "question": "Question",
+    "of": "of",
+    "next": "Next Question",
+    "prev": "Previous",
+    "submit": "Submit Quiz",
+    "score": "Your Score",
+    "explanation": "Explanation",
+    "retry": "Try Again",
+    "freeLimitTitle": "Free Preview Completed",
+    "freeLimitDesc": "Start your 7-day free trial to unlock all remaining questions, flashcards, and PDF notes."
+  },
+  "flashcards": {
+    "tapToFlip": "Tap card to flip",
+    "knewIt": "Knew it",
+    "forgot": "Forgot",
+    "box": "Box",
+    "dueNow": "Due for review",
+    "completed": "All caught up for today!"
+  }
+}
