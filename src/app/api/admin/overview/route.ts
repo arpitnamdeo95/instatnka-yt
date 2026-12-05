@@ -11,7 +11,17 @@ export async function GET() {
       securityLogs: [],
       utmStats: [],
       auditLogs: [],
-      counts: { students: 0, purchases: 0, leads: 0, revenueInr: 0 },
+      recentLeads: [],
+      counts: {
+        students: 0,
+        purchases: 0,
+        refunded: 0,
+        leads: 0,
+        revenueInr: 0,
+        coupons: 0,
+        securityEvents: 0,
+        completedParts: 0,
+      },
     });
   }
 
@@ -20,19 +30,27 @@ export async function GET() {
 
   const admin = createAdminClient();
   const [
-    { count: studentsCount },
+    { data: profiles },
+    { data: authUsersData },
     { data: purchases },
     { data: leads },
     { data: securityLogs },
     { data: auditLogs },
+    { count: couponsCount },
+    { count: completedPartsCount },
   ] = await Promise.all([
-    admin.from("profiles").select("id", { count: "exact", head: true }),
+    admin.from("profiles").select("id, full_name, phone, role"),
+    admin.auth.admin.listUsers({ perPage: 500 }),
     admin
       .from("course_purchases")
-      .select("id, user_id, razorpay_payment_id, amount_paise, status, created_at")
+      .select("id, user_id, razorpay_payment_id, amount_paise, status, created_at, expires_at")
       .order("created_at", { ascending: false })
-      .limit(100),
-    admin.from("leads").select("utm_source, utm_campaign, utm_content, status"),
+      .limit(150),
+    admin
+      .from("leads")
+      .select("id, name, email, phone, utm_source, utm_campaign, utm_content, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200),
     admin
       .from("security_logs")
       .select("*")
@@ -40,19 +58,37 @@ export async function GET() {
       .limit(100),
     admin
       .from("audit_log")
-      .select("id, action, entity, created_at")
+      .select("id, action, entity, details, created_at")
       .order("created_at", { ascending: false })
-      .limit(20),
+      .limit(25),
+    admin.from("coupons").select("id", { count: "exact", head: true }),
+    admin.from("part_progress").select("id", { count: "exact", head: true }).eq("completed", true),
   ]);
 
-  const activePurchases = (purchases || []).filter(
-    (p: { status: string; amount_paise: number }) => p.status === "active"
-  );
+  const emailById = new Map<string, string>();
+  for (const u of authUsersData?.users || []) {
+    emailById.set(u.id, u.email || "");
+  }
+
+  const profileById = new Map<string, { full_name: string | null; phone: string | null }>();
+  for (const p of profiles || []) {
+    profileById.set(p.id, { full_name: p.full_name, phone: p.phone });
+  }
+
+  const enrichedPayments = (purchases || []).map((p) => {
+    const prof = profileById.get(p.user_id);
+    return {
+      ...p,
+      buyer_name: prof?.full_name || "Student",
+      buyer_email: emailById.get(p.user_id) || "",
+      buyer_phone: prof?.phone || "",
+    };
+  });
+
+  const activePurchases = enrichedPayments.filter((p) => p.status === "active");
+  const refundedPurchases = enrichedPayments.filter((p) => p.status === "refunded");
   const revenueInr = Math.round(
-    activePurchases.reduce(
-      (sum: number, p: { amount_paise: number }) => sum + (p.amount_paise || 0),
-      0
-    ) / 100
+    activePurchases.reduce((sum, p) => sum + (p.amount_paise || 0), 0) / 100
   );
 
   const utmMap = new Map<
@@ -69,22 +105,34 @@ export async function GET() {
     utmMap.set(key, curr);
   }
 
+  const enrichedSecurityLogs = (securityLogs || []).map((s) => ({
+    ...s,
+    user_email: s.user_id ? emailById.get(s.user_id) || null : null,
+    user_name: s.user_id ? profileById.get(s.user_id)?.full_name || null : null,
+  }));
+
   return NextResponse.json({
     configured: true,
-    payments: purchases || [],
-    securityLogs: securityLogs || [],
+    payments: enrichedPayments,
+    securityLogs: enrichedSecurityLogs,
+    recentLeads: (leads || []).slice(0, 6),
     auditLogs: (auditLogs || []).map((a) => ({
       id: a.id,
       action: a.action,
       target_type: a.entity,
+      details: a.details,
       created_at: a.created_at,
     })),
     utmStats: Array.from(utmMap.values()),
     counts: {
-      students: studentsCount || 0,
+      students: (profiles || []).length,
       purchases: activePurchases.length,
+      refunded: refundedPurchases.length,
       leads: (leads || []).length,
       revenueInr,
+      coupons: couponsCount || 0,
+      securityEvents: (securityLogs || []).length,
+      completedParts: completedPartsCount || 0,
     },
   });
 }

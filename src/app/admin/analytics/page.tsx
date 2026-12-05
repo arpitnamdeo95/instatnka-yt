@@ -26,14 +26,18 @@ export default function AdminAnalyticsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const totalLeads = utmStats.reduce((s, r) => s + r.leads, 0);
+  const totalPaid = utmStats.reduce((s, r) => s + r.paid, 0);
+  const overallConv = totalLeads > 0 ? ((totalPaid / totalLeads) * 100).toFixed(1) : "0.0";
+
   return (
     <div className="space-y-6 max-w-6xl">
       <div>
-        <h1 className="font-serif text-2xl sm:text-3xl text-forest">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
           Sales by UTM Source &amp; Meta Ads
         </h1>
         <p className="text-sm text-muted">
-          Live conversion attribution aggregated from captured leads and verified purchases.
+          Live conversion attribution aggregated from captured checkout leads and verified purchases.
         </p>
       </div>
 
@@ -42,6 +46,21 @@ export default function AdminAnalyticsPage() {
           Supabase is not connected yet. Connect <code>.env.local</code> to view live UTM attribution.
         </Card>
       )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card className="p-4">
+          <p className="text-xs text-muted">Attributed Leads</p>
+          <p className="font-serif text-2xl font-bold text-forest mt-1">{totalLeads}</p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs text-muted">Attributed Paid Sales</p>
+          <p className="font-serif text-2xl font-bold text-emerald-600 mt-1">{totalPaid}</p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-xs text-muted">Blended Conversion</p>
+          <p className="font-serif text-2xl font-bold text-peacock mt-1">{overallConv}%</p>
+        </Card>
+      </div>
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
@@ -65,12 +84,12 @@ export default function AdminAnalyticsPage() {
               ) : utmStats.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-8 text-center text-muted">
-                    No UTM attribution records yet.
+                    No UTM attribution records yet. Share links with <code>?utm_source=instagram&amp;utm_campaign=launch</code> to track ad ROI.
                   </td>
                 </tr>
               ) : (
                 utmStats.map((c, idx) => {
-                  const conv = c.leads > 0 ? ((c.paid / c.leads) * 100).toFixed(1) : "0.0";
+                  const convNum = c.leads > 0 ? (c.paid / c.leads) * 100 : 0;
                   return (
                     <tr key={`${c.source}-${c.campaign}-${idx}`} className="hover:bg-cream">
                       <td className="px-5 py-4 font-mono font-bold text-peacock uppercase">{c.source}</td>
@@ -78,7 +97,15 @@ export default function AdminAnalyticsPage() {
                       <td className="px-5 py-4">{c.leads}</td>
                       <td className="px-5 py-4 font-bold text-forest">{c.paid}</td>
                       <td className="px-5 py-4">
-                        <Badge variant="success">{conv}%</Badge>
+                        <div className="flex items-center gap-3">
+                          <div className="w-24 h-2 rounded-full bg-cream border border-forest/10 overflow-hidden">
+                            <div
+                              className="h-full bg-emerald-500 rounded-full"
+                              style={{ width: `${Math.min(100, convNum)}%` }}
+                            />
+                          </div>
+                          <Badge variant="success">{convNum.toFixed(1)}%</Badge>
+                        </div>
                       </td>
                     </tr>
                   );

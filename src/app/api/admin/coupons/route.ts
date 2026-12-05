@@ -2,17 +2,48 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin, logAdminAction } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const UpdatePlanSchema = z.object({
-  priceInr: z.number().int().min(1).max(100000),
-});
+import { isSupabaseConfigured, fetchLiveCourse } from "@/lib/queries/course";
 
 const CreateCouponSchema = z.object({
-  code: z.string().min(3).max(24),
+  code: z.string().trim().min(3).max(24),
   discount_type: z.enum(["percent", "flat"]),
   discount_value: z.number().int().min(1),
-  max_uses: z.number().int().min(1).optional(),
+  max_uses: z.number().int().min(1).nullable().optional(),
 });
+
+const PatchCouponSchema = z.union([
+  z.object({
+    priceInr: z.number().int().min(1).max(100000),
+  }),
+  z.object({
+    couponId: z.string().uuid(),
+    active: z.boolean(),
+  }),
+]);
+
+export async function GET() {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ configured: false, coupons: [], coursePriceInr: 499 });
+  }
+
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const admin = createAdminClient();
+  const [{ data: coupons }, { course }] = await Promise.all([
+    admin.from("coupons").select("*").order("created_at", { ascending: false }),
+    fetchLiveCourse(),
+  ]);
+
+  return NextResponse.json({
+    configured: true,
+    coupons: coupons || [],
+    courseId: course?.id || null,
+    coursePriceInr: course?.priceInr ?? 499,
+  });
+}
 
 export async function PATCH(req: NextRequest) {
   const auth = await requireAdmin();
@@ -21,19 +52,46 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json();
-  const parsed = UpdatePlanSchema.safeParse(body);
+  const parsed = PatchCouponSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid price" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
+  }
+
+  const admin = createAdminClient();
+
+  if ("couponId" in parsed.data) {
+    const { error } = await admin
+      .from("coupons")
+      .update({ active: parsed.data.active })
+      .eq("id", parsed.data.couponId);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    await logAdminAction({
+      adminId: auth.adminId,
+      action: parsed.data.active ? "enable_coupon" : "disable_coupon",
+      entity: "coupons",
+      entityId: parsed.data.couponId,
+      details: { active: parsed.data.active },
+    });
+
+    return NextResponse.json({ ok: true });
   }
 
   const pricePaise = parsed.data.priceInr * 100;
-  const admin = createAdminClient();
+  const { course } = await fetchLiveCourse();
+  if (course) {
+    await admin
+      .from("courses")
+      .update({ price_paise: pricePaise, updated_at: new Date().toISOString() })
+      .eq("id", course.id);
+  }
   await admin.from("plans").update({ price_paise: pricePaise }).eq("active", true);
 
   await logAdminAction({
     adminId: auth.adminId,
-    action: "update_plan_price",
-    entity: "plans",
+    action: "update_course_price",
+    entity: "courses",
+    entityId: course?.id,
     details: { pricePaise },
   });
 
@@ -60,6 +118,7 @@ export async function POST(req: NextRequest) {
       discount_type: parsed.data.discount_type,
       discount_value: parsed.data.discount_value,
       max_uses: parsed.data.max_uses ?? null,
+      active: true,
     })
     .select("*")
     .single();
@@ -77,4 +136,30 @@ export async function POST(req: NextRequest) {
   });
 
   return NextResponse.json({ coupon: data }, { status: 201 });
+}
+
+export async function DELETE(req: NextRequest) {
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const couponId = req.nextUrl.searchParams.get("id");
+  if (!couponId) {
+    return NextResponse.json({ error: "Missing coupon id" }, { status: 400 });
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin.from("coupons").delete().eq("id", couponId);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  await logAdminAction({
+    adminId: auth.adminId,
+    action: "delete_coupon",
+    entity: "coupons",
+    entityId: couponId,
+    details: {},
+  });
+
+  return NextResponse.json({ ok: true });
 }

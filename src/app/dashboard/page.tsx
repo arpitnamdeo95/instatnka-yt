@@ -1,74 +1,150 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
-  Flame,
   BookOpen,
-  Layers,
-  Trophy,
-  AlertTriangle,
-  Bookmark,
-  User,
-  Languages,
-  Sparkles,
-  Play,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Award,
+  PlayCircle,
   FileText,
-  TrendingUp,
+  Trophy,
+  Gamepad2,
+  User,
   Shield,
   LogOut,
-  Zap,
-  MapPin,
+  CheckCircle2,
+  Lock,
+  ArrowRight,
+  Clock,
+  Download,
+  Save,
+  Sparkles,
+  ExternalLink,
+  Trash2,
 } from "lucide-react";
-import { useLocale } from "@/i18n/LocaleContext";
+import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
-import {
-  DEMO_CLASSES,
-  DEMO_FLASHCARDS,
-  DEMO_QUESTIONS,
-  DEMO_TOPICS,
-} from "@/lib/demo-data";
+import type { SingleCourseData } from "@/lib/course-data";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { ExamCountdown } from "@/components/dashboard/ExamCountdown";
-import DailyQuizPage from "@/app/daily/page";
-import { PracticeClient } from "@/components/content/PracticeClient";
-import FlashcardsPage from "@/app/flashcards/page";
-import MockTestsPage from "@/app/mock-tests/page";
-import IndiaGKMapPage from "@/app/maps/page";
-import RapidFirePage from "@/app/rapid-fire/page";
-import LeaderboardPage from "@/app/leaderboard/page";
-import WeakTopicsPage from "@/app/weak-topics/page";
-import SavedPage from "@/app/saved/page";
-import AccountPage from "@/app/account/page";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { StarLadder } from "@/components/ui/StarLadder";
+import { Mascot } from "@/components/ui/Mascot";
 
-type DashboardTab =
-  | "overview"
-  | "daily"
-  | "practice"
-  | "flashcards"
-  | "mock-tests"
-  | "maps"
-  | "rapid-fire"
-  | "leaderboard"
-  | "weak-topics"
-  | "saved"
-  | "account";
+type DashboardTab = "overview" | "curriculum" | "notes" | "progress" | "account";
+
+interface ProgressEntry {
+  watchedSeconds: number;
+  watchedPercent: number;
+  completed: boolean;
+  lastEbookPage: number;
+  updatedAt?: string;
+}
+
+interface PurchaseInfo {
+  id: string;
+  amountInr: number;
+  status: string;
+  purchasedAt: string;
+  expiresAt: string;
+}
+
+interface UserProfileInfo {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: string;
+}
 
 export default function DashboardPage() {
-  const router = useRouter();
-  const { locale, t, toggleLocale } = useLocale();
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
-  const [quickAnswer, setQuickAnswer] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [configured, setConfigured] = useState(true);
+  const [course, setCourse] = useState<SingleCourseData | null>(null);
+  const [hasPurchased, setHasPurchased] = useState(false);
+  const [purchase, setPurchase] = useState<PurchaseInfo | null>(null);
+  const [progressMap, setProgressMap] = useState<Record<string, ProgressEntry>>({});
+  const [notesMap, setNotesMap] = useState<Record<string, { noteText: string; updatedAt: string }>>({});
+  const [profile, setProfile] = useState<UserProfileInfo | null>(null);
 
-  const quickQ = DEMO_QUESTIONS[1];
+  // Note editing state
+  const [editingPartId, setEditingPartId] = useState<string>("");
+  const [draftNote, setDraftNote] = useState("");
+  const [noteStatus, setNoteStatus] = useState("");
+  const [dpdpMsg, setDpdpMsg] = useState("");
+
+  useEffect(() => {
+    fetch("/api/course/catalog")
+      .then((r) => r.json())
+      .then((d) => {
+        setConfigured(d.configured !== false);
+        setCourse(d.course || null);
+        setHasPurchased(Boolean(d.hasPurchased));
+        setPurchase(d.purchase || null);
+        setProgressMap(d.progressMap || {});
+        setNotesMap(d.notesMap || {});
+        setProfile(d.userProfile || null);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const allParts = course ? course.chapters.flatMap((c) => c.parts) : [];
+  const completedCount = allParts.filter((p) => progressMap[p.id]?.completed).length;
+  const totalParts = allParts.length;
+  const progressPct = totalParts > 0 ? Math.round((completedCount / totalParts) * 100) : 0;
+  const resumePart = allParts.find((p) => !progressMap[p.id]?.completed) ?? allParts[0] ?? null;
+  const totalMinutes = Math.round(
+    allParts.reduce((sum, p) => sum + (p.durationSeconds || 0), 0) / 60
+  );
+  const savedNotesCount = Object.keys(notesMap).length;
+  const displayName = profile?.name || user?.name || "Student";
+  const displayEmail = profile?.email || user?.email || "";
+  const displayRole = profile?.role || user?.role || "student";
+
+  const saveNote = async (partId: string) => {
+    setNoteStatus("Saving...");
+    const res = await fetch("/api/course/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ partId, noteText: draftNote }),
+    });
+    if (res.ok) {
+      setNotesMap((prev) => {
+        const next = { ...prev };
+        if (draftNote.trim()) {
+          next[partId] = { noteText: draftNote, updatedAt: new Date().toISOString() };
+        } else {
+          delete next[partId];
+        }
+        return next;
+      });
+      setNoteStatus("Saved to your account!");
+      setTimeout(() => setNoteStatus(""), 2200);
+    } else {
+      setNoteStatus("Please sign in to save notes.");
+    }
+  };
+
+  const handleDpdpExport = async () => {
+    setDpdpMsg("Preparing your data export...");
+    const res = await fetch("/api/account/dpdp");
+    if (!res.ok) {
+      setDpdpMsg("Could not export data. Please sign in first.");
+      return;
+    }
+    const data = await res.json();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "instantka_my_data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    setDpdpMsg("Data export downloaded.");
+  };
 
   const sidebarItems: {
     id: DashboardTab;
@@ -76,58 +152,44 @@ export default function DashboardPage() {
     icon: React.ComponentType<{ className?: string }>;
     badge?: string;
   }[] = [
-    { id: "overview", label: t("common.dashboard"), icon: LayoutDashboard },
-    { id: "daily", label: t("common.dailyQuiz"), icon: Flame, badge: "10 Qs" },
-    { id: "practice", label: t("common.practice"), icon: BookOpen },
-    { id: "flashcards", label: t("common.flashcards"), icon: Layers, badge: "4 Due" },
-    { id: "mock-tests", label: t("common.mockTests"), icon: Trophy },
-    { id: "maps", label: "India GK Atlas", icon: MapPin, badge: "New" },
-    { id: "rapid-fire", label: "Rapid Fire 60", icon: Zap, badge: "60s" },
-    { id: "leaderboard", label: "Leaderboard", icon: Award, badge: "#4" },
-    { id: "weak-topics", label: t("common.weakTopics"), icon: AlertTriangle },
-    { id: "saved", label: t("common.saved"), icon: Bookmark },
-    { id: "account", label: t("common.account"), icon: User },
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    {
+      id: "curriculum",
+      label: "Course Lessons",
+      icon: BookOpen,
+      badge: totalParts > 0 ? `${completedCount}/${totalParts}` : undefined,
+    },
+    {
+      id: "notes",
+      label: "Revision Notes",
+      icon: FileText,
+      badge: savedNotesCount > 0 ? String(savedNotesCount) : undefined,
+    },
+    { id: "progress", label: "Star Ladder", icon: Trophy, badge: `${progressPct}%` },
+    { id: "account", label: "Account & Invoice", icon: User },
   ];
 
-  const weekDays = [
-    { day: "M", done: true },
-    { day: "T", done: true },
-    { day: "W", done: true },
-    { day: "T", done: true },
-    { day: "F", done: false, today: true },
-    { day: "S", done: false },
-    { day: "S", done: false },
-  ];
-
-  const leitnerCounts = [1, 2, 3, 4, 5].map((box) => ({
-    box,
-    count: DEMO_FLASHCARDS.filter((c) => c.box === box).length,
-  }));
-
-  const weakTopics = [
-    { name: "National Appointments", accuracy: 53, mistakes: 14 },
-    { name: "Govt Schemes 2026", accuracy: 55, mistakes: 9 },
-    { name: "Awards & Honours", accuracy: 80, mistakes: 5 },
-  ];
-
-  const activeLabel =
-    sidebarItems.find((item) => item.id === activeTab)?.label ?? t("common.dashboard");
+  const activeLabel = sidebarItems.find((i) => i.id === activeTab)?.label || "Dashboard";
 
   return (
     <div className="min-h-screen bg-cream flex flex-col md:flex-row">
-      {/* Persistent Forest Green Sidebar */}
-      <aside className="hidden md:flex md:w-64 flex-col bg-forest text-cream/85 shrink-0 border-r border-forest/20 sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center justify-between border-b border-cream/10 shrink-0">
+      {/* Royal Navy Sidebar */}
+      <aside className="hidden md:flex md:w-68 flex-col bg-forest text-cream/85 shrink-0 border-r border-white/10 sticky top-0 h-screen">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
           <Link href="/" className="inline-flex items-baseline gap-0.5">
-            <span className="font-serif text-xl text-cream">instant</span>
-            <span className="font-devanagari font-bold text-xl text-terracotta">कअ</span>
+            <span className="font-serif text-xl font-bold text-white tracking-tight">
+              {brandConfig.logoText}
+            </span>
+            <span className="font-serif font-extrabold text-xl text-gold">
+              {brandConfig.logoMark}
+            </span>
           </Link>
-          <Badge className="bg-gold/25 text-gold border border-gold/40 text-[10px]">
-            {user?.role === "admin" ? "ADMIN" : "TRIAL"}
-          </Badge>
+          <span className="rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase text-gold">
+            {displayRole === "admin" ? "ADMIN" : hasPurchased ? "PRO" : "PREVIEW"}
+          </span>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
           {sidebarItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -136,10 +198,10 @@ export default function DashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer ${
                   active
-                    ? "bg-cream-2 text-forest font-bold shadow-sm"
-                    : "text-cream/80 hover:bg-white/10 hover:text-cream"
+                    ? "bg-white text-forest font-bold shadow-md"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -148,8 +210,8 @@ export default function DashboardPage() {
                 </span>
                 {item.badge && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      active ? "bg-terracotta text-cream-2" : "bg-white/10 text-gold"
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold ${
+                      active ? "bg-terracotta text-white" : "bg-white/10 text-gold"
                     }`}
                   >
                     {item.badge}
@@ -159,103 +221,138 @@ export default function DashboardPage() {
             );
           })}
 
-          {user?.role === "admin" && (
+          <div className="pt-3 mt-3 border-t border-white/10 space-y-1.5">
             <Link
-              href="/admin"
-              className="mt-3 flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-terracotta text-cream-2 hover:bg-terracotta/90"
+              href="/word-rain"
+              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white transition-colors"
             >
-              <Shield className="h-4 w-4" />
-              Open Admin Console
+              <span className="flex items-center gap-2.5">
+                <Gamepad2 className="h-4 w-4 text-gold" />
+                Word Rain Game
+              </span>
+              <span className="text-[10px] font-mono uppercase text-gold">Free</span>
             </Link>
-          )}
+
+            <Link
+              href="/course"
+              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <PlayCircle className="h-4 w-4 text-terracotta" />
+                Full Course View
+              </span>
+              <ExternalLink className="h-3.5 w-3.5 opacity-60" />
+            </Link>
+
+            {displayRole === "admin" && (
+              <Link
+                href="/admin"
+                className="mt-2 flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-terracotta text-white hover:bg-terracotta/90 shadow-sm transition-colors"
+              >
+                <Shield className="h-4 w-4" />
+                Open Admin Console
+              </Link>
+            )}
+          </div>
         </nav>
 
-        <div className="p-4 m-3 rounded-2xl bg-white/10 border border-cream/15 space-y-2.5 shrink-0">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-gold">
-            <Clock className="h-3.5 w-3.5" /> {user?.trialDaysLeft ?? 6} days left in trial
-          </div>
-          <p className="text-xs text-cream/75 leading-relaxed">
-            Unlock full year access to all mocks, PDFs &amp; certificates.
-          </p>
-          <Link href="/pricing" className="block">
-            <Button variant="primary" size="sm" className="w-full">
-              Upgrade ₹449/yr
-            </Button>
-          </Link>
+        {/* Bottom Access Status Card */}
+        <div className="p-4 m-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-2.5 shrink-0">
+          {hasPurchased ? (
+            <>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-gold">
+                <Sparkles className="h-3.5 w-3.5" /> Full Course Active
+              </div>
+              <p className="text-xs text-white/75 leading-relaxed">
+                {purchase?.expiresAt
+                  ? `Valid until ${new Date(purchase.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+                  : "All lessons & slide e-books unlocked."}
+              </p>
+              {purchase?.id && (
+                <a
+                  href={`/api/invoice/${purchase.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download GST Invoice
+                </a>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-gold">
+                <Lock className="h-3.5 w-3.5" /> Free Preview Mode
+              </div>
+              <p className="text-xs text-white/75 leading-relaxed">
+                Unlock all {totalParts || 6} video parts &amp; slide e-books for 1 full year.
+              </p>
+              <Link href="/#buy" className="block">
+                <Button variant="primary" size="sm" className="w-full">
+                  Unlock Course • ₹{course?.priceInr ?? 499}
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </aside>
 
-      {/* Main Dashboard Workspace */}
+      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Bar */}
         <header className="sticky top-0 z-30 bg-cream-2/95 backdrop-blur-md border-b border-forest/10">
           <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Link href="/" className="md:hidden inline-flex items-baseline gap-0.5">
-                <span className="font-serif text-xl text-forest">instant</span>
-                <span className="font-devanagari font-bold text-xl text-terracotta">कअ</span>
+            <div className="flex items-center gap-3 min-w-0">
+              <Link href="/" className="md:hidden inline-flex items-baseline gap-0.5 shrink-0">
+                <span className="font-serif text-xl font-bold text-forest">{brandConfig.logoText}</span>
+                <span className="font-serif font-extrabold text-xl text-terracotta">{brandConfig.logoMark}</span>
               </Link>
-              <div>
-                <h1 className="font-serif text-lg sm:text-xl text-forest leading-tight">
-                  {activeTab === "overview"
-                    ? user
-                      ? `Welcome, ${user.name}`
-                      : "Student Cockpit"
-                    : activeLabel}
+              <div className="min-w-0">
+                <h1 className="font-serif text-lg sm:text-xl font-bold text-forest truncate">
+                  {activeTab === "overview" ? `Welcome back, ${displayName}` : activeLabel}
                 </h1>
-                <p className="text-[11px] text-muted hidden sm:block">
-                  {user
-                    ? `${user.email} • ${user.role.toUpperCase()}`
-                    : "Unified Learning Workspace • Everything in one place"}
+                <p className="text-[11px] text-muted truncate hidden sm:block">
+                  {displayEmail
+                    ? `${displayEmail} • ${hasPurchased ? "Full Course Access" : "Free Preview"}`
+                    : "Sign in to sync your lesson progress and private notes"}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              {activeTab !== "overview" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setActiveTab("overview")}
-                  className="hidden sm:inline-flex"
-                >
-                  Overview
-                </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle />
+
+              {displayRole === "admin" && (
+                <Link href="/admin" className="md:hidden">
+                  <Button variant="outline" size="sm">
+                    <Shield className="h-3.5 w-3.5" /> Admin
+                  </Button>
+                </Link>
               )}
 
-              {!user && (
+              {!user && !profile ? (
                 <Link href="/login">
                   <Button variant="primary" size="sm">
                     Sign In
                   </Button>
                 </Link>
-              )}
-
-              <button
-                type="button"
-                onClick={toggleLocale}
-                className="inline-flex items-center gap-1.5 rounded-full border border-forest/20 bg-cream px-3 py-1.5 text-xs font-mono uppercase text-forest hover:border-terracotta cursor-pointer"
-              >
-                <Languages className="h-3.5 w-3.5 text-terracotta" />
-                {t("common.language")}
-              </button>
-
-              {user && (
+              ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    logout();
-                    router.push("/login");
+                  onClick={async () => {
+                    await logout();
+                    window.location.assign("/login");
                   }}
-                  className="inline-flex items-center gap-1 rounded-full border border-forest/15 bg-cream px-3 py-1.5 text-xs font-semibold text-forest hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-cream px-3 py-1.5 text-xs font-semibold text-forest hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Logout</span>
+                  <span className="hidden sm:inline">Sign Out</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Mobile Horizontal Tab Switcher */}
+          {/* Mobile Tabs */}
           <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-2.5">
             {sidebarItems.map((item) => {
               const Icon = item.icon;
@@ -265,9 +362,9 @@ export default function DashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
-                      ? "bg-forest text-cream-2"
+                      ? "bg-forest text-white shadow-sm"
                       : "bg-cream text-forest/80 border border-forest/15"
                   }`}
                 >
@@ -279,328 +376,566 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        {/* Active Workspace Pane */}
-        <div className="flex-1 min-w-0">
-          {activeTab === "overview" && (
-            <div className="p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
-              <ExamCountdown />
-
-              {/* Top KPI Strip */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="p-4">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted">
-                    <span>Daily Streak (IST)</span>
-                    <Flame className="h-4 w-4 text-terracotta" />
-                  </div>
-                  <p className="font-serif text-2xl text-forest mt-1.5">4 Days</p>
-                  <p className="text-[11px] text-emerald-700 font-semibold mt-0.5">Best: 9 Days</p>
-                </Card>
-
-                <Card className="p-4">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted">
-                    <span>Questions Solved</span>
-                    <CheckCircle2 className="h-4 w-4 text-forest" />
-                  </div>
-                  <p className="font-serif text-2xl text-forest mt-1.5">128</p>
-                  <p className="text-[11px] text-muted mt-0.5">This week: +34</p>
-                </Card>
-
-                <Card className="p-4">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted">
-                    <span>Mock Accuracy</span>
-                    <TrendingUp className="h-4 w-4 text-emerald-700" />
-                  </div>
-                  <p className="font-serif text-2xl text-emerald-700 mt-1.5">74%</p>
-                  <p className="text-[11px] text-muted mt-0.5">Target: 85%+</p>
-                </Card>
-
-                <Card className="p-4">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted">
-                    <span>Plan Status</span>
-                    <Sparkles className="h-4 w-4 text-gold" />
-                  </div>
-                  <p className="font-serif text-2xl text-forest mt-1.5">
-                    {user?.trialDaysLeft ?? 6} Days Left
-                  </p>
-                  <Link href="/pricing" className="text-[11px] text-terracotta font-semibold hover:underline">
-                    Upgrade ₹449/yr →
-                  </Link>
-                </Card>
-              </div>
-
-              {/* Primary Cockpit Row */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <Card className="p-5 sm:p-6 flex flex-col justify-between gap-5 bg-forest text-cream-2 border-none">
-                  <div className="space-y-2">
-                    <Badge className="bg-gold/25 text-gold border border-gold/40">
-                      Today&apos;s Goal • 10 Questions
-                    </Badge>
-                    <h2 className="font-serif text-2xl text-cream">
-                      Daily Current Affairs Dose
-                    </h2>
-                    <p className="text-xs text-cream/80 leading-relaxed">
-                      Complete today&apos;s 10 MCQs before 11:59 PM IST to keep your streak alive.
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-cream/15 space-y-3">
-                    <div className="flex items-center justify-between gap-1.5">
-                      {weekDays.map((d, i) => (
-                        <div
-                          key={i}
-                          className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                            d.done
-                              ? "bg-terracotta text-cream-2"
-                              : d.today
-                              ? "border-2 border-gold text-gold"
-                              : "bg-white/10 text-cream/60"
-                          }`}
-                        >
-                          {d.done ? "✓" : d.day}
+        {/* Workspace Body */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
+              <div className="h-44 md:col-span-3 rounded-2xl bg-sand/50" />
+              <div className="h-28 rounded-2xl bg-sand/40" />
+              <div className="h-28 rounded-2xl bg-sand/40" />
+              <div className="h-28 rounded-2xl bg-sand/40" />
+            </div>
+          ) : !configured || !course ? (
+            <Card className="p-8 text-center space-y-4">
+              <h2 className="font-serif text-2xl text-forest">Course Not Connected Yet</h2>
+              <p className="text-sm text-muted max-w-md mx-auto">
+                No published course was found in Supabase. Make sure your database migrations and seed script have been applied.
+              </p>
+              <Link href="/">
+                <Button variant="primary">Return Home</Button>
+              </Link>
+            </Card>
+          ) : (
+            <>
+              {/* TAB 1: OVERVIEW */}
+              {activeTab === "overview" && (
+                <div className="space-y-6">
+                  {/* Hero Course Cockpit Banner */}
+                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest via-[#142341] to-[#0B1528] p-6 sm:p-8 text-white shadow-xl border border-white/10">
+                    <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gold/15 blur-3xl pointer-events-none" />
+                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                      <div className="space-y-3 max-w-2xl">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 border border-gold/40 px-3 py-1 text-xs font-semibold text-gold">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            {hasPurchased ? "Enrolled Student" : "Free Preview Access"}
+                          </span>
+                          <span className="text-xs font-mono text-white/70">
+                            {totalParts} Lessons • {totalMinutes} mins total
+                          </span>
                         </div>
-                      ))}
-                    </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+                          {course.title}
+                        </h2>
+                        <p className="text-sm text-white/75 leading-relaxed">
+                          {course.subtitle}
+                        </p>
 
-                    <Button
-                      variant="primary"
-                      size="md"
-                      className="w-full"
-                      onClick={() => setActiveTab("daily")}
-                    >
-                      <Play className="h-4 w-4 fill-current" />
-                      Start Daily Quiz
-                    </Button>
+                        <div className="pt-2 flex flex-wrap items-center gap-3">
+                          {resumePart && (
+                            <Link href={`/course/${resumePart.id}`}>
+                              <Button variant="primary" size="md">
+                                <PlayCircle className="h-4 w-4" />
+                                {completedCount > 0 ? "Resume Next Lesson" : "Start Part 1"}
+                                <ArrowRight className="h-4 w-4" />
+                              </Button>
+                            </Link>
+                          )}
+                          <Button
+                            variant="outline"
+                            size="md"
+                            onClick={() => setActiveTab("curriculum")}
+                            className="border-white/25 text-white hover:bg-white/10 hover:text-white"
+                          >
+                            Browse All Chapters
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Progress Ring / Mascot Card */}
+                      <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-5 flex items-center gap-4 shrink-0">
+                        <Mascot
+                          mood={completedCount > 0 ? "celebrating" : "happy"}
+                          className="w-16 h-16 shrink-0"
+                        />
+                        <div className="space-y-1.5 min-w-[140px]">
+                          <p className="text-xs font-mono uppercase tracking-wider text-gold">
+                            Course Progress
+                          </p>
+                          <p className="font-serif text-3xl font-bold text-white">{progressPct}%</p>
+                          <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-gold to-terracotta transition-all duration-500"
+                              style={{ width: `${progressPct}%` }}
+                            />
+                          </div>
+                          <p className="text-[11px] text-white/70">
+                            {completedCount} of {totalParts} parts done
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </Card>
 
-                <Card className="p-5 sm:p-6 flex flex-col justify-between gap-3">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="violet">Quick Practice</Badge>
-                      <span className="text-[11px] font-mono uppercase text-terracotta">Polity &amp; GK</span>
+                  {/* Live KPI Row */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Card className="p-5 hover:border-forest/30 transition-colors">
+                      <div className="flex items-center justify-between text-xs font-medium text-muted">
+                        <span>Lessons Completed</span>
+                        <CheckCircle2 className="h-4 w-4 text-peacock" />
+                      </div>
+                      <p className="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2">
+                        {completedCount} <span className="text-base font-normal text-muted">/ {totalParts}</span>
+                      </p>
+                      <p className="text-xs text-peacock font-medium mt-1">
+                        {totalParts - completedCount === 0
+                          ? "All lessons completed!"
+                          : `${totalParts - completedCount} remaining`}
+                      </p>
+                    </Card>
+
+                    <Card className="p-5 hover:border-forest/30 transition-colors">
+                      <div className="flex items-center justify-between text-xs font-medium text-muted">
+                        <span>Course Duration</span>
+                        <Clock className="h-4 w-4 text-terracotta" />
+                      </div>
+                      <p className="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2">
+                        {totalMinutes} min
+                      </p>
+                      <p className="text-xs text-muted mt-1">
+                        {course.chapters.length} structured chapters
+                      </p>
+                    </Card>
+
+                    <Card className="p-5 hover:border-forest/30 transition-colors">
+                      <div className="flex items-center justify-between text-xs font-medium text-muted">
+                        <span>Revision Notes</span>
+                        <FileText className="h-4 w-4 text-gold" />
+                      </div>
+                      <p className="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2">
+                        {savedNotesCount}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("notes")}
+                        className="text-xs text-terracotta font-semibold hover:underline mt-1 cursor-pointer"
+                      >
+                        Open my notes →
+                      </button>
+                    </Card>
+
+                    <Card className="p-5 hover:border-forest/30 transition-colors">
+                      <div className="flex items-center justify-between text-xs font-medium text-muted">
+                        <span>Enrollment Status</span>
+                        <Sparkles className="h-4 w-4 text-gold" />
+                      </div>
+                      <p className="font-serif text-xl sm:text-2xl font-bold text-forest mt-2">
+                        {hasPurchased ? "Full Access" : "Free Preview"}
+                      </p>
+                      {hasPurchased ? (
+                        <p className="text-xs text-emerald-700 font-semibold mt-1">
+                          {purchase?.expiresAt
+                            ? `Until ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
+                            : "Active"}
+                        </p>
+                      ) : (
+                        <Link
+                          href="/#buy"
+                          className="text-xs text-terracotta font-semibold hover:underline mt-1 inline-block"
+                        >
+                          Unlock ₹{course.priceInr} →
+                        </Link>
+                      )}
+                    </Card>
+                  </div>
+
+                  {/* Up Next + Star Ladder Row */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <Card className="lg:col-span-2 p-6 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="font-serif text-xl font-bold text-forest">
+                            Your Lesson Roadmap
+                          </h3>
+                          <p className="text-xs text-muted">
+                            Pick up right where you left off. Progress syncs automatically.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("curriculum")}
+                          className="text-xs font-semibold text-terracotta hover:underline cursor-pointer"
+                        >
+                          View all →
+                        </button>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        {allParts.slice(0, 5).map((pt) => {
+                          const prog = progressMap[pt.id];
+                          const isDone = Boolean(prog?.completed);
+                          const isLocked = !pt.isFreePreview && !hasPurchased;
+                          return (
+                            <div
+                              key={pt.id}
+                              className="flex items-center justify-between gap-3 rounded-2xl border border-forest/10 bg-cream/70 p-3.5 hover:border-forest/30 transition-all"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                {isLocked ? (
+                                  <div className="h-9 w-9 rounded-xl bg-sand/70 flex items-center justify-center shrink-0">
+                                    <Lock className="h-4 w-4 text-muted" />
+                                  </div>
+                                ) : isDone ? (
+                                  <div className="h-9 w-9 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                                  </div>
+                                ) : (
+                                  <div className="h-9 w-9 rounded-xl bg-terracotta/15 flex items-center justify-center shrink-0">
+                                    <PlayCircle className="h-4 w-4 text-terracotta" />
+                                  </div>
+                                )}
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-sm text-forest truncate">
+                                    {pt.title}
+                                  </p>
+                                  <p className="text-xs text-muted flex items-center gap-2">
+                                    <span>{Math.round(pt.durationSeconds / 60)} min</span>
+                                    <span>•</span>
+                                    <span>{pt.ebookPagesCount} slides</span>
+                                    {prog?.watchedPercent ? (
+                                      <>
+                                        <span>•</span>
+                                        <span className="text-peacock font-semibold">
+                                          {prog.watchedPercent}% watched
+                                        </span>
+                                      </>
+                                    ) : null}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {isLocked ? (
+                                <Link href="/#buy" className="shrink-0">
+                                  <Badge variant="amber">Unlock</Badge>
+                                </Link>
+                              ) : (
+                                <Link href={`/course/${pt.id}`} className="shrink-0">
+                                  <Button variant={isDone ? "outline" : "primary"} size="sm">
+                                    {isDone ? "Rewatch" : "Watch"}
+                                  </Button>
+                                </Link>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </Card>
+
+                    <div className="space-y-4">
+                      <StarLadder completedCount={completedCount} totalCount={totalParts} />
+
+                      <Card className="p-5 bg-gradient-to-br from-gold/15 to-cream-2 border-gold/30 space-y-3">
+                        <div className="flex items-center gap-2">
+                          <Gamepad2 className="h-5 w-5 text-terracotta" />
+                          <h3 className="font-serif text-lg font-bold text-forest">
+                            Quick Revision Break?
+                          </h3>
+                        </div>
+                        <p className="text-xs text-muted leading-relaxed">
+                          Sharpen your Current Affairs recall with our free 60-second Word Rain challenge.
+                        </p>
+                        <Link href="/word-rain" className="block">
+                          <Button variant="outline" size="sm" className="w-full">
+                            Play Word Rain Free <ArrowRight className="h-3.5 w-3.5" />
+                          </Button>
+                        </Link>
+                      </Card>
                     </div>
-                    <p className="font-semibold text-sm text-forest leading-snug">
-                      {locale === "hi" ? quickQ.text_hi : quickQ.text_en}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: CURRICULUM */}
+              {activeTab === "curriculum" && (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-serif text-2xl font-bold text-forest">{course.title}</h2>
+                      <p className="text-sm text-muted">
+                        {completedCount} of {totalParts} lessons completed • {totalMinutes} minutes of crisp video + slide e-books
+                      </p>
+                    </div>
+                    <Link href="/course">
+                      <Button variant="outline" size="sm">
+                        Open Standalone Player <ExternalLink className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                  </div>
+
+                  {course.chapters.map((ch) => {
+                    const chDone = ch.parts.filter((p) => progressMap[p.id]?.completed).length;
+                    return (
+                      <Card key={ch.id} className="overflow-hidden">
+                        <div className="p-5 bg-sand/30 border-b border-forest/10 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="font-serif text-xl font-bold text-forest">{ch.title}</h3>
+                            <p className="text-xs text-muted mt-0.5">
+                              {ch.parts.length} video lessons + slide e-book
+                            </p>
+                          </div>
+                          <Badge variant={chDone === ch.parts.length && ch.parts.length > 0 ? "success" : "teal"}>
+                            {chDone} / {ch.parts.length} Completed
+                          </Badge>
+                        </div>
+
+                        <div className="divide-y divide-forest/10">
+                          {ch.parts.map((pt, idx) => {
+                            const prog = progressMap[pt.id];
+                            const isDone = Boolean(prog?.completed);
+                            const prevPart = idx > 0 ? ch.parts[idx - 1] : null;
+                            const lockedByAccess = !pt.isFreePreview && !hasPurchased;
+                            const lockedByOrder =
+                              course.sequentialUnlock && prevPart && !progressMap[prevPart.id]?.completed;
+                            const isLocked = lockedByAccess || lockedByOrder;
+
+                            return (
+                              <div
+                                key={pt.id}
+                                className="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 hover:bg-cream/60 transition-colors"
+                              >
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                  {isLocked ? (
+                                    <Lock className="h-5 w-5 text-muted shrink-0" />
+                                  ) : isDone ? (
+                                    <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                                  ) : (
+                                    <PlayCircle className="h-5 w-5 text-terracotta shrink-0" />
+                                  )}
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <p className="font-semibold text-sm text-forest">{pt.title}</p>
+                                      {pt.isFreePreview && <Badge variant="amber">Free Preview</Badge>}
+                                    </div>
+                                    <p className="text-xs text-muted flex items-center gap-2 mt-0.5">
+                                      <span>{Math.round(pt.durationSeconds / 60)} mins</span>
+                                      <span>•</span>
+                                      <span>{pt.ebookPagesCount} E-Book Slides</span>
+                                      {notesMap[pt.id] && (
+                                        <>
+                                          <span>•</span>
+                                          <span className="text-peacock font-semibold">Has note</span>
+                                        </>
+                                      )}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {isLocked ? (
+                                  <Link href="/#buy">
+                                    <Badge variant="amber">Unlock Course</Badge>
+                                  </Link>
+                                ) : (
+                                  <Link href={`/course/${pt.id}`}>
+                                    <Button variant={isDone ? "outline" : "primary"} size="sm">
+                                      {isDone ? "Rewatch" : "Start Lesson"}
+                                    </Button>
+                                  </Link>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* TAB 3: REVISION NOTES */}
+              {activeTab === "notes" && (
+                <div className="space-y-5">
+                  <div>
+                    <h2 className="font-serif text-2xl font-bold text-forest">My Private Revision Notes</h2>
+                    <p className="text-sm text-muted">
+                      Every note you write inside a lesson is saved privately to your Supabase account.
                     </p>
                   </div>
 
-                  <div className="space-y-1.5">
-                    {quickQ.options.map((opt, idx) => {
-                      const answered = quickAnswer !== null;
-                      const correct = idx === quickQ.correct_index;
-                      const chosen = quickAnswer === idx;
-                      let cls = "border-forest/15 bg-cream hover:border-forest";
-                      if (answered) {
-                        if (correct) cls = "border-emerald-600 bg-emerald-50 text-emerald-900";
-                        else if (chosen) cls = "border-red-400 bg-red-50 text-red-900";
-                      }
+                  {noteStatus && (
+                    <Card className="p-3 bg-peacock/10 border-peacock/30 text-xs font-semibold text-peacock">
+                      {noteStatus}
+                    </Card>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {allParts.map((pt) => {
+                      const existing = notesMap[pt.id];
+                      const isEditing = editingPartId === pt.id;
                       return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setQuickAnswer(idx)}
-                          className={`w-full rounded-xl border px-3 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer ${cls}`}
-                        >
-                          {locale === "hi" ? opt.hi : opt.en}
-                        </button>
+                        <Card key={pt.id} className="p-5 flex flex-col justify-between gap-3">
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                href={`/course/${pt.id}`}
+                                className="font-semibold text-sm text-forest hover:text-terracotta transition-colors"
+                              >
+                                {pt.title}
+                              </Link>
+                              {existing ? (
+                                <Badge variant="teal">Saved</Badge>
+                              ) : (
+                                <Badge variant="default">Empty</Badge>
+                              )}
+                            </div>
+
+                            {isEditing ? (
+                              <div className="space-y-2">
+                                <textarea
+                                  rows={4}
+                                  value={draftNote}
+                                  onChange={(e) => setDraftNote(e.target.value)}
+                                  placeholder="Write key facts, dates, or memory hooks..."
+                                  className="w-full rounded-xl border border-forest/20 bg-cream p-3 text-sm text-ink focus:outline-none focus:border-forest"
+                                />
+                                <div className="flex items-center gap-2">
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={async () => {
+                                      await saveNote(pt.id);
+                                      setEditingPartId("");
+                                    }}
+                                  >
+                                    <Save className="h-3.5 w-3.5" /> Save Note
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setEditingPartId("")}
+                                  >
+                                    Cancel
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <p className="text-xs text-muted whitespace-pre-wrap leading-relaxed min-h-[48px]">
+                                {existing?.noteText || "No revision note written for this lesson yet."}
+                              </p>
+                            )}
+                          </div>
+
+                          {!isEditing && (
+                            <div className="flex items-center justify-between pt-2 border-t border-forest/10">
+                              <span className="text-[11px] text-muted">
+                                {existing?.updatedAt
+                                  ? `Updated ${new Date(existing.updatedAt).toLocaleDateString("en-IN")}`
+                                  : "Private to you"}
+                              </span>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setEditingPartId(pt.id);
+                                  setDraftNote(existing?.noteText || "");
+                                }}
+                              >
+                                {existing ? "Edit Note" : "Add Note"}
+                              </Button>
+                            </div>
+                          )}
+                        </Card>
                       );
                     })}
                   </div>
-                </Card>
+                </div>
+              )}
 
-                <Card className="p-5 sm:p-6 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <h2 className="font-serif text-lg text-forest">
-                        Leitner Memory Boxes
-                      </h2>
-                      <Badge variant="amber">4 Due</Badge>
+              {/* TAB 4: STAR LADDER & PROGRESS */}
+              {activeTab === "progress" && (
+                <div className="space-y-6">
+                  <StarLadder completedCount={completedCount} totalCount={totalParts} />
+
+                  <Card className="p-6 space-y-4">
+                    <h3 className="font-serif text-xl font-bold text-forest">
+                      Chapter-by-Chapter Breakdown
+                    </h3>
+                    <div className="space-y-4">
+                      {course.chapters.map((ch) => {
+                        const done = ch.parts.filter((p) => progressMap[p.id]?.completed).length;
+                        const pct = ch.parts.length > 0 ? Math.round((done / ch.parts.length) * 100) : 0;
+                        return (
+                          <div key={ch.id} className="space-y-1.5">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-semibold text-forest">{ch.title}</span>
+                              <span className="font-mono text-xs font-bold text-peacock">
+                                {done}/{ch.parts.length} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="h-2.5 w-full rounded-full bg-cream border border-forest/10 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-forest via-peacock to-gold transition-all"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                    <p className="text-xs text-muted">
-                      Cards in lower boxes repeat sooner.
+                  </Card>
+                </div>
+              )}
+
+              {/* TAB 5: ACCOUNT & INVOICE */}
+              {activeTab === "account" && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <Card className="p-6 space-y-4">
+                    <h3 className="font-serif text-xl font-bold text-forest">Profile &amp; Enrollment</h3>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between py-2 border-b border-forest/10">
+                        <span className="text-muted">Full Name</span>
+                        <span className="font-semibold text-forest">{displayName}</span>
+                      </div>
+                      <div className="flex justify-between py-2 border-b border-forest/10">
+                        <span className="text-muted">Email</span>
+                        <span className="font-mono text-xs text-forest">{displayEmail || "Not signed in"}</span>
+                      </div>
+                      <div className="flex justify-between py-2 border-b border-forest/10">
+                        <span className="text-muted">Role</span>
+                        <Badge variant="violet">{displayRole.toUpperCase()}</Badge>
+                      </div>
+                      <div className="flex justify-between py-2">
+                        <span className="text-muted">Course Access</span>
+                        <Badge variant={hasPurchased ? "success" : "amber"}>
+                          {hasPurchased ? "Full Access Active" : "Free Preview"}
+                        </Badge>
+                      </div>
+                    </div>
+
+                    {purchase?.id && (
+                      <div className="pt-2">
+                        <a href={`/api/invoice/${purchase.id}`} target="_blank" rel="noopener noreferrer">
+                          <Button variant="primary" size="sm" className="w-full">
+                            <Download className="h-4 w-4" /> Download GST Tax Invoice (₹{purchase.amountInr})
+                          </Button>
+                        </a>
+                      </div>
+                    )}
+                  </Card>
+
+                  <Card className="p-6 space-y-4">
+                    <h3 className="font-serif text-xl font-bold text-forest">
+                      Privacy &amp; Data Rights (DPDP Act)
+                    </h3>
+                    <p className="text-xs text-muted leading-relaxed">
+                      You can download a complete JSON copy of your profile, progress, notes, and purchase records at any time.
                     </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    {leitnerCounts.map((b) => (
-                      <div key={b.box} className="flex items-center gap-2 text-xs">
-                        <span className="w-12 font-semibold text-forest">Box {b.box}</span>
-                        <div className="flex-1 h-2.5 rounded-full bg-cream overflow-hidden border border-forest/10">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-forest to-terracotta"
-                            style={{ width: `${Math.max(12, b.count * 35)}%` }}
-                          />
-                        </div>
-                        <span className="w-4 text-right font-mono font-bold text-forest">
-                          {b.count}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => setActiveTab("flashcards")}
-                  >
-                    <Layers className="h-4 w-4 text-terracotta" />
-                    Review Due Cards
-                  </Button>
-                </Card>
-              </div>
-
-              {/* Weak Topics + Recent Mock & Certificate */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <Card className="p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <AlertTriangle className="h-4 w-4 text-terracotta" />
-                      <h2 className="font-serif text-lg text-forest">Weak Topics to Fix</h2>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("weak-topics")}
-                      className="text-xs font-semibold text-terracotta hover:underline cursor-pointer"
-                    >
-                      Full report →
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    {weakTopics.map((wt) => (
-                      <div key={wt.name} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-forest">{wt.name}</span>
-                          <span className={wt.accuracy < 60 ? "text-red-600 font-bold" : "text-terracotta font-bold"}>
-                            {wt.accuracy}% ({wt.mistakes} mistakes)
-                          </span>
-                        </div>
-                        <div className="h-2 w-full rounded-full bg-cream overflow-hidden border border-forest/10">
-                          <div
-                            className={`h-full rounded-full ${wt.accuracy < 60 ? "bg-red-500" : "bg-gold"}`}
-                            style={{ width: `${wt.accuracy}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-
-                <Card className="p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Trophy className="h-4 w-4 text-forest" />
-                      <h2 className="font-serif text-lg text-forest">Recent Mock &amp; Certificates</h2>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("mock-tests")}
-                      className="text-xs font-semibold text-terracotta hover:underline cursor-pointer"
-                    >
-                      All mocks →
-                    </button>
-                  </div>
-
-                  <div className="rounded-xl border border-forest/15 bg-cream p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <Badge variant="success">Passed • 85%</Badge>
-                      <p className="font-semibold text-sm text-forest mt-1">
-                        SSC CGL Current Affairs Mock #1
-                      </p>
-                      <p className="text-xs text-muted">Score: 42.5 / 50 • Rank #142 (94.8%ile)</p>
-                    </div>
-                    <div className="flex flex-col gap-1.5 shrink-0">
-                      <a href="/api/certificate/IKA-2026-DEMO" target="_blank" rel="noopener noreferrer">
-                        <Button variant="teal" size="sm">
-                          <Award className="h-3.5 w-3.5" /> PDF
-                        </Button>
-                      </a>
-                      <Link href="/results/demo-attempt-1">
-                        <Button variant="ghost" size="sm" className="w-full text-xs">
-                          Review
+                    <div className="flex flex-wrap gap-3">
+                      <Button variant="outline" size="sm" onClick={handleDpdpExport}>
+                        <Download className="h-4 w-4" /> Export My Data (JSON)
+                      </Button>
+                      <Link href="/contact">
+                        <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
+                          <Trash2 className="h-4 w-4" /> Request Account Deletion
                         </Button>
                       </Link>
                     </div>
-                  </div>
-
-                  <div className="rounded-xl border border-peacock/25 bg-peacock/5 p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <Badge variant="violet">Monthly Capsule PDF</Badge>
-                      <p className="font-semibold text-sm text-forest mt-1">
-                        November 2026 One-Liner Revision Capsule
-                      </p>
-                      <p className="text-xs text-muted">Watermarked • 180+ Exam-Ready Facts (EN/HI)</p>
-                    </div>
-                    <a href="/api/pdf/demo-pdf-1" target="_blank" rel="noopener noreferrer" className="shrink-0">
-                      <Button variant="outline" size="sm">
-                        <FileText className="h-3.5 w-3.5" /> Download
-                      </Button>
-                    </a>
-                  </div>
-                </Card>
-              </div>
-
-              {/* Milestone Badges */}
-              <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="font-serif text-lg text-forest">Milestone Badges</h2>
-                  <p className="text-xs text-muted">Earned through daily consistency and mock accuracy.</p>
+                    {dpdpMsg && <p className="text-xs font-semibold text-peacock">{dpdpMsg}</p>}
+                  </Card>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="amber">🔥 4-Day IST Streak</Badge>
-                  <Badge variant="teal">✅ 100+ Qs Solved</Badge>
-                  <Badge variant="violet">🏆 85% Mock Club</Badge>
-                </div>
-              </Card>
-
-              {/* Continue Learning Classes */}
-              <Card className="p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-serif text-lg text-forest">Continue Classes &amp; Notes</h2>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("practice")}
-                    className="text-xs font-semibold text-terracotta hover:underline cursor-pointer"
-                  >
-                    Browse all →
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {DEMO_CLASSES.map((item) => (
-                    <Link key={item.id} href={`/c/${item.slug}`}>
-                      <div className="rounded-xl border border-forest/15 bg-cream p-4 hover:border-forest transition-all flex items-center justify-between gap-3">
-                        <div className="space-y-1">
-                          <span className="text-[11px] font-mono font-bold text-terracotta">{item.month}</span>
-                          <h3 className="font-semibold text-sm text-forest">
-                            {locale === "hi" ? item.title_hi : item.title_en}
-                          </h3>
-                          <p className="text-xs text-muted flex items-center gap-2">
-                            <FileText className="h-3.5 w-3.5" /> Video + Quiz + PDF
-                          </p>
-                        </div>
-                        <ArrowRight className="h-4 w-4 text-forest/50 shrink-0" />
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </Card>
-            </div>
+              )}
+            </>
           )}
-
-          {activeTab === "daily" && <DailyQuizPage />}
-          {activeTab === "practice" && (
-            <PracticeClient classes={DEMO_CLASSES} topics={DEMO_TOPICS} />
-          )}
-          {activeTab === "flashcards" && <FlashcardsPage />}
-          {activeTab === "mock-tests" && <MockTestsPage />}
-          {activeTab === "maps" && <IndiaGKMapPage />}
-          {activeTab === "rapid-fire" && <RapidFirePage />}
-          {activeTab === "leaderboard" && <LeaderboardPage />}
-          {activeTab === "weak-topics" && <WeakTopicsPage />}
-          {activeTab === "saved" && <SavedPage />}
-          {activeTab === "account" && <AccountPage />}
-        </div>
+        </main>
       </div>
     </div>
   );
