@@ -1,12 +1,13 @@
 {
   "common": {
-    "brand": "InstantKA",
-    "startFree": "Start free for 7 days",
+    "brand": "Course Platform",
+    "startFree": "Watch Free Preview",
+    "buyNow": "Buy Course Now",
     "login": "Log in",
     "logout": "Log out",
     "pricing": "Pricing",
-    "dashboard": "Dashboard",
-    "practice": "Practice",
+    "dashboard": "My Course",
+    "practice": "Free Classes",
     "dailyQuiz": "Daily Quiz",
     "flashcards": "Flashcards",
     "mockTests": "Mock Tests",
@@ -14,7 +15,8 @@
     "weakTopics": "Weak Topics",
     "account": "Account",
     "admin": "Admin",
-    "language": "हिंदी",
+    "partner": "Partner Ledger",
+    "language": "മലയാളം",
     "loading": "Loading...",
     "back": "Back",
     "save": "Save",
@@ -23,57 +25,30 @@
     "allMonths": "All Months",
     "allTopics": "All Topics",
     "freePreview": "Free Preview",
-    "premium": "Premium",
-    "unlockAll": "Unlock All Access"
+    "premium": "Paid Course",
+    "unlockAll": "Unlock Full Course"
   },
-  "home": {
-    "heroBadge": "For SSC & Railway Aspirants",
-    "heroTitle": "Crack Current Affairs & GK Faster",
-    "heroSubtitle": "Watch free YouTube classes, then master every topic with smart quizzes, Leitner flashcards, watermarked PDFs, and real SSC/Railway mock tests.",
-    "heroCta": "Start free for 7 days",
-    "heroSecondary": "Explore Free Classes",
-    "scene2Title": "Everything You Need in One Place",
-    "scene2Subtitle": "Built for fast revision on any phone, even on slow mobile data.",
-    "features": {
-      "pdfs": { "title": "PDF Notes", "desc": "Clean, exam-ready class notes for instant offline revision." },
-      "flashcards": { "title": "Smart Flashcards", "desc": "5-box Leitner memory system so you never forget key facts." },
-      "quizzes": { "title": "Topic Quizzes", "desc": "Timed MCQs with clear explanations after every question." },
-      "mocks": { "title": "Full Mock Tests", "desc": "Real SSC & Railway pattern with negative marking and section scores." },
-      "gk": { "title": "Daily Current Affairs", "desc": "10 fresh questions every morning at IST midnight with streak tracking." },
-      "certificates": { "title": "Verified Certificates", "desc": "Earn shareable PDF certificates with unique verification codes." }
-    },
-    "pricingTitle": "Simple, Student-Friendly Pricing",
-    "pricingSubtitle": "Start with a 7-day free trial. No card required to start.",
-    "yearlyPlan": "Yearly All-Access Pass",
-    "perYear": "/ year",
-    "ctaFinalTitle": "Ready to Boost Your Score?",
-    "ctaFinalDesc": "Join thousands of SSC & Railway students revising smarter every day."
+  "sales": {
+    "badge": "2026 Current Affairs Year-End Special",
+    "heroTitle": "Master All of 2026 Current Affairs in Crisp 15-20 Min Lessons",
+    "heroSubtitle": "Complete 2026 Current Affairs for Kerala PSC, SSC & Railway exams — short Malayalam video lessons + slide-style E-Book.",
+    "heroCta": "Enroll in Course",
+    "previewCta": "Watch Free Preview",
+    "offerEnds": "Offer ends in"
+  },
+  "course": {
+    "chapters": "Chapters",
+    "parts": "Parts",
+    "progress": "Course Progress",
+    "resume": "Resume Watching",
+    "markComplete": "Mark as Complete",
+    "nextPart": "Next Part",
+    "readEbook": "Read the e-book for this part",
+    "locked": "Unlock by purchasing the course"
   },
   "nav": {
     "home": "Home",
-    "classes": "Classes",
-    "daily": "Daily",
-    "mocks": "Mocks",
-    "saved": "Saved"
-  },
-  "quiz": {
-    "question": "Question",
-    "of": "of",
-    "next": "Next Question",
-    "prev": "Previous",
-    "submit": "Submit Quiz",
-    "score": "Your Score",
-    "explanation": "Explanation",
-    "retry": "Try Again",
-    "freeLimitTitle": "Free Preview Completed",
-    "freeLimitDesc": "Start your 7-day free trial to unlock all remaining questions, flashcards, and PDF notes."
-  },
-  "flashcards": {
-    "tapToFlip": "Tap card to flip",
-    "knewIt": "Knew it",
-    "forgot": "Forgot",
-    "box": "Box",
-    "dueNow": "Due for review",
-    "completed": "All caught up for today!"
+    "course": "Course",
+    "account": "Account"
   }
 }

@@ -1,459 +1,487 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useState } from "react";
 import {
-  FileText,
-  Layers,
+  Play,
   CheckCircle2,
-  XCircle,
   Clock,
-  Award,
-  ArrowRight,
-  CirclePlay,
-  Languages,
-  Check,
   BookOpen,
-  Flame,
   ShieldCheck,
+  ChevronDown,
+  MessageCircle,
+  Award,
   Sparkles,
+  Lock,
 } from "lucide-react";
-import { useLocale } from "@/i18n/LocaleContext";
-import { DEMO_CLASSES, DEMO_QUESTIONS, DEMO_TOPICS } from "@/lib/demo-data";
-import { SceneContainer } from "@/components/3d/SceneContainer";
-import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
+import { brandConfig } from "@/config/brand";
+import { DEMO_SINGLE_COURSE, type SingleCourseData } from "@/lib/course-data";
+import { trackMetaEvent } from "@/lib/meta";
+import Link from "next/link";
+import { RainingWords } from "@/components/sales/RainingWords";
+import { Crest3DContainer } from "@/components/3d/Crest3DContainer";
+import { InteractiveFlashcardShowcase } from "@/components/sales/InteractiveFlashcardShowcase";
+import { CheckoutModal } from "@/components/sales/CheckoutModal";
+import { ConsentBanner } from "@/components/sales/ConsentBanner";
+import { Mascot } from "@/components/ui/Mascot";
+import { StarLadder } from "@/components/ui/StarLadder";
 import { Button } from "@/components/ui/Button";
 import { Badge, Card } from "@/components/ui/Card";
 
-export default function HomePage() {
-  const { locale, toggleLocale, t } = useLocale();
-  const sampleQ = DEMO_QUESTIONS[0];
-  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
+export default function SalesLandingPage() {
+  const [course, setCourse] = useState<SingleCourseData>(DEMO_SINGLE_COURSE);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
-  const features = [
-    {
-      icon: FileText,
-      title: t("home.features.pdfs.title"),
-      desc: t("home.features.pdfs.desc"),
-      tag: "Watermarked",
-      iconBg: "bg-forest text-cream-2",
-    },
-    {
-      icon: Layers,
-      title: t("home.features.flashcards.title"),
-      desc: t("home.features.flashcards.desc"),
-      tag: "5-Box Leitner",
-      iconBg: "bg-peacock text-cream-2",
-    },
-    {
-      icon: CheckCircle2,
-      title: t("home.features.quizzes.title"),
-      desc: t("home.features.quizzes.desc"),
-      tag: "EN + हिंदी",
-      iconBg: "bg-terracotta text-cream-2",
-    },
-    {
-      icon: Clock,
-      title: t("home.features.mocks.title"),
-      desc: t("home.features.mocks.desc"),
-      tag: "Negative Marking",
-      iconBg: "bg-plum text-white",
-    },
-    {
-      icon: Flame,
-      title: t("home.features.gk.title"),
-      desc: t("home.features.gk.desc"),
-      tag: "IST Midnight",
-      iconBg: "bg-gold text-forest",
-    },
-    {
-      icon: Award,
-      title: t("home.features.certificates.title"),
-      desc: t("home.features.certificates.desc"),
-      tag: "Verified Code",
-      iconBg: "bg-forest-2 text-cream-2",
-    },
-  ];
+  useEffect(() => {
+    fetch("/api/course/catalog")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.course) setCourse(d.course);
+      })
+      .catch(() => {});
+  }, []);
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    mins: number;
+    secs: number;
+    expired: boolean;
+  }>({ days: 0, hours: 0, mins: 0, secs: 0, expired: false });
 
-  const exams = ["SSC CGL", "SSC CHSL", "RRB NTPC", "RRB Group D", "State PSC", "Delhi Police"];
+  // Real countdown to admin-set end date (reverts price if expired)
+  useEffect(() => {
+    if (!course.countdownEndAt) return;
+    const target = new Date(course.countdownEndAt).getTime();
+
+    const update = () => {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        setTimeLeft({ days: 0, hours: 0, mins: 0, secs: 0, expired: true });
+        return;
+      }
+      setTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        mins: Math.floor((diff / (1000 * 60)) % 60),
+        secs: Math.floor((diff / 1000) % 60),
+        expired: false,
+      });
+    };
+
+    const raf = requestAnimationFrame(update);
+    const id = setInterval(update, 1000);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearInterval(id);
+    };
+  }, [course.countdownEndAt]);
+
+  const activePriceInr = timeLeft.expired ? course.originalPriceInr : course.priceInr;
+  const totalParts = course.chapters.reduce((acc, ch) => acc + ch.parts.length, 0);
+
+  const openCheckout = () => {
+    trackMetaEvent({ eventName: "ViewContent", valueInr: activePriceInr });
+    setCheckoutOpen(true);
+  };
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
-      {/* SECTION 1: HERO */}
-      <section className="relative overflow-hidden bg-cream bg-editorial-dots pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
-        <span aria-hidden="true" className="hidden sm:block absolute top-14 left-10 w-3.5 h-3.5 rounded-full bg-gold/80" />
-        <span aria-hidden="true" className="hidden sm:block absolute bottom-24 left-1/2 w-3 h-3 bg-terracotta/70 rotate-45" />
-        <span aria-hidden="true" className="hidden lg:block absolute top-24 right-14 w-3 h-3 rounded-full bg-peacock/60" />
+    <div className="min-h-screen bg-cream text-ink pb-24 md:pb-0">
+      {/* SECTION 1: HERO (WordCrest-Inspired Royal Navy + Dynamic Background) */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-forest via-forest-2 to-[#0D172B] text-cream pt-10 pb-16 sm:pt-14 sm:pb-20">
+        <RainingWords />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-terracotta">
-                  <span className="inline-block w-7 h-[2px] bg-gold rounded-full shrink-0" aria-hidden="true" />
-                  <span>SSC & RAILWAY EXAMS</span>
+        {/* Subtle Kerala/Tamil Temple Arch & Nilavilakku Gold Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full bg-gold/20 blur-3xl"
+        />
+
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <Badge className="bg-gold/20 text-gold border border-gold/40">
+              <Sparkles className="h-3.5 w-3.5" /> {brandConfig.name} • Year-End 2026 Edition
+            </Badge>
+
+            <h1 className="font-serif text-3xl sm:text-5xl leading-[1.12] text-cream">
+              Master All of <span className="text-gold italic">2026 Current Affairs</span> in Crisp 15–20 Min Lessons
+            </h1>
+
+            <p className="text-sm sm:text-base text-sage leading-relaxed max-w-xl">
+              {course.subtitle} Designed for fast mobile revision—no 3-hour boring marathons, no scattered Telegram PDFs.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={openCheckout}
+                className="w-full sm:w-auto text-base"
+              >
+                Enroll Now — ₹{activePriceInr}
+              </Button>
+              <a href="#preview" className="w-full sm:w-auto">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full border-cream/35 text-cream hover:bg-white/10 hover:text-cream"
+                >
+                  <Play className="h-4 w-4 fill-current text-gold" /> Watch Free Preview
+                </Button>
+              </a>
+            </div>
+
+            <div className="flex flex-wrap gap-4 pt-2 text-xs text-cream/80">
+              <span className="flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-gold" /> {totalParts} Focused Parts (15–20 min each)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <BookOpen className="h-4 w-4 text-gold" /> Slide-Style E-Book Included
+              </span>
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-gold" /> 2-Device Access
+              </span>
+            </div>
+          </div>
+
+          {/* Interactive 3D Knowledge Crest + Free Preview Toggle */}
+          <div id="preview" className="lg:col-span-5 space-y-4">
+            <Crest3DContainer />
+
+            <div className="rounded-2xl border border-gold/30 bg-forest-dark/90 p-3 shadow-xl">
+              {previewPlaying ? (
+                <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
+                  <iframe
+                    className="absolute inset-0 h-full w-full"
+                    src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1"
+                    title="Free Preview Lesson"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
                 </div>
+              ) : (
                 <button
                   type="button"
-                  onClick={toggleLocale}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-peacock/10 border border-peacock/25 text-[11px] font-mono uppercase tracking-wider text-peacock hover:bg-peacock/20 transition-colors cursor-pointer"
+                  onClick={() => {
+                    setPreviewPlaying(true);
+                    trackMetaEvent({ eventName: "ViewContent", valueInr: activePriceInr });
+                  }}
+                  className="w-full flex items-center justify-between gap-3 px-2 py-1.5 text-left cursor-pointer group"
                 >
-                  <Languages className="w-3 h-3 text-terracotta" />
-                  {locale === "en" ? "हिंदी में पढ़ें" : "Read in English"}
-                </button>
-              </div>
-
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] tracking-tight text-forest">
-                Master <span className="italic text-terracotta">Current Affairs</span>
-                <br />
-                visually. Remember for{" "}
-                <span className="underline decoration-gold decoration-4 underline-offset-4">
-                  life.
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
-                {t("home.heroSubtitle")}
-              </p>
-
-              {/* Exam Coverage Pills */}
-              <div className="flex flex-wrap gap-2">
-                {exams.map((ex) => (
-                  <span
-                    key={ex}
-                    className="rounded-full bg-cream-2 border border-forest/15 px-3 py-1 text-xs font-semibold text-forest"
-                  >
-                    {ex}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <Link href="/login">
-                  <Button variant="primary" size="lg">
-                    <span>{t("home.heroCta")}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </Link>
-                <a href="#interactive-demo">
-                  <Button variant="outline" size="lg">
-                    <CirclePlay className="w-4 h-4 text-terracotta" />
-                    <span>Try Live Question</span>
-                  </Button>
-                </a>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-6 border-t border-forest/12">
-                <div className="flex flex-col">
-                  <span className="font-serif text-3xl sm:text-4xl leading-none tracking-tight text-forest">
-                    <AnimatedCounter target={1000} />
-                    <span className="text-terracotta">+</span>
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] mt-2 text-muted">
-                    Visual Topics
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-serif text-3xl sm:text-4xl leading-none tracking-tight text-forest">
-                    <AnimatedCounter target={10} suffix="k" />
-                    <span className="text-peacock">+</span>
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] mt-2 text-muted">
-                    Quiz Questions
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-serif text-3xl sm:text-4xl leading-none tracking-tight text-forest">
-                    <AnimatedCounter target={2000} />
-                    <span className="text-gold">+</span>
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] mt-2 text-muted">
-                    Flashcards
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-serif text-3xl sm:text-4xl leading-none tracking-tight text-forest">
-                    SSC<span className="text-terracotta">+RRB</span>
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] mt-2 text-muted">
-                    Mock Tests
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Rich 3D Arch Window */}
-            <div className="lg:col-span-6">
-              <SceneContainer />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2: INTERACTIVE LIVE QUESTION DEMO */}
-      <section id="interactive-demo" className="bg-cream-2 border-y border-forest/10 py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 space-y-4">
-            <div className="inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-peacock">
-              <span className="inline-block w-7 h-[2px] bg-gold rounded-full" />
-              <span>Interactive Preview</span>
-            </div>
-            <h2 className="font-serif text-3xl sm:text-4xl text-forest leading-tight">
-              Test yourself in seconds
-            </h2>
-            <p className="text-sm sm:text-base text-muted leading-relaxed">
-              Every YouTube class comes with bilingual MCQs, instant explanations, 5-box Leitner flashcards, and downloadable watermarked PDFs.
-            </p>
-            <Link href="/practice" className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta hover:underline">
-              Explore all classes <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="lg:col-span-7">
-            <Card className="p-6 sm:p-7 space-y-4 bg-cream border-peacock/20">
-              <div className="flex items-center justify-between">
-                <Badge variant="violet">
-                  <Sparkles className="w-3 h-3" /> Free Sample Question
-                </Badge>
-                <span className="text-xs font-mono uppercase text-terracotta">
-                  Appointments 2026
-                </span>
-              </div>
-
-              <h3 className="font-serif text-lg sm:text-xl text-forest">
-                {locale === "hi" ? sampleQ.text_hi : sampleQ.text_en}
-              </h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {sampleQ.options.map((opt, idx) => {
-                  const isAnswered = selectedOpt !== null;
-                  const isCorrect = idx === sampleQ.correct_index;
-                  const isChosen = selectedOpt === idx;
-                  let cls = "border-forest/15 bg-cream-2 hover:border-peacock text-forest";
-                  if (isAnswered) {
-                    if (isCorrect) cls = "border-emerald-600 bg-emerald-50 text-emerald-950";
-                    else if (isChosen) cls = "border-red-400 bg-red-50 text-red-900";
-                    else cls = "border-forest/10 bg-cream-2 opacity-60";
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setSelectedOpt(idx)}
-                      className={`flex items-center justify-between rounded-xl border p-3.5 text-left text-xs sm:text-sm font-medium transition-all cursor-pointer ${cls}`}
-                    >
-                      <span>{locale === "hi" ? opt.hi : opt.en}</span>
-                      {isAnswered && isCorrect && (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                      )}
-                      {isAnswered && isChosen && !isCorrect && (
-                        <XCircle className="h-4 w-4 text-red-500 shrink-0" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selectedOpt !== null && (
-                <div className="rounded-xl bg-peacock/10 border border-peacock/20 p-3.5 text-xs text-forest">
-                  <strong>{t("quiz.explanation")}:</strong>{" "}
-                  {locale === "hi" ? sampleQ.explanation_hi : sampleQ.explanation_en}
-                </div>
-              )}
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: FEATURED CLASSES */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
-              Latest Classes
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-forest mt-1">
-              Start With Free Preview Classes
-            </h2>
-          </div>
-          <Link href="/practice" className="text-sm font-semibold text-forest hover:text-terracotta flex items-center gap-1">
-            View all classes <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {DEMO_CLASSES.map((item) => {
-            const topic = DEMO_TOPICS.find((tp) => tp.id === item.topic_id);
-            return (
-              <Link key={item.id} href={`/c/${item.slug}`}>
-                <Card hover className="p-6 flex flex-col justify-between gap-4 h-full">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="violet">
-                        {topic ? (locale === "hi" ? topic.name_hi : topic.name_en) : "GK"}
-                      </Badge>
-                      <span className="text-xs font-mono text-muted">{item.month}</span>
-                    </div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-forest">
-                      {locale === "hi" ? item.title_hi : item.title_en}
-                    </h3>
-                    <p className="text-sm text-muted">
-                      Video class + 5 free preview MCQs + Leitner flashcards + watermarked PDF notes.
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-forest/10 text-xs font-bold text-terracotta">
-                    <span className="flex items-center gap-1.5">
-                      <BookOpen className="w-4 h-4 text-peacock" /> Open Class & Free Quiz
+                  <div className="flex items-center gap-3">
+                    <span className="h-10 w-10 rounded-full bg-terracotta text-cream flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <Play className="h-4 w-4 fill-current ml-0.5" />
                     </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </div>
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* SECTION 4: 6 STUDY MODULES */}
-      <section className="bg-cream-2 border-y border-forest/10 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-peacock">
-              Complete Toolkit
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-forest">
-              {t("home.scene2Title")}
-            </h2>
-            <p className="text-muted text-base">{t("home.scene2Subtitle")}</p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((feat, i) => {
-              const Icon = feat.icon;
-              return (
-                <Card key={i} hover className="p-6 bg-cream flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${feat.iconBg} shadow-xs`}>
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <Badge variant="amber">{feat.tag}</Badge>
+                    <div>
+                      <p className="text-[11px] font-mono uppercase tracking-wider text-gold">
+                        Free Sample Lesson
+                      </p>
+                      <p className="text-xs sm:text-sm font-semibold text-cream">
+                        Watch Part 1 Preview (16 mins)
+                      </p>
                     </div>
-                    <h3 className="font-serif text-xl text-forest mb-1.5">{feat.title}</h3>
-                    <p className="text-sm text-muted leading-relaxed">{feat.desc}</p>
                   </div>
-                </Card>
-              );
-            })}
+                  <Badge className="bg-gold/20 text-gold border border-gold/40">Free</Badge>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 5: STUDENT SELECTIONS & TESTIMONIALS */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
-            Trusted Across India
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl text-forest">
-            Built for Serious SSC &amp; Railway Aspirants
-          </h2>
-          <p className="text-muted text-base">
-            From Patna to Jaipur, students use InstantKA&apos;s bilingual Leitner flashcards and mock tests to retain current affairs effortlessly.
-          </p>
+      {/* SECTION 2: THE 4-STEP METHOD (WordCrest-Inspired) */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="font-mono text-xs uppercase tracking-widest text-peacock font-bold">
+              How It Works
+            </span>
+            <h2 className="font-serif text-2xl sm:text-4xl text-forest">
+              4 Simple Steps for Every Lesson
+            </h2>
+          </div>
+          <Mascot mood="happy" className="w-16 h-16 shrink-0" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            {
-              name: "Ankit Sharma",
-              exam: "SSC CGL 2025 • Selected (Inspector)",
-              quote:
-                "The 5-box Leitner flashcards helped me remember every appointment and scheme in both Hindi and English. My GK score jumped from 19 to 38.5!",
-              badge: "96.4%ile in Mocks",
-            },
-            {
-              name: "Priya Verma",
-              exam: "RRB NTPC • Station Master",
-              quote:
-                "Every YouTube class immediately had a quiz + watermarked PDF right below it. No more hunting for Telegram PDFs before exam day.",
-              badge: "21-Day IST Streak",
-            },
-            {
-              name: "Rohit Yadav",
-              exam: "SSC CHSL • Tier-2 Qualifier",
-              quote:
-                "The Weak Topic report showed I was losing marks in Govt Schemes. One-click fix drills cleared my confusion in two evenings.",
-              badge: "449/yr Pass",
-            },
-          ].map((item) => (
-            <Card key={item.name} hover className="p-6 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <Badge variant="violet">{item.badge}</Badge>
-                <p className="text-sm text-ink leading-relaxed italic">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-              </div>
-              <div className="pt-3 border-t border-forest/10">
-                <p className="font-serif text-lg text-forest">{item.name}</p>
-                <p className="text-xs font-mono text-peacock">{item.exam}</p>
-              </div>
+            { step: "01", title: "Watch 15m Video", desc: "Crisp visual breakdown of 2026 Current Affairs." },
+            { step: "02", title: "Flip 3D Cards", desc: "Lock facts into memory with audio & mnemonics." },
+            { step: "03", title: "Read Slide E-Book", desc: "Swipe through high-contrast summary slides." },
+            { step: "04", title: "Climb Star Ladder", desc: "Track New → Growing → Mastered progress." },
+          ].map((s) => (
+            <Card key={s.step} hover className="p-5 space-y-2 bg-cream-2">
+              <span className="inline-block rounded-lg bg-forest text-gold px-2.5 py-1 font-mono text-xs font-bold">
+                Step {s.step}
+              </span>
+              <h3 className="font-serif text-lg text-forest">{s.title}</h3>
+              <p className="text-xs text-muted leading-relaxed">{s.desc}</p>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* SECTION 6: PRICING */}
-      <section className="max-w-5xl mx-auto px-4 py-20 sm:px-6">
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
-          <h2 className="font-serif text-3xl sm:text-4xl text-forest">
-            {t("home.pricingTitle")}
+      {/* SECTION 3: INTERACTIVE 3D FLASHCARD SHOWCASE */}
+      <div className="bg-cream bg-editorial-dots border-y border-forest/10">
+        <InteractiveFlashcardShowcase />
+      </div>
+
+      {/* SECTION 4: WORD RAIN GAME & STAR LADDER TEASER */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <Card className="p-6 bg-forest text-cream border-none space-y-4">
+          <Badge className="bg-gold/25 text-gold border border-gold/40">
+            Learn First, Play Next
+          </Badge>
+          <h2 className="font-serif text-2xl sm:text-3xl text-cream">
+            Try the Free &ldquo;Word Rain&rdquo; Recall Game
           </h2>
-          <p className="text-muted">{t("home.pricingSubtitle")}</p>
+          <p className="text-sm text-sage leading-relaxed">
+            Catch falling 2026 Current Affairs keywords before they land. Works instantly with zero signup.
+          </p>
+          <Link href="/word-rain" className="inline-block">
+            <Button variant="primary" size="md">
+              Play Word Rain Free
+            </Button>
+          </Link>
+        </Card>
+
+        <StarLadder completedCount={2} totalCount={6} />
+      </section>
+
+      {/* SECTION 5: PROBLEM & BENEFITS */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <span className="font-mono text-xs uppercase tracking-widest text-terracotta font-bold">
+            Why This Course?
+          </span>
+          <h2 className="font-serif text-2xl sm:text-4xl text-forest">
+            Stop Wasting Hours on 100-Page PDFs Before Exam Day
+          </h2>
         </div>
 
-        <Card className="mx-auto max-w-md p-8 border-2 border-forest bg-cream-2 shadow-[8px_12px_0px_rgba(18,56,41,0.12)]">
-          <div className="flex items-center justify-between mb-4">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-peacock">
-              {t("home.yearlyPlan")}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[
+            {
+              title: "15–20 Min Focused Parts",
+              desc: "Each month is broken into bite-sized parts so you can finish a complete topic during a bus ride or tea break.",
+            },
+            {
+              title: "Visual Slide E-Book",
+              desc: "Read clean, high-contrast summary slides right after every video—remembered where you stopped automatically.",
+            },
+            {
+              title: "Exam-Targeted Coverage",
+              desc: "Covers Appointments, Union Budget, Govt Schemes, Awards, Sports, ISRO, and Summits asked in 2026 exams.",
+            },
+          ].map((b) => (
+            <Card key={b.title} className="p-6 space-y-2">
+              <CheckCircle2 className="h-6 w-6 text-peacock" />
+              <h3 className="font-serif text-xl text-forest">{b.title}</h3>
+              <p className="text-sm text-muted leading-relaxed">{b.desc}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* SECTION 3: WHAT'S INSIDE (Chapters & Parts) */}
+      <section className="bg-cream-2 border-y border-forest/10 py-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+          <div className="text-center space-y-2">
+            <span className="font-mono text-xs uppercase tracking-widest text-peacock font-bold">
+              Course Curriculum
             </span>
-            <Badge variant="amber">Best Value</Badge>
+            <h2 className="font-serif text-2xl sm:text-4xl text-forest">
+              What&apos;s Inside ({course.chapters.length} Chapters • {totalParts} Parts + E-Book)
+            </h2>
           </div>
 
-          <div className="flex items-baseline gap-2 mb-6">
-            <span className="font-serif text-5xl text-forest">₹449</span>
-            <span className="text-muted text-base">{t("home.perYear")}</span>
+          <div className="space-y-4">
+            {course.chapters.map((ch) => (
+              <Card key={ch.id} className="p-5 space-y-3 bg-cream">
+                <h3 className="font-serif text-lg sm:text-xl text-forest">{ch.title}</h3>
+                <div className="space-y-2">
+                  {ch.parts.map((pt) => (
+                    <div
+                      key={pt.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-forest/10 bg-cream-2 px-4 py-3 text-xs sm:text-sm"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        {pt.isFreePreview ? (
+                          <Play className="h-4 w-4 text-terracotta shrink-0" />
+                        ) : (
+                          <Lock className="h-4 w-4 text-muted shrink-0" />
+                        )}
+                        <span className="font-medium text-forest">{pt.title}</span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-mono text-muted">
+                          {Math.round(pt.durationSeconds / 60)}m
+                        </span>
+                        {pt.isFreePreview && <Badge variant="amber">Free Preview</Badge>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ))}
           </div>
+        </div>
+      </section>
 
-          <ul className="space-y-3 text-sm text-ink mb-8">
+      {/* SECTION 4: WHO IT IS FOR & ABOUT TEAM */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="p-6 space-y-3">
+          <h2 className="font-serif text-2xl text-forest">Who This Course Is For</h2>
+          <ul className="space-y-2.5 text-sm text-ink">
             {[
-              "All YouTube Class Quizzes & Explanations",
-              "5-Box Leitner Flashcards (EN & HI)",
-              "Watermarked PDF Notes for Offline Study",
-              "Daily 10-Question Current Affairs + IST Streak",
-              "Full SSC & Railway Mock Tests + Certificates",
-              "Weak Topic Diagnostics & 2-Device Access",
-            ].map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2.5">
-                <Check className="h-4 w-4 text-peacock shrink-0 mt-0.5" />
+              "SSC CGL, CHSL, MTS & CPO aspirants targeting 2026–27 tiers",
+              "Railway RRB NTPC & Group D candidates needing quick GA revision",
+              "State PSC & Police exam students short on time before exam day",
+              "Anyone tired of bulky monthly magazines and unorganized PDFs",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 text-peacock shrink-0 mt-0.5" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
+        </Card>
 
-          <Link href="/pricing" className="block">
-            <Button variant="primary" size="lg" className="w-full">
-              {t("home.heroCta")}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted">
-            <ShieldCheck className="h-4 w-4 text-terracotta" />
-            7-Day Free Trial • UPI, Cards & Netbanking
+        <Card className="p-6 space-y-3 bg-forest text-cream border-none">
+          <Award className="h-7 w-7 text-gold" />
+          <h2 className="font-serif text-2xl text-cream">About {brandConfig.name} Team</h2>
+          <p className="text-sm text-sage leading-relaxed">
+            Built by competitive-exam educators and memory-technique specialists who have mentored thousands of SSC and Railway qualifiers. Every lesson is scripted to maximize retention per minute.
           </p>
         </Card>
       </section>
+
+      {/* SECTION 6: PRICE CARD WITH REAL COUNTDOWN */}
+      <section id="buy" className="max-w-lg mx-auto px-4 sm:px-6 py-10">
+        <Card className="p-7 border-2 border-forest bg-cream-2 shadow-[8px_10px_0px_rgba(13,46,32,0.14)] space-y-5 text-center">
+          <Badge variant="amber" className="mx-auto">
+            {timeLeft.expired ? "Standard Course Price" : "Year-End Launch Offer"}
+          </Badge>
+
+          <h2 className="font-serif text-2xl sm:text-3xl text-forest">
+            {course.title}
+          </h2>
+
+          <div className="flex items-baseline justify-center gap-3">
+            <span className="font-serif text-5xl text-forest">₹{activePriceInr}</span>
+            {!timeLeft.expired && (
+              <span className="text-xl text-muted line-through">
+                ₹{course.originalPriceInr}
+              </span>
+            )}
+          </div>
+
+          {!timeLeft.expired && course.countdownEndAt && (
+            <div className="rounded-2xl bg-forest text-cream p-3.5">
+              <p className="text-[11px] font-mono uppercase tracking-wider text-gold mb-1.5">
+                Offer Ends In
+              </p>
+              <div className="grid grid-cols-4 gap-2 font-mono text-lg font-bold">
+                <div>{String(timeLeft.days).padStart(2, "0")}d</div>
+                <div>{String(timeLeft.hours).padStart(2, "0")}h</div>
+                <div>{String(timeLeft.mins).padStart(2, "0")}m</div>
+                <div>{String(timeLeft.secs).padStart(2, "0")}s</div>
+              </div>
+            </div>
+          )}
+
+          <Button variant="primary" size="lg" className="w-full" onClick={openCheckout}>
+            Buy Course Now — ₹{activePriceInr}
+          </Button>
+
+          <p className="text-xs text-muted">
+            One-time payment • {course.accessDurationMonths ?? "Lifetime"} months access • Instant email login
+          </p>
+        </Card>
+      </section>
+
+      {/* SECTION 7: FAQ & REFUND SUMMARY */}
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-4">
+        <h2 className="font-serif text-2xl sm:text-3xl text-forest text-center">
+          Frequently Asked Questions
+        </h2>
+        {[
+          {
+            q: "How do I access the course after paying?",
+            a: "Immediately after UPI/card payment, your account is created automatically and an access login link is sent to your email. You can start watching Part 1 right away.",
+          },
+          {
+            q: "Can I watch on my phone and laptop?",
+            a: "Yes! Up to 2 devices are allowed per account (1 active video stream at a time to prevent piracy).",
+          },
+          {
+            q: "Can I download the e-book PDF?",
+            a: "To protect creator content, the e-book opens inside our fast slide-style viewer with swipe and zoom—no external PDF download is required.",
+          },
+          {
+            q: "What is the refund policy?",
+            a: "Please see our Refund Policy page for full terms. Eligible refund requests can be raised via support email or WhatsApp.",
+          },
+        ].map((item, idx) => (
+          <Card key={item.q} className="p-4">
+            <button
+              type="button"
+              onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+              className="w-full flex items-center justify-between text-left font-semibold text-sm text-forest cursor-pointer"
+            >
+              <span>{item.q}</span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 transition-transform ${
+                  openFaq === idx ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {openFaq === idx && (
+              <p className="mt-2.5 text-xs sm:text-sm text-muted leading-relaxed">
+                {item.a}
+              </p>
+            )}
+          </Card>
+        ))}
+      </section>
+
+      {/* Floating WhatsApp Support Button */}
+      <a
+        href={`https://wa.me/${brandConfig.supportWhatsapp}?text=${encodeURIComponent(
+          `Hi, I have a question about ${course.title}`
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="WhatsApp Support"
+        className="fixed bottom-20 md:bottom-6 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-600 text-white px-4 py-3 text-xs font-bold shadow-lg hover:bg-emerald-700"
+      >
+        <MessageCircle className="h-4 w-4" />
+        <span className="hidden sm:inline">WhatsApp Help</span>
+      </a>
+
+      {/* Sticky Bottom Buy Now Bar on Mobile */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-cream-2 border-t border-forest/15 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_18px_rgba(13,46,32,0.12)]">
+        <div>
+          <p className="text-[11px] font-mono text-muted line-through">
+            ₹{course.originalPriceInr}
+          </p>
+          <p className="font-serif text-xl text-forest leading-none">
+            ₹{activePriceInr}
+          </p>
+        </div>
+        <Button variant="primary" size="md" className="flex-1" onClick={openCheckout}>
+          Buy Now • Instant Access
+        </Button>
+      </div>
+
+      <CheckoutModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        priceInr={activePriceInr}
+        originalPriceInr={course.originalPriceInr}
+      />
+
+      <ConsentBanner />
     </div>
   );
 }

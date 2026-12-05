@@ -1,11 +1,11 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import ml from "../../messages/ml.json";
 import en from "../../messages/en.json";
-import hi from "../../messages/hi.json";
 
-export type Locale = "en" | "hi";
-type Messages = typeof en;
+export type Locale = "ml" | "en" | "hi";
+type Messages = typeof ml;
 
 interface LocaleContextValue {
   locale: Locale;
@@ -17,30 +17,30 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-const dictionaries: Record<Locale, Messages> = { en, hi };
+const dictionaries: Record<Locale, Messages> = {
+  ml,
+  en: en as unknown as Messages,
+  hi: en as unknown as Messages,
+};
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
+  // English-only site configuration
   const [locale, setLocaleState] = useState<Locale>("en");
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
-      const saved = localStorage.getItem("instantka_locale");
-      if (saved === "hi" || saved === "en") {
-        setLocaleState(saved);
-      }
+      setLocaleState("en");
     });
     return () => cancelAnimationFrame(raf);
   }, []);
 
   const setLocale = useCallback((loc: Locale) => {
     setLocaleState(loc);
-    localStorage.setItem("instantka_locale", loc);
-    document.cookie = `NEXT_LOCALE=${loc}; path=/; max-age=31536000; SameSite=Lax`;
   }, []);
 
   const toggleLocale = useCallback(() => {
-    setLocale(locale === "en" ? "hi" : "en");
-  }, [locale, setLocale]);
+    setLocale("en");
+  }, [setLocale]);
 
   const t = useCallback(
     (path: string): string => {
@@ -50,7 +50,6 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
         if (current && typeof current === "object" && part in current) {
           current = (current as Record<string, unknown>)[part];
         } else {
-          // Fallback to English
           let fallback: unknown = dictionaries.en;
           for (const fbPart of parts) {
             if (fallback && typeof fallback === "object" && fbPart in fallback) {

@@ -6,6 +6,11 @@ import { calculateNextStreak, getIstDateString } from "@/lib/ist";
 import { scheduleLeitnerReview } from "@/lib/leitner";
 import { verifyRazorpayWebhookSignature } from "@/lib/razorpay";
 import { watermarkPdf, generateCertificatePdf } from "@/lib/pdf";
+import { calculateLedgerEntry } from "@/lib/ledger";
+import { getVideoProvider } from "@/lib/video/provider";
+import { validateProductionEnv, assertNoDemoRowsInProduction } from "@/lib/env-guard";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { buildGstInvoiceHtml } from "@/lib/invoice";
 
 describe("Access Control & Device Limits", () => {
   it("grants access during 7-day trial", () => {
@@ -101,5 +106,69 @@ describe("Razorpay Webhook & PDF Generation", () => {
       code: "IKA-2026-TEST",
     });
     expect(cert.byteLength).toBeGreaterThan(500);
+  });
+
+  it("calculates partner revenue ledger accurately across share bases and refunds", () => {
+    const netSale = calculateLedgerEntry({
+      grossPaise: 49900,
+      gstBps: 1800,
+      gatewayFeePaise: 1180,
+      shareBps: 3000,
+      shareBase: "net_of_fees_and_gst",
+    });
+    expect(netSale.gstPaise).toBeGreaterThan(0);
+    expect(netSale.netPaise).toBe(49900 - netSale.gstPaise - 1180);
+    expect(netSale.partnerSharePaise).toBe(Math.round((netSale.netPaise * 3000) / 10000));
+
+    const refundedSale = calculateLedgerEntry({
+      grossPaise: 49900,
+      gstBps: 1800,
+      gatewayFeePaise: 1180,
+      refundPaise: 49900,
+      shareBps: 3000,
+      shareBase: "net_of_fees_and_gst",
+    });
+    expect(refundedSale.netPaise).toBe(0);
+    expect(refundedSale.partnerSharePaise).toBe(0);
+  });
+
+  it("returns expiring playback URL from swappable video provider", () => {
+    const res = getVideoProvider().getSignedPlaybackUrl("demo-preview-video-id", 1800);
+    expect(res.playbackUrl).toContain("http");
+    expect(res.expiresAt).toBeGreaterThan(Math.floor(Date.now() / 1000));
+  });
+
+  it("blocks production startup with test keys or demo rows", () => {
+    const envCheck = validateProductionEnv({
+      NODE_ENV: "production",
+      NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_test_123",
+    });
+    expect(envCheck.ok).toBe(false);
+    expect(envCheck.errors.length).toBeGreaterThan(0);
+
+    expect(() =>
+      assertNoDemoRowsInProduction([{ is_demo: true }], "production")
+    ).toThrow();
+    expect(() =>
+      assertNoDemoRowsInProduction([{ is_demo: false }], "production")
+    ).not.toThrow();
+  });
+
+  it("enforces sliding-window rate limits and generates GST invoice HTML", () => {
+    const k = `test_${Date.now()}`;
+    expect(checkRateLimit(k, 2, 60_000).allowed).toBe(true);
+    expect(checkRateLimit(k, 2, 60_000).allowed).toBe(true);
+    expect(checkRateLimit(k, 2, 60_000).allowed).toBe(false);
+
+    const html = buildGstInvoiceHtml({
+      invoiceNumber: "INV-001",
+      issuedDate: "2026-12-04",
+      buyerName: "Rahul",
+      buyerEmail: "rahul@example.com",
+      courseTitle: "2026 Current Affairs",
+      totalPaise: 49900,
+    });
+    expect(html).toContain("TAX INVOICE");
+    expect(html).toContain("499.00");
   });
 });

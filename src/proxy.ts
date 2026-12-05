@@ -1,18 +1,40 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = [
-  "/dashboard",
-  "/account",
+const PROTECTED_ROUTES = ["/course", "/account", "/admin", "/partner", "/dashboard"];
+
+const POSTPONED_QUIZ_MOCK_ROUTES = [
   "/daily",
-  "/flashcards",
   "/mock-tests",
-  "/saved",
   "/weak-topics",
-  "/admin",
+  "/results",
+  "/leaderboard",
+  "/maps",
+  "/rapid-fire",
+  "/challenge",
+  "/saved",
+  "/pricing",
 ];
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  // Hide postponed routes behind feature flags (off by default)
+  const flashcardsEnabled = process.env.NEXT_PUBLIC_FEATURE_FLASHCARDS === "true";
+  const quizzesMocksEnabled =
+    process.env.NEXT_PUBLIC_FEATURE_QUIZZES_MOCKS === "true";
+
+  if (!flashcardsEnabled && pathname.startsWith("/flashcards")) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  if (
+    !quizzesMocksEnabled &&
+    POSTPONED_QUIZ_MOCK_ROUTES.some((route) => pathname.startsWith(route))
+  ) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -50,7 +72,6 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
   const isProtected = PROTECTED_ROUTES.some((route) => pathname.startsWith(route));
 
   if (isProtected && !user) {
@@ -59,16 +80,24 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Enforce admin role on /admin routes
-  if (pathname.startsWith("/admin") && user) {
+  // Enforce admin role on /admin routes and partner/admin role on /partner
+  if ((pathname.startsWith("/admin") || pathname.startsWith("/partner")) && user) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
       .eq("id", user.id)
       .single();
 
-    if (profile?.role !== "admin") {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+    if (pathname.startsWith("/admin") && profile?.role !== "admin") {
+      return NextResponse.redirect(new URL("/course", request.url));
+    }
+
+    if (
+      pathname.startsWith("/partner") &&
+      profile?.role !== "admin" &&
+      profile?.role !== "partner"
+    ) {
+      return NextResponse.redirect(new URL("/course", request.url));
     }
   }
 

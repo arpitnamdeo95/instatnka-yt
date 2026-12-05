@@ -1,18 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --cream: #f5efe4;
-  --cream-2: #fbf8f1;
-  --sand: #ede3d2;
-  --forest: #123829;
-  --forest-2: #1f5c45;
-  --peacock: #0f766e;
-  --terracotta: #d96038;
-  --gold: #e2a53a;
+  --cream: #fffef7;
+  --cream-2: #ffffff;
+  --sand: #f1f4f9;
+  --forest: #142341;
+  --forest-2: #1f335c;
+  --peacock: #0d9488;
+  --terracotta: #e85d3f;
+  --gold: #f5b041;
   --plum: #6d28d9;
-  --sage: #a9c4a5;
-  --ink: #1b2b24;
-  --muted: #5c6861;
+  --sage: #cbd5e1;
+  --ink: #142341;
+  --muted: #55627a;
+}
+
+[data-theme="dark"] {
+  --cream: #0d172b;
+  --cream-2: #142341;
+  --sand: #1f335c;
+  --forest: #f5b041;
+  --forest-2: #1f335c;
+  --ink: #fffef7;
+  --muted: #cbd5e1;
 }
 
 @theme inline {
@@ -31,7 +41,7 @@
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
   --font-serif: var(--font-dm-serif), Georgia, serif;
   --font-display: var(--font-dm-serif), Georgia, serif;
-  --font-devanagari: var(--font-noto-devanagari), serif;
+  --font-devanagari: var(--font-plus-jakarta), sans-serif;
 }
 
 html {
@@ -48,23 +58,60 @@ body {
 
 /* Subtle editorial dot pattern */
 .bg-editorial-dots {
-  background-image: radial-gradient(rgba(18, 56, 41, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(20, 35, 65, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-.sun-glow-bg {
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgba(226, 165, 58, 0.34) 0%,
-    rgba(217, 96, 56, 0.14) 38%,
-    rgba(15, 118, 110, 0.08) 62%,
-    transparent 75%
-  );
+/* Dynamic ambient background animations */
+@keyframes floatOrbSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes floatOrbReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 20px, 0) scale(1.06);
+  }
+}
+
+@keyframes rainFallSway {
+  0% {
+    transform: translate3d(0, -18%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(12px, 50%, 0);
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-8px, 115%, 0);
+    opacity: 0;
+  }
+}
+
+.animate-orb-slow {
+  animation: floatOrbSlow 12s ease-in-out infinite;
+}
+
+.animate-orb-reverse {
+  animation: floatOrbReverse 14s ease-in-out infinite;
 }
 
 /* 3D card flip perspective */
 .perspective-1000 {
-  perspective: 1000px;
+  perspective: 1200px;
 }
 
 .preserve-3d {

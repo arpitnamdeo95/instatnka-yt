@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import React, { Suspense } from "react";
-import { DM_Serif_Display, Plus_Jakarta_Sans, Noto_Serif_Devanagari } from "next/font/google";
+import { DM_Serif_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { brandConfig } from "@/config/brand";
 import { LocaleProvider } from "@/i18n/LocaleContext";
 import { AuthProvider } from "@/lib/auth-context";
 import { Header } from "@/components/navigation/Header";
@@ -17,25 +18,18 @@ const dmSerif = DM_Serif_Display({
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
+  weight: ["400", "700"],
   variable: "--font-plus-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
 
-const notoDevanagari = Noto_Serif_Devanagari({
-  weight: ["400", "700"],
-  variable: "--font-noto-devanagari",
-  subsets: ["devanagari"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: {
-    default: "InstantKA — Current Affairs & GK Visual Learning (English + Hindi)",
-    template: "%s | InstantKA",
+    default: `${brandConfig.name} — ${brandConfig.course.titleEn}`,
+    template: `%s | ${brandConfig.name}`,
   },
-  description:
-    "Master Current Affairs and GK for SSC CGL, CHSL, NTPC, and Railway exams visually with bilingual quizzes, Leitner flashcards, watermarked PDFs, and full mock tests.",
+  description: `Master ${brandConfig.course.titleEn} with crisp 15-20 minute video lessons and slide-style e-books.`,
 };
 
 export default function RootLayout({
@@ -46,9 +40,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSerif.variable} ${plusJakarta.variable} ${notoDevanagari.variable} h-full antialiased`}
+      className={`${dmSerif.variable} ${plusJakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-cream text-ink">
+      <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
         <AuthProvider>
           <LocaleProvider>
             <Suspense fallback={<div className="h-16" />}>

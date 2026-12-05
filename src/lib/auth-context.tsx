@@ -1,105 +1,89 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createClient } from "@/lib/supabase/client";
 
-export interface DemoSessionUser {
+export interface SessionUser {
   id: string;
   name: string;
   email: string;
-  role: "student" | "admin";
+  role: "student" | "admin" | "partner";
   trialDaysLeft: number;
-  referralCode: string;
 }
 
-export const DEMO_CREDENTIALS = {
-  student: {
-    email: "student@instantka.com",
-    password: "Student@123",
-    user: {
-      id: "demo-student-1",
-      name: "Aarav Sharma",
-      email: "student@instantka.com",
-      role: "student" as const,
-      trialDaysLeft: 6,
-      referralCode: "IKA-AARAV26",
-    },
-  },
-  admin: {
-    email: "admin@instantka.com",
-    password: "Admin@123",
-    user: {
-      id: "demo-admin-1",
-      name: "InstantKA Admin",
-      email: "admin@instantka.com",
-      role: "admin" as const,
-      trialDaysLeft: 365,
-      referralCode: "IKA-ADMIN",
-    },
-  },
-};
-
 interface AuthContextValue {
-  user: DemoSessionUser | null;
-  loginWithCredentials: (
-    email: string,
-    password: string
-  ) => { ok: true; user: DemoSessionUser } | { ok: false; error: string };
-  logout: () => void;
+  user: SessionUser | null;
+  loading: boolean;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const STORAGE_KEY = "instantka_demo_user";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<DemoSessionUser | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadUser = useCallback(async () => {
+    try {
+      const supabase = createClient();
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser();
+
+      if (!authUser) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("name, email, role")
+        .eq("id", authUser.id)
+        .single();
+
+      setUser({
+        id: authUser.id,
+        name:
+          profile?.name ||
+          (authUser.user_metadata?.full_name as string) ||
+          authUser.email?.split("@")[0] ||
+          "Student",
+        email: profile?.email || authUser.email || "",
+        role: (profile?.role as "student" | "admin" | "partner") || "student",
+        trialDaysLeft: 0,
+      });
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          setUser(JSON.parse(raw));
-        }
-      } catch {
-        // ignore
-      }
+      loadUser();
     });
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const loginWithCredentials = useCallback((email: string, password: string) => {
-    const normalized = email.trim().toLowerCase();
-    if (
-      normalized === DEMO_CREDENTIALS.student.email &&
-      password === DEMO_CREDENTIALS.student.password
-    ) {
-      const u = DEMO_CREDENTIALS.student.user;
-      setUser(u);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
-      return { ok: true as const, user: u };
-    }
-    if (
-      normalized === DEMO_CREDENTIALS.admin.email &&
-      password === DEMO_CREDENTIALS.admin.password
-    ) {
-      const u = DEMO_CREDENTIALS.admin.user;
-      setUser(u);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
-      return { ok: true as const, user: u };
-    }
-    return {
-      ok: false as const,
-      error: "Invalid email or password. Use the Student or Admin demo credentials below.",
+    const supabase = createClient();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      loadUser();
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      subscription.unsubscribe();
     };
-  }, []);
+  }, [loadUser]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loginWithCredentials, logout }}>
+    <AuthContext.Provider value={{ user, loading, logout }}>
       {children}
     </AuthContext.Provider>
   );

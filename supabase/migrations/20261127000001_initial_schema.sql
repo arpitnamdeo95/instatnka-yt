@@ -1,7 +1,7 @@
 -- InstantKA Initial Schema
 -- Money is stored in paise (INT). Timestamps are TIMESTAMPTZ.
 
-CREATE TYPE user_role AS ENUM ('student', 'admin');
+CREATE TYPE user_role AS ENUM ('student', 'admin', 'partner');
 
 -- 1. Profiles
 CREATE TABLE profiles (

@@ -3,72 +3,31 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  GraduationCap,
-  Mail,
-  Lock,
-  ShieldCheck,
-  ArrowRight,
-  UserCheck,
-  Shield,
-} from "lucide-react";
+import { Mail, Lock, ArrowRight, MessageCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { DEMO_CREDENTIALS, useAuth } from "@/lib/auth-context";
+import { brandConfig } from "@/config/brand";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
 function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const refCode = searchParams.get("ref") || "";
-  const nextPath = searchParams.get("next") || "";
-  const { loginWithCredentials } = useAuth();
+  const nextPath = searchParams.get("next") || "/course";
 
+  const [mode, setMode] = useState<"magic" | "password">("magic");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [isError, setIsError] = useState(false);
 
-  const handleCredentialLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsError(false);
-    const result = loginWithCredentials(email, password);
-    if (!result.ok) {
-      setIsError(true);
-      setStatusMsg(result.error);
-      return;
-    }
-    const target =
-      nextPath || (result.user.role === "admin" ? "/admin" : "/dashboard");
-    router.push(target);
-  };
-
-  const quickLogin = (type: "student" | "admin") => {
-    const creds = DEMO_CREDENTIALS[type];
-    setEmail(creds.email);
-    setPassword(creds.password);
-    const result = loginWithCredentials(creds.email, creds.password);
-    if (result.ok) {
-      router.push(type === "admin" ? "/admin" : "/dashboard");
-    }
-  };
-
   const handleGoogleLogin = async () => {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!supabaseUrl || supabaseUrl.includes("placeholder")) {
-      setIsError(false);
-      setStatusMsg(
-        "Live Google OAuth activates once NEXT_PUBLIC_SUPABASE_URL is set in .env.local. Use the Student or Admin demo credentials above right now!"
-      );
-      return;
-    }
-
     setLoading(true);
+    setIsError(false);
+    setStatusMsg("");
     const supabase = createClient();
     const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("next", nextPath || "/dashboard");
-    if (refCode) callbackUrl.searchParams.set("ref", refCode);
+    callbackUrl.searchParams.set("next", nextPath);
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -82,166 +41,188 @@ function LoginFormInner() {
     }
   };
 
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setIsError(false);
+    setStatusMsg("");
+
+    const supabase = createClient();
+
+    if (mode === "magic") {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+      setLoading(false);
+      if (error) {
+        setIsError(true);
+        setStatusMsg(error.message);
+      } else {
+        setStatusMsg("Magic login link sent! Check your email inbox.");
+      }
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setLoading(false);
+    if (error) {
+      setIsError(true);
+      setStatusMsg(error.message);
+    } else {
+      router.push(nextPath);
+    }
+  };
+
   return (
-    <Card className="p-6 sm:p-8 shadow-xl shadow-blue-950/5 border-slate-200 bg-white">
-      <div className="text-center mb-6">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-[#172554] text-[#FCD34D] shadow-md">
-          <GraduationCap className="h-6 w-6" />
-        </div>
-        <h1 className="font-display text-2xl font-extrabold text-slate-900">
-          Sign in to InstantKA
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Access your <strong className="text-[#D97706]">7-day free trial</strong> or Admin Console
+    <Card className="p-6 sm:p-8 border-2 border-forest/15 bg-cream-2 space-y-5">
+      <div className="text-center space-y-2">
+        <Badge variant="violet" className="mx-auto">
+          {brandConfig.name} Account
+        </Badge>
+        <h1 className="font-serif text-3xl text-forest">Sign in to Your Course</h1>
+        <p className="text-xs sm:text-sm text-muted">
+          Use Google or the email you used during checkout.
         </p>
       </div>
 
-      {/* Email & Password Form */}
-      <form onSubmit={handleCredentialLogin} className="space-y-3 mb-5">
-        <div className="relative">
-          <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email address"
-            className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
-          />
-        </div>
-        <div className="relative">
-          <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
-          />
-        </div>
-        <Button type="submit" variant="primary" size="lg" className="w-full">
-          Sign In
-          <ArrowRight className="h-4 w-4" />
-        </Button>
-      </form>
-
-      {/* Instant Demo Credentials Box */}
-      <div className="rounded-2xl border border-[#1E3A8A]/15 bg-[#EFF6FF]/70 p-4 space-y-3 mb-5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#1E3A8A]">
-            Existing Demo Credentials
-          </span>
-          <Badge className="bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/30 text-[10px]">
-            1-Click Login
-          </Badge>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => quickLogin("student")}
-            className="rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-[#1E3A8A] transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A8A]">
-              <UserCheck className="h-3.5 w-3.5" /> Student Login
-            </div>
-            <p className="text-[11px] text-slate-600 font-mono mt-1">
-              student@instantka.com
-            </p>
-            <p className="text-[11px] text-slate-500 font-mono">Pass: Student@123</p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => quickLogin("admin")}
-            className="rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-[#D97706] transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#B45309]">
-              <Shield className="h-3.5 w-3.5" /> Admin Login
-            </div>
-            <p className="text-[11px] text-slate-600 font-mono mt-1">
-              admin@instantka.com
-            </p>
-            <p className="text-[11px] text-slate-500 font-mono">Pass: Admin@123</p>
-          </button>
-        </div>
-      </div>
-
-      <div className="relative my-4">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-slate-200" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 text-slate-400">Or with OAuth</span>
-        </div>
-      </div>
-
+      {/* Google OAuth Button */}
       <Button
         type="button"
         variant="outline"
-        size="md"
-        isLoading={loading}
+        size="lg"
+        className="w-full bg-white hover:bg-sand"
         onClick={handleGoogleLogin}
-        className="w-full bg-white hover:bg-slate-50"
+        isLoading={loading}
       >
-        <svg className="h-4 w-4" viewBox="0 0 24 24">
+        <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24" aria-hidden="true">
           <path
             fill="#4285F4"
-            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
           />
           <path
             fill="#34A853"
-            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
           />
           <path
             fill="#FBBC05"
-            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
           />
           <path
             fill="#EA4335"
-            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
           />
         </svg>
         Continue with Google
       </Button>
 
+      <div className="relative flex items-center justify-center">
+        <span className="border-t border-forest/15 w-full" />
+        <span className="bg-cream-2 px-3 text-[11px] font-mono uppercase text-muted">
+          or email
+        </span>
+        <span className="border-t border-forest/15 w-full" />
+      </div>
+
+      {/* Mode Switcher */}
+      <div className="grid grid-cols-2 gap-2 rounded-xl bg-sand p-1 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => setMode("magic")}
+          className={`rounded-lg py-2 cursor-pointer ${
+            mode === "magic" ? "bg-forest text-cream-2" : "text-muted"
+          }`}
+        >
+          Email Magic Link
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode("password")}
+          className={`rounded-lg py-2 cursor-pointer ${
+            mode === "password" ? "bg-forest text-cream-2" : "text-muted"
+          }`}
+        >
+          Email &amp; Password
+        </button>
+      </div>
+
+      <form onSubmit={handleEmailAuth} className="space-y-3">
+        <div className="relative">
+          <Mail className="h-4 w-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
+          />
+        </div>
+
+        {mode === "password" && (
+          <div className="relative">
+            <Lock className="h-4 w-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
+            />
+          </div>
+        )}
+
+        <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={loading}>
+          {mode === "magic" ? "Send Magic Login Link" : "Sign In"}
+          <ArrowRight className="h-4 w-4" />
+        </Button>
+      </form>
+
       {statusMsg && (
-        <div
-          className={`mt-4 rounded-xl p-3 text-xs text-center ${
-            isError ? "bg-red-50 text-red-700" : "bg-[#EFF6FF] text-[#1E3A8A]"
+        <p
+          className={`rounded-xl p-3 text-xs font-medium ${
+            isError
+              ? "bg-red-50 border border-red-200 text-red-700"
+              : "bg-peacock/10 border border-peacock/25 text-forest"
           }`}
         >
           {statusMsg}
-        </div>
+        </p>
       )}
 
-      <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-xs text-slate-500">
-        <ShieldCheck className="h-4 w-4 text-[#059669]" />
-        <span>Max 2 active devices per account</span>
-      </div>
-
-      <p className="mt-3 text-center text-[11px] text-slate-400">
-        By continuing, you agree to our{" "}
-        <Link href="/terms" className="underline hover:text-slate-600">
-          Terms
-        </Link>{" "}
-        and{" "}
-        <Link href="/privacy" className="underline hover:text-slate-600">
-          Privacy Policy
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-forest/10 text-xs">
+        <Link href="/forgot-access" className="font-semibold text-terracotta hover:underline">
+          Forgot access? Resend link
         </Link>
-        .
-      </p>
+        <a
+          href={`https://wa.me/${brandConfig.supportWhatsapp}?text=${encodeURIComponent(
+            "Hi, I am having trouble logging in to InstantKA."
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 font-semibold text-peacock hover:underline"
+        >
+          <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Help
+        </a>
+      </div>
     </Card>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto flex min-h-[85vh] max-w-md flex-col justify-center px-4 py-12">
-      <Suspense fallback={<Card className="p-8 text-center text-sm text-slate-500">Loading login...</Card>}>
-        <LoginFormInner />
-      </Suspense>
+    <div className="min-h-screen bg-cream flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md">
+        <Suspense fallback={<div className="text-center text-sm text-muted">Loading login...</div>}>
+          <LoginFormInner />
+        </Suspense>
+      </div>
     </div>
   );
 }

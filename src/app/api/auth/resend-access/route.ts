@@ -1,0 +1,52 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/queries/course";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+export async function POST(req: NextRequest) {
+  const ip = req.headers.get("x-forwarded-for") || "unknown";
+  if (!checkRateLimit(`resend_${ip}`, 5, 60_000).allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait a minute and try again." },
+      { status: 429 }
+    );
+  }
+
+  const { identifier } = await req.json();
+  const value = String(identifier || "").trim().toLowerCase();
+  if (!value) {
+    return NextResponse.json({ error: "Enter your email or phone number." }, { status: 400 });
+  }
+
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({
+      ok: true,
+      message: "If an account exists, a login link has been sent (demo mode).",
+    });
+  }
+
+  const admin = createAdminClient();
+  let email = value.includes("@") ? value : null;
+
+  if (!email) {
+    const { data: prof } = await admin
+      .from("profiles")
+      .select("email")
+      .ilike("phone", `%${value.slice(-10)}%`)
+      .limit(1)
+      .single();
+    email = prof?.email || null;
+  }
+
+  if (email) {
+    await admin.auth.admin.generateLink({
+      type: "magiclink",
+      email,
+    });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    message: "If a matching purchase exists, a fresh access link has been sent to your email.",
+  });
+}

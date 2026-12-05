@@ -17,13 +17,14 @@ import {
 
 const adminLinks = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/content", label: "Content & PDFs", icon: FileVideo },
-  { href: "/admin/questions", label: "Question Bank", icon: HelpCircle },
-  { href: "/admin/mock-tests", label: "Mock Tests", icon: Trophy },
-  { href: "/admin/students", label: "Students", icon: Users },
+  { href: "/admin/course", label: "Course & E-Book", icon: FileVideo },
+  { href: "/admin/leads", label: "Leads (CSV)", icon: Users },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
-  { href: "/admin/coupons", label: "Coupons & Referrals", icon: Tag },
-  { href: "/admin/uploads", label: "Bulk CSV Upload", icon: UploadCloud },
+  { href: "/admin/coupons", label: "Coupons", icon: Tag },
+  { href: "/admin/analytics", label: "UTM Sales", icon: Trophy },
+  { href: "/admin/security", label: "Security Log", icon: HelpCircle },
+  { href: "/admin/health", label: "Health & Reconcile", icon: Trophy },
+  { href: "/admin/ledger", label: "Partner Ledger", icon: UploadCloud },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

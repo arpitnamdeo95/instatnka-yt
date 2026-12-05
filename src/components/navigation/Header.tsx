@@ -3,47 +3,45 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Languages,
-  Menu,
-  X,
-  User,
-  LogOut,
-  Shield,
-} from "lucide-react";
+import { Menu, X, User, LogOut, Shield } from "lucide-react";
+import { brandConfig } from "@/config/brand";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/Button";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function Header() {
-  const { t, toggleLocale } = useLocale();
+  const { t } = useLocale();
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isExamRunner = pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests";
-  const isAppWorkspace = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
+  const isAppWorkspace =
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/partner");
 
   if (isExamRunner || isAppWorkspace) return null;
 
   const navLinks = [
-    { href: "/practice", label: t("common.practice") },
-    { href: "/daily", label: t("common.dailyQuiz") },
-    { href: "/flashcards", label: t("common.flashcards") },
-    { href: "/mock-tests", label: t("common.mockTests") },
-    { href: "/pricing", label: t("common.pricing") },
-  ];
+    { href: "/practice", label: t("common.practice"), enabled: true },
+    { href: "/dashboard", label: "Dashboard", enabled: true },
+    { href: "/daily", label: t("common.dailyQuiz"), enabled: brandConfig.features.quizzesAndMocks },
+    { href: "/flashcards", label: t("common.flashcards"), enabled: brandConfig.features.flashcards },
+    { href: "/mock-tests", label: t("common.mockTests"), enabled: brandConfig.features.quizzesAndMocks },
+  ].filter((item) => item.enabled);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-cream/92 backdrop-blur-md border-b border-forest/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
-        <Link href="/" className="inline-flex items-baseline gap-0.5 select-none group">
-          <span className="font-serif tracking-tight leading-none text-2xl sm:text-[26px] text-forest">
-            instant
+    <header className="sticky top-0 z-50 w-full bg-cream/95 backdrop-blur-md border-b border-forest/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <Link href="/" className="inline-flex items-baseline gap-1 select-none group">
+          <span className="font-bold tracking-tight leading-none text-2xl text-forest">
+            {brandConfig.logoText}
           </span>
-          <span className="font-devanagari font-bold text-terracotta leading-none text-2xl sm:text-[26px] transition-transform duration-200 group-hover:-translate-y-0.5">
-            कअ
+          <span className="font-bold text-terracotta leading-none text-2xl">
+            {brandConfig.logoMark}
           </span>
         </Link>
 
@@ -62,25 +60,10 @@ export function Header() {
               </Link>
             );
           })}
-          <Link
-            href="/dashboard"
-            className="text-sm font-medium text-forest/80 hover:text-forest transition-colors"
-          >
-            {t("common.dashboard")}
-          </Link>
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <button
-            onClick={toggleLocale}
-            type="button"
-            aria-label="Toggle language"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-forest/20 bg-cream-2 text-xs font-mono uppercase tracking-wider text-forest hover:border-terracotta transition-colors cursor-pointer"
-          >
-            <Languages className="w-3.5 h-3.5 text-terracotta" />
-            <span>{t("common.language")}</span>
-          </button>
-
+          <ThemeToggle />
           {user ? (
             <div className="hidden sm:flex items-center gap-2">
               <Link href={user.role === "admin" ? "/admin" : "/dashboard"}>
@@ -113,9 +96,9 @@ export function Header() {
               >
                 {t("common.login")}
               </Link>
-              <Link href="/login">
+              <Link href="/#buy">
                 <Button variant="primary" size="sm">
-                  Start learning free
+                  {t("common.buyNow")}
                 </Button>
               </Link>
             </div>
@@ -123,48 +106,34 @@ export function Header() {
 
           <button
             type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-            className="lg:hidden p-2 rounded-lg border border-forest/15 text-forest hover:bg-cream-2"
+            className="lg:hidden p-2 rounded-lg text-forest hover:bg-forest/5 cursor-pointer"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label="Toggle navigation menu"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden border-t border-forest/10 bg-cream-2 px-4 py-4 space-y-2 text-forest">
+        <div className="lg:hidden border-t border-forest/10 bg-cream-2 px-4 py-4 space-y-2">
           {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-cream"
+              className="block rounded-xl px-3 py-2 text-sm font-semibold text-forest hover:bg-sand"
             >
               {item.label}
             </Link>
           ))}
           <Link
-            href="/dashboard"
+            href="/login"
             onClick={() => setMobileOpen(false)}
-            className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-cream"
+            className="block rounded-xl px-3 py-2 text-sm font-semibold text-terracotta hover:bg-sand"
           >
-            {t("common.dashboard")}
+            {t("common.login")}
           </Link>
-          <Link
-            href="/admin"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-xl px-3 py-2.5 text-sm font-medium text-terracotta hover:bg-cream"
-          >
-            {t("common.admin")}
-          </Link>
-          <div className="pt-2">
-            <Link href="/login" onClick={() => setMobileOpen(false)}>
-              <Button variant="primary" className="w-full">
-                {user ? `Signed in (${user.name})` : "Log in / Demo Access"}
-              </Button>
-            </Link>
-          </div>
         </div>
       )}
     </header>

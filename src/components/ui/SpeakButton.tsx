@@ -5,7 +5,7 @@ import { Volume2, VolumeX } from "lucide-react";
 
 interface SpeakButtonProps {
   text: string;
-  lang?: "en" | "hi";
+  lang?: "en" | "hi" | "ml";
   className?: string;
 }
 
@@ -24,7 +24,7 @@ export function SpeakButton({ text, lang = "en", className = "" }: SpeakButtonPr
 
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    utterance.lang = lang === "ml" ? "ml-IN" : lang === "hi" ? "hi-IN" : "en-IN";
     utterance.rate = 0.95;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
