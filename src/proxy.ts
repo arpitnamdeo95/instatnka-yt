@@ -19,6 +19,16 @@ const POSTPONED_QUIZ_MOCK_ROUTES = [
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
+  // If Supabase OAuth/Magic Link redirects to "/" with ?code=..., forward to /auth/callback
+  if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const cbUrl = new URL("/auth/callback", request.url);
+    request.nextUrl.searchParams.forEach((v, k) => cbUrl.searchParams.set(k, v));
+    if (!cbUrl.searchParams.has("next")) {
+      cbUrl.searchParams.set("next", "/course");
+    }
+    return NextResponse.redirect(cbUrl);
+  }
+
   // Hide postponed routes behind feature flags (off by default)
   const flashcardsEnabled = process.env.NEXT_PUBLIC_FEATURE_FLASHCARDS === "true";
   const quizzesMocksEnabled =

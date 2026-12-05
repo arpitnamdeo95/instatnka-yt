@@ -39,9 +39,13 @@ export async function POST(req: NextRequest) {
   }
 
   if (email) {
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
     await admin.auth.admin.generateLink({
       type: "magiclink",
       email,
+      options: {
+        redirectTo: `${appUrl}/auth/callback?next=/course`,
+      },
     });
   }
 
