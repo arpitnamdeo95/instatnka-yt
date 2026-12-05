@@ -3,15 +3,25 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Mail, Lock, ArrowRight, MessageCircle } from "lucide-react";
+import {
+  Mail,
+  Lock,
+  ArrowRight,
+  MessageCircle,
+  ShieldCheck,
+  PlayCircle,
+  BookOpen,
+  Sparkles,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { brandConfig } from "@/config/brand";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Mascot } from "@/components/ui/Mascot";
 
 function LoginFormInner() {
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/course";
+  const nextPath = searchParams.get("next") || "/dashboard";
 
   const [mode, setMode] = useState<"magic" | "password">("magic");
   const [email, setEmail] = useState("");
@@ -79,14 +89,14 @@ function LoginFormInner() {
   };
 
   return (
-    <Card className="p-6 sm:p-8 border-2 border-forest/15 bg-cream-2 space-y-5">
+    <Card className="p-6 sm:p-8 bg-cream-2 space-y-5 border-forest/15">
       <div className="text-center space-y-2">
         <Badge variant="violet" className="mx-auto">
-          {brandConfig.name} Account
+          <Sparkles className="h-3 w-3" /> {brandConfig.name} Account
         </Badge>
-        <h1 className="font-serif text-3xl text-forest">Sign in to Your Course</h1>
+        <h1 className="font-serif text-3xl font-bold text-forest">Sign In to Continue</h1>
         <p className="text-xs sm:text-sm text-muted">
-          Use Google or the email you used during checkout.
+          Access your video lessons, slide e-books, and private revision notes.
         </p>
       </div>
 
@@ -95,7 +105,7 @@ function LoginFormInner() {
         type="button"
         variant="outline"
         size="lg"
-        className="w-full bg-white hover:bg-sand"
+        className="w-full bg-white text-forest hover:bg-forest hover:text-white border-forest/20"
         onClick={handleGoogleLogin}
         isLoading={loading}
       >
@@ -122,19 +132,21 @@ function LoginFormInner() {
 
       <div className="relative flex items-center justify-center">
         <span className="border-t border-forest/15 w-full" />
-        <span className="bg-cream-2 px-3 text-[11px] font-mono uppercase text-muted">
-          or email
+        <span className="bg-cream-2 px-3 text-[11px] font-mono uppercase text-muted shrink-0">
+          or use email
         </span>
         <span className="border-t border-forest/15 w-full" />
       </div>
 
       {/* Mode Switcher */}
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-sand p-1 text-xs font-semibold">
+      <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-sand/70 p-1 text-xs font-semibold">
         <button
           type="button"
           onClick={() => setMode("magic")}
-          className={`rounded-lg py-2 cursor-pointer ${
-            mode === "magic" ? "bg-forest text-cream-2" : "text-muted"
+          className={`rounded-lg py-2 transition-all cursor-pointer ${
+            mode === "magic"
+              ? "bg-forest text-white shadow-xs"
+              : "text-muted hover:text-forest"
           }`}
         >
           Email Magic Link
@@ -142,8 +154,10 @@ function LoginFormInner() {
         <button
           type="button"
           onClick={() => setMode("password")}
-          className={`rounded-lg py-2 cursor-pointer ${
-            mode === "password" ? "bg-forest text-cream-2" : "text-muted"
+          className={`rounded-lg py-2 transition-all cursor-pointer ${
+            mode === "password"
+              ? "bg-forest text-white shadow-xs"
+              : "text-muted hover:text-forest"
           }`}
         >
           Email &amp; Password
@@ -159,7 +173,7 @@ function LoginFormInner() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
+            className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink focus:outline-none focus:border-forest"
           />
         </div>
 
@@ -172,7 +186,7 @@ function LoginFormInner() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
+              className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink focus:outline-none focus:border-forest"
             />
           </div>
         )}
@@ -187,7 +201,7 @@ function LoginFormInner() {
         <p
           className={`rounded-xl p-3 text-xs font-medium ${
             isError
-              ? "bg-red-50 border border-red-200 text-red-700"
+              ? "bg-red-500/10 border border-red-500/25 text-red-700"
               : "bg-peacock/10 border border-peacock/25 text-forest"
           }`}
         >
@@ -195,7 +209,7 @@ function LoginFormInner() {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-forest/10 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-forest/10 text-xs">
         <Link href="/forgot-access" className="font-semibold text-terracotta hover:underline">
           Forgot access? Resend link
         </Link>
@@ -216,11 +230,66 @@ function LoginFormInner() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-cream flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <Suspense fallback={<div className="text-center text-sm text-muted">Loading login...</div>}>
-          <LoginFormInner />
-        </Suspense>
+    <div className="min-h-screen bg-cream bg-editorial-dots flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left Studio Brand Panel */}
+        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between rounded-3xl bg-gradient-to-br from-forest via-[#142341] to-[#0B1528] p-10 text-white shadow-2xl border border-white/10 min-h-[540px] relative overflow-hidden">
+          <div className="absolute -right-14 -top-14 h-56 w-56 rounded-full bg-gold/15 blur-3xl pointer-events-none" />
+          <div className="absolute -left-14 -bottom-14 h-56 w-56 rounded-full bg-terracotta/15 blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 space-y-6">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span className="h-9 w-9 rounded-xl bg-white/10 border border-white/20 text-gold flex items-center justify-center font-serif font-extrabold">
+                {brandConfig.logoMark}
+              </span>
+              <span className="font-serif text-2xl font-bold text-white">
+                {brandConfig.logoText}
+                <span className="text-gold">{brandConfig.logoMark}</span>
+              </span>
+            </Link>
+
+            <div className="space-y-3 pt-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 border border-gold/35 px-3 py-1 text-xs font-semibold text-gold">
+                2026 Current Affairs Year-End Edition
+              </span>
+              <h2 className="font-serif text-3xl font-bold leading-tight text-white">
+                Crisp 15–20 Min Lessons. Zero Fluff. Instant Revision.
+              </h2>
+              <p className="text-sm text-white/75 leading-relaxed">
+                Sign in to pick up right where you stopped—your video timestamps, slide e-book pages, and private revision notes sync across your devices.
+              </p>
+            </div>
+
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center gap-3 text-sm text-white/90">
+                <PlayCircle className="h-5 w-5 text-gold shrink-0" />
+                <span>HD bite-sized video lessons with resume playback</span>
+              </div>
+              <div className="flex items-center gap-3 text-sm text-white/90">
+                <BookOpen className="h-5 w-5 text-terracotta shrink-0" />
+                <span>Slide-style mobile e-book paired with every part</span>
+              </div>
+              <div className="flex items-center gap-3 text-sm text-white/90">
+                <ShieldCheck className="h-5 w-5 text-emerald-400 shrink-0" />
+                <span>Instant GST invoice &amp; 2-device protected access</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 pt-8 flex items-center gap-4 border-t border-white/10 mt-8">
+            <Mascot mood="happy" className="w-12 h-12 shrink-0" />
+            <p className="text-xs text-white/70 leading-relaxed">
+              Bought as a guest? Just enter the same email you used at Razorpay checkout—your course is already unlocked.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Form Column */}
+        <div className="lg:col-span-6 w-full max-w-md mx-auto">
+          <Suspense fallback={<div className="text-center text-sm text-muted">Loading login...</div>}>
+            <LoginFormInner />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

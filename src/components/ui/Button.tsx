@@ -16,21 +16,21 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center font-semibold rounded-full transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
+    "inline-flex items-center justify-center font-semibold rounded-full transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/50 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none";
 
   const variants: Record<string, string> = {
     primary:
-      "bg-terracotta text-cream-2 hover:bg-forest shadow-[4px_6px_0px_rgba(18,56,41,0.14)]",
+      "bg-gradient-to-r from-terracotta to-[#D94E32] text-white hover:from-[#D94E32] hover:to-forest shadow-[0_8px_20px_-6px_rgba(232,93,63,0.55)] hover:shadow-[0_10px_24px_-6px_rgba(20,35,65,0.45)]",
     teal:
-      "bg-forest text-cream-2 hover:bg-forest-2 shadow-[4px_6px_0px_rgba(18,56,41,0.14)]",
+      "bg-gradient-to-r from-forest to-[#1E3560] text-white hover:from-[#1E3560] hover:to-forest shadow-[0_8px_20px_-6px_rgba(20,35,65,0.4)]",
     secondary:
-      "bg-forest-2 text-cream-2 hover:bg-forest shadow-sm",
+      "bg-forest-2 text-white hover:bg-forest shadow-sm",
     outline:
-      "border-2 border-forest bg-transparent text-forest hover:bg-forest hover:text-cream",
+      "border border-forest/25 bg-cream-2/70 text-forest hover:bg-forest hover:text-white hover:border-forest shadow-xs",
     ghost:
-      "text-forest/80 hover:text-forest hover:bg-forest/5",
+      "text-forest/80 hover:text-forest hover:bg-forest/8",
     danger:
-      "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+      "bg-red-600 text-white hover:bg-red-700 shadow-[0_6px_16px_-4px_rgba(220,38,38,0.45)]",
   };
 
   const sizes: Record<string, string> = {

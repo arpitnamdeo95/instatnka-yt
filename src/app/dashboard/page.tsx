@@ -442,25 +442,55 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      {/* Progress Ring / Mascot Card */}
-                      <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-5 flex items-center gap-4 shrink-0">
-                        <Mascot
-                          mood={completedCount > 0 ? "celebrating" : "happy"}
-                          className="w-16 h-16 shrink-0"
-                        />
-                        <div className="space-y-1.5 min-w-[140px]">
-                          <p className="text-xs font-mono uppercase tracking-wider text-gold">
-                            Course Progress
-                          </p>
-                          <p className="font-serif text-3xl font-bold text-white">{progressPct}%</p>
-                          <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-gold to-terracotta transition-all duration-500"
-                              style={{ width: `${progressPct}%` }}
+                      {/* Radial Progress Ring + Mascot Card */}
+                      <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-5 flex items-center gap-5 shrink-0">
+                        <div className="relative h-20 w-20 shrink-0 flex items-center justify-center">
+                          <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+                            <circle
+                              cx="40"
+                              cy="40"
+                              r="33"
+                              fill="none"
+                              stroke="rgba(255,255,255,0.16)"
+                              strokeWidth="7"
                             />
+                            <circle
+                              cx="40"
+                              cy="40"
+                              r="33"
+                              fill="none"
+                              stroke="url(#dashRingGrad)"
+                              strokeWidth="7"
+                              strokeLinecap="round"
+                              strokeDasharray={2 * Math.PI * 33}
+                              strokeDashoffset={2 * Math.PI * 33 * (1 - progressPct / 100)}
+                            />
+                            <defs>
+                              <linearGradient id="dashRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stopColor="#F5B041" />
+                                <stop offset="100%" stopColor="#E85D3F" />
+                              </linearGradient>
+                            </defs>
+                          </svg>
+                          <span className="absolute font-serif text-lg font-bold text-white">
+                            {progressPct}%
+                          </span>
+                        </div>
+                        <div className="space-y-1 min-w-[130px]">
+                          <div className="flex items-center gap-2">
+                            <Mascot
+                              mood={completedCount > 0 ? "celebrating" : "happy"}
+                              className="w-7 h-7 shrink-0"
+                            />
+                            <p className="text-[11px] font-mono uppercase tracking-wider text-gold">
+                              Progress
+                            </p>
                           </div>
+                          <p className="text-sm font-bold text-white">
+                            {completedCount} of {totalParts} Lessons
+                          </p>
                           <p className="text-[11px] text-white/70">
-                            {completedCount} of {totalParts} parts done
+                            {progressPct === 100 ? "Course Mastered!" : "Keep your streak going"}
                           </p>
                         </div>
                       </div>

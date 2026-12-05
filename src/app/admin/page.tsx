@@ -148,10 +148,11 @@ export default function AdminOverviewPage() {
         {stats.map((s) => {
           const Icon = s.icon;
           return (
-            <Card key={s.label} className="p-5 hover:border-forest/30 transition-all">
+            <Card key={s.label} hover className="p-5 relative overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-forest via-peacock to-gold opacity-80" />
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-muted">{s.label}</p>
-                <div className={`h-8 w-8 rounded-xl flex items-center justify-center ${s.accent}`}>
+                <div className={`h-9 w-9 rounded-xl flex items-center justify-center ${s.accent}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
@@ -161,6 +162,55 @@ export default function AdminOverviewPage() {
           );
         })}
       </div>
+
+      {/* Live Funnel Snapshot */}
+      <Card className="p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-serif text-lg font-bold text-forest">Live Conversion &amp; Engagement Funnel</h2>
+            <p className="text-xs text-muted">
+              Real-time ratio across captured leads, paid enrollments, and completed lessons.
+            </p>
+          </div>
+          <Badge variant="violet">{conversionRate}% Lead → Paid</Badge>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              label: "1. Checkout Leads",
+              value: counts.leads,
+              pct: 100,
+              bar: "from-forest to-peacock",
+            },
+            {
+              label: "2. Active Purchases",
+              value: counts.purchases,
+              pct: counts.leads > 0 ? Math.min(100, Math.round((counts.purchases / counts.leads) * 100)) : counts.purchases > 0 ? 100 : 0,
+              bar: "from-emerald-500 to-teal-500",
+            },
+            {
+              label: "3. Lessons Completed",
+              value: counts.completedParts,
+              pct: counts.students > 0 ? Math.min(100, Math.round((counts.completedParts / Math.max(1, counts.students * 6)) * 100)) : 0,
+              bar: "from-gold to-terracotta",
+            },
+          ].map((stage) => (
+            <div key={stage.label} className="rounded-2xl bg-cream border border-forest/10 p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-forest">{stage.label}</span>
+                <span className="font-mono font-bold text-peacock">{stage.value}</span>
+              </div>
+              <div className="h-2.5 w-full rounded-full bg-sand/60 overflow-hidden">
+                <div
+                  className={`h-full rounded-full bg-gradient-to-r ${stage.bar} transition-all duration-500`}
+                  style={{ width: `${Math.max(stage.value > 0 ? 8 : 0, stage.pct)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       {/* Live Tables Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
