@@ -2,7 +2,7 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Mail, Lock, ArrowRight, MessageCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { brandConfig } from "@/config/brand";
@@ -10,7 +10,6 @@ import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
 function LoginFormInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/course";
 
@@ -75,7 +74,7 @@ function LoginFormInner() {
       setIsError(true);
       setStatusMsg(error.message);
     } else {
-      router.push(nextPath);
+      window.location.assign(nextPath);
     }
   };
 

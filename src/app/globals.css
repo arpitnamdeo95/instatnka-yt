@@ -109,6 +109,31 @@ body {
   animation: floatOrbReverse 14s ease-in-out infinite;
 }
 
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-orb-slow,
+  .animate-orb-reverse {
+    animation: none;
+  }
+}
+
 /* 3D card flip perspective */
 .perspective-1000 {
   perspective: 1200px;
