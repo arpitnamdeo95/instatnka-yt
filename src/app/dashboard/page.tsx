@@ -25,6 +25,9 @@ import {
   MoreVertical,
   ExternalLink,
   Trash2,
+  BarChart2,
+  Compass,
+  Award,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
@@ -74,6 +77,7 @@ const THUMB_GRADIENTS = [
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const [chartMode, setChartMode] = useState<"radar" | "bars">("radar");
   const [loading, setLoading] = useState(true);
   const [configured, setConfigured] = useState(true);
   const [course, setCourse] = useState<SingleCourseData | null>(null);
@@ -133,13 +137,13 @@ export default function DashboardPage() {
     return Math.round(sum / totalParts);
   }, [allParts, progressMap, totalParts]);
 
-  // Build 6-axis Radar Chart from real lesson progress (falls back cleanly to 6 course dimensions)
   const radarAxes: RadarAxis[] = useMemo(() => {
     if (allParts.length >= 6) {
       return allParts.slice(0, 6).map((pt, i) => {
         const prog = progressMap[pt.id];
         const pct = prog?.completed ? 100 : Math.max(18, prog?.watchedPercent || 18);
-        const shortLabel = pt.title.replace(/^Part\s*\d+\s*[:–-]\s*/i, "").split(" ")[0] || `Part ${i + 1}`;
+        const shortLabel =
+          pt.title.replace(/^Part\s*\d+\s*[:–-]\s*/i, "").split(" ")[0] || `Part ${i + 1}`;
         return {
           label: shortLabel.slice(0, 12),
           value: pct,
@@ -151,7 +155,11 @@ export default function DashboardPage() {
     return labels.map((label, i) => {
       const pt = allParts[i];
       const prog = pt ? progressMap[pt.id] : undefined;
-      const pct = prog?.completed ? 100 : prog?.watchedPercent ? Math.max(20, prog.watchedPercent) : Math.max(20, progressPct);
+      const pct = prog?.completed
+        ? 100
+        : prog?.watchedPercent
+        ? Math.max(20, prog.watchedPercent)
+        : Math.max(20, progressPct);
       return {
         label,
         value: pct,
@@ -160,7 +168,6 @@ export default function DashboardPage() {
     });
   }, [allParts, progressMap, progressPct]);
 
-  // Filtered parts for live search
   const filteredParts = useMemo(() => {
     if (!searchQuery.trim()) return allParts;
     const q = searchQuery.toLowerCase();
@@ -171,7 +178,6 @@ export default function DashboardPage() {
     );
   }, [allParts, notesMap, searchQuery]);
 
-  // Mastery rows for Bottom-Right Bento card (Chapters or Parts)
   const masteryRows = useMemo(() => {
     if (!course) return [];
     if (course.chapters.length >= 3) {
@@ -201,6 +207,13 @@ export default function DashboardPage() {
   }, [course, allParts, progressMap]);
 
   const displayName = profile?.name || user?.name || "Student";
+  const displayFirstName = displayName.split(" ")[0] || "Student";
+  const displayInitials = displayName
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   const displayEmail = profile?.email || user?.email || "";
   const displayRole = profile?.role || user?.role || "student";
 
@@ -249,32 +262,38 @@ export default function DashboardPage() {
   const railItems: {
     id: DashboardTab;
     label: string;
+    short: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: "overview", label: "Overview", icon: LayoutGrid },
-    { id: "curriculum", label: "Lessons", icon: BookOpen },
-    { id: "notes", label: "Notes", icon: FileText },
-    { id: "progress", label: "Star Ladder", icon: Trophy },
-    { id: "account", label: "Account", icon: User },
+    { id: "overview", label: "Overview", short: "Home", icon: LayoutGrid },
+    { id: "curriculum", label: "Course Lessons", short: "Lessons", icon: BookOpen },
+    { id: "notes", label: "Revision Notes", short: "Notes", icon: FileText },
+    { id: "progress", label: "Star Ladder", short: "Progress", icon: Trophy },
+    { id: "account", label: "Account & Invoice", short: "Account", icon: User },
   ];
 
   return (
     <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
-      {/* Slim Architectural Icon Rail (Desktop) */}
-      <aside className="hidden md:flex md:w-[78px] flex-col items-center justify-between py-5 bg-[#F2F3F7] dark:bg-[#0B101B] border-r border-black/[0.05] dark:border-white/[0.06] sticky top-0 h-screen shrink-0 z-30">
-        {/* Top Sharp Geometric Logo */}
+      {/* Slim Architectural Icon Rail with Clear Micro-Labels (Desktop) */}
+      <aside className="hidden md:flex md:w-[88px] flex-col items-center justify-between py-5 bg-[#F2F3F7] dark:bg-[#0B101B] border-r border-black/[0.06] dark:border-white/[0.06] sticky top-0 h-screen shrink-0 z-30">
+        {/* Top-Left Corner: Brand Mark + Status */}
         <Link
           href="/"
-          title={brandConfig.name}
-          className="h-11 w-11 rounded-2xl bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 shadow-sm flex items-center justify-center hover:scale-105 transition-transform"
+          title={`${brandConfig.name} — Back to Home`}
+          className="flex flex-col items-center gap-1 group"
         >
-          <span className="font-serif font-black text-lg tracking-tighter text-[#181A1F] dark:text-white">
-            {brandConfig.logoMark}
+          <span className="h-11 w-11 rounded-2xl bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
+            <span className="font-serif font-black text-lg tracking-tighter text-[#181A1F] dark:text-white">
+              {brandConfig.logoMark}
+            </span>
+          </span>
+          <span className="text-[10px] font-bold tracking-tight text-slate-500 dark:text-slate-400">
+            {brandConfig.name}
           </span>
         </Link>
 
-        {/* Center Navigation Icons */}
-        <nav className="flex flex-col items-center gap-2.5" aria-label="Dashboard Navigation">
+        {/* Center Navigation Icons with Easy-to-Understand Labels */}
+        <nav className="flex flex-col items-center gap-2" aria-label="Dashboard Navigation">
           {railItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -284,15 +303,25 @@ export default function DashboardPage() {
                 type="button"
                 title={item.label}
                 onClick={() => setActiveTab(item.id)}
-                className={`group relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                  active
-                    ? "bg-[#181A1F] dark:bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(24,26,31,0.45)] scale-105"
-                    : "text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-white/10 hover:text-[#181A1F] dark:hover:text-white"
-                }`}
+                className="flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
               >
-                <Icon className="h-[19px] w-[19px]" />
-                <span className="pointer-events-none absolute left-14 rounded-lg bg-[#181A1F] text-white px-2.5 py-1 text-[11px] font-semibold opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all whitespace-nowrap shadow-lg z-50">
-                  {item.label}
+                <span
+                  className={`h-10 w-10 rounded-2xl flex items-center justify-center transition-all duration-200 ${
+                    active
+                      ? "bg-[#181A1F] dark:bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(24,26,31,0.45)] scale-105"
+                      : "text-slate-500 dark:text-slate-400 bg-transparent group-hover:bg-white dark:group-hover:bg-white/10 group-hover:text-[#181A1F] dark:group-hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span
+                  className={`text-[10px] font-semibold transition-colors ${
+                    active
+                      ? "text-[#181A1F] dark:text-white"
+                      : "text-slate-500 dark:text-slate-400 group-hover:text-[#181A1F] dark:group-hover:text-white"
+                  }`}
+                >
+                  {item.short}
                 </span>
               </button>
             );
@@ -302,104 +331,129 @@ export default function DashboardPage() {
             <Link
               href="/admin"
               title="Open Admin Console"
-              className="group relative mt-2 h-11 w-11 rounded-2xl flex items-center justify-center bg-terracotta/12 text-terracotta hover:bg-terracotta hover:text-white transition-all"
+              className="mt-1 flex flex-col items-center gap-1 group"
             >
-              <Shield className="h-[19px] w-[19px]" />
-              <span className="pointer-events-none absolute left-14 rounded-lg bg-[#181A1F] text-white px-2.5 py-1 text-[11px] font-semibold opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all whitespace-nowrap shadow-lg z-50">
-                Admin Console
+              <span className="h-10 w-10 rounded-2xl flex items-center justify-center bg-terracotta/12 text-terracotta group-hover:bg-terracotta group-hover:text-white transition-all">
+                <Shield className="h-[18px] w-[18px]" />
               </span>
+              <span className="text-[10px] font-bold text-terracotta">Admin</span>
             </Link>
           )}
         </nav>
 
-        {/* Bottom Glowing 3D Cobalt AI Orb */}
+        {/* Bottom-Left Corner: Glowing 3D Cobalt AI Orb + Label */}
         <button
           type="button"
           onClick={() => setAiOpen(true)}
-          title="InstantKA Study Assistant"
-          className="relative group h-12 w-12 rounded-full flex items-center justify-center cursor-pointer focus:outline-none"
+          title="Open InstantKA Study Copilot"
+          className="flex flex-col items-center gap-1.5 group cursor-pointer focus:outline-none"
         >
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-gradient-to-tr from-blue-600 via-sky-400 to-cyan-300 blur-md opacity-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
-          />
-          <span className="relative h-11 w-11 rounded-full bg-gradient-to-br from-[#2563EB] via-[#3B82F6] to-[#60A5FA] text-white font-bold text-xs tracking-wider shadow-[inset_0_2px_6px_rgba(255,255,255,0.55),0_8px_20px_rgba(37,99,235,0.45)] flex items-center justify-center group-hover:scale-105 transition-transform">
-            AI
+          <span className="relative h-12 w-12 rounded-full flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full bg-gradient-to-tr from-blue-600 via-sky-400 to-cyan-300 blur-md opacity-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
+            />
+            <span className="relative h-11 w-11 rounded-full bg-gradient-to-br from-[#2563EB] via-[#3B82F6] to-[#60A5FA] text-white font-bold text-xs tracking-wider shadow-[inset_0_2px_6px_rgba(255,255,255,0.55),0_8px_20px_rgba(37,99,235,0.45)] flex items-center justify-center group-hover:scale-105 transition-transform">
+              AI
+            </span>
           </span>
+          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400">Copilot</span>
         </button>
       </aside>
 
       {/* Main Bento Canvas */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Minimalist Top Bar */}
-        <header className="sticky top-0 z-20 bg-[#F2F3F7]/90 dark:bg-[#0B101B]/90 backdrop-blur-xl border-b border-black/[0.04] dark:border-white/[0.06]">
+        {/* Top Bar with Easy-to-Understand Corner Controls */}
+        <header className="sticky top-0 z-20 bg-[#F2F3F7]/90 dark:bg-[#0B101B]/90 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.06]">
           <div className="h-16 px-4 sm:px-8 flex items-center justify-between gap-4 max-w-[1440px] mx-auto w-full">
             {/* Search Bar */}
             <div className="flex items-center gap-3 flex-1 max-w-md">
-              <Link href="/" className="md:hidden font-serif font-black text-lg text-[#181A1F] dark:text-white shrink-0">
+              <Link
+                href="/"
+                className="md:hidden font-serif font-black text-lg text-[#181A1F] dark:text-white shrink-0"
+              >
                 {brandConfig.logoMark}
               </Link>
               <div className="relative flex-1">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search lessons, chapters, or notes..."
-                  className="w-full h-10 pl-9 pr-4 rounded-2xl bg-white/80 dark:bg-[#151E32] border border-black/[0.05] dark:border-white/10 text-sm text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
+                  className="w-full h-10 pl-10 pr-4 rounded-2xl bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 text-sm text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all shadow-xs"
                 />
               </div>
             </div>
 
-            {/* Right Utility Actions */}
-            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-              <Link
-                href="/course"
-                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white transition-colors"
-              >
-                <BookOpen className="h-4 w-4 text-slate-400" />
-                All Lessons
-              </Link>
+            {/* Top-Right Corner Controls */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {/* Live Access Badge */}
+              <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    hasPurchased ? "bg-emerald-500 animate-pulse" : "bg-amber-400"
+                  }`}
+                />
+                {hasPurchased ? "Full Access" : "Free Preview"}
+              </span>
 
-              <span className="hidden lg:block h-4 w-px bg-black/10 dark:bg-white/10" />
+              {/* Quick Resume Pill */}
+              {resumePart && (
+                <Link
+                  href={`/course/${resumePart.id}`}
+                  className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-[#181A1F] dark:bg-blue-600 text-white px-3.5 py-1.5 text-xs font-semibold hover:bg-blue-600 transition-colors shadow-xs"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  Continue Lesson
+                </Link>
+              )}
 
-              <Link
-                href="/word-rain"
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white transition-colors"
-              >
-                <Gamepad2 className="h-4 w-4 text-blue-500" />
-                Word Rain
-              </Link>
-
+              {/* Light / Dark Mode Switcher */}
               <ThemeToggle />
 
+              {/* Copilot Notification Bell */}
               <button
                 type="button"
                 onClick={() => setAiOpen(true)}
-                title="Quick Study Assistant"
-                className="relative h-9 w-9 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.05] dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors cursor-pointer"
+                title="Study Copilot & Next Step"
+                className="relative h-9 w-9 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors cursor-pointer shadow-xs"
               >
                 <Bell className="h-4 w-4" />
                 <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-blue-500" />
               </button>
 
-              {!user && !profile ? (
+              {/* Profile Chip */}
+              {user || profile ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("account")}
+                    className="hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 hover:border-blue-500/40 transition-all cursor-pointer shadow-xs"
+                  >
+                    <span className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">
+                      {displayInitials}
+                    </span>
+                    <span className="text-xs font-semibold text-[#181A1F] dark:text-white">
+                      {displayFirstName}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      window.location.assign("/login");
+                    }}
+                    title="Sign Out"
+                    className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer shadow-xs"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
                 <Link href="/login">
                   <Button variant="teal" size="sm">Sign In</Button>
                 </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await logout();
-                    window.location.assign("/login");
-                  }}
-                  title="Sign Out"
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Sign Out</span>
-                </button>
               )}
             </div>
           </div>
@@ -421,7 +475,7 @@ export default function DashboardPage() {
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
-                  {item.label}
+                  {item.short}
                 </button>
               );
             })}
@@ -449,338 +503,488 @@ export default function DashboardPage() {
             </div>
           ) : (
             <>
-              {/* TAB 1: BENTO OVERVIEW (Matches Reference + 3D Elements) */}
+              {/* TAB 1: BENTO OVERVIEW */}
               {activeTab === "overview" && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* TOP-LEFT (8 COLS): LEARNING PROGRESS OVERVIEW + 3D COBALT RADAR */}
-                  <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 flex flex-col justify-between gap-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
-                      <div>
-                        <h1 className="text-xl sm:text-[22px] font-semibold tracking-tight text-[#181A1F] dark:text-white">
-                          Learning Progress Overview
-                        </h1>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          Welcome back, {displayName} • {hasPurchased ? "Full Course Active" : "Free Preview Mode"}
-                        </p>
+                <div className="space-y-6">
+                  {/* Top Quick Summary Strip (Easy to Scan) */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("progress")}
+                      className="text-left rounded-[22px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] p-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span>Course Progress</span>
+                        <Trophy className="h-4 w-4 text-blue-600" />
                       </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F3F7] dark:bg-white/10 px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-                        2026 Year-End Edition
-                      </span>
-                    </div>
+                      <p className="text-2xl font-bold mt-1.5 text-[#181A1F] dark:text-white">
+                        {progressPct}%
+                      </p>
+                      <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">
+                        {completedCount} of {totalParts} lessons done
+                      </p>
+                    </button>
 
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                      {/* Left Metrics Column */}
-                      <div className="md:col-span-6 space-y-6">
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-400">Overall Progress</span>
-                            <span className="rounded-full bg-[#C9F269] text-[#181A1F] px-2.5 py-0.5 text-[11px] font-bold">
-                              {completedCount}/{totalParts} Done
-                            </span>
-                          </div>
-                          <div className="flex items-baseline gap-2.5">
-                            <span className="text-4xl sm:text-[42px] font-bold tracking-tight text-[#181A1F] dark:text-white">
-                              {progressPct}%
-                            </span>
-                            <span className="text-base font-medium text-slate-500 dark:text-slate-400">
-                              Completed
-                            </span>
-                          </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("curriculum")}
+                      className="text-left rounded-[22px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] p-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span>Total Study Time</span>
+                        <Clock className="h-4 w-4 text-indigo-500" />
+                      </div>
+                      <p className="text-2xl font-bold mt-1.5 text-[#181A1F] dark:text-white">
+                        {totalMinutes} min
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        {totalSlides} slide e-book pages
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("notes")}
+                      className="text-left rounded-[22px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] p-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span>My Revision Notes</span>
+                        <FileText className="h-4 w-4 text-amber-500" />
+                      </div>
+                      <p className="text-2xl font-bold mt-1.5 text-[#181A1F] dark:text-white">
+                        {savedNotesCount}
+                      </p>
+                      <p className="text-[11px] text-blue-600 font-semibold mt-0.5">
+                        Open &amp; edit notes →
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("account")}
+                      className="text-left rounded-[22px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] p-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span>Enrollment Plan</span>
+                        <Award className="h-4 w-4 text-emerald-500" />
+                      </div>
+                      <p className="text-xl font-bold mt-1.5 text-[#181A1F] dark:text-white">
+                        {hasPurchased ? "Full Access" : "Free Preview"}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        {purchase?.expiresAt
+                          ? `Valid till ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
+                          : "View invoice & profile"}
+                      </p>
+                    </button>
+                  </div>
+
+                  {/* Main 12-Column Bento Grid */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    {/* TOP-LEFT (8 COLS): LEARNING PROGRESS OVERVIEW + 3D COBALT RADAR */}
+                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 flex flex-col justify-between gap-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
+                        <div>
+                          <h1 className="text-xl sm:text-[22px] font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                            Learning Progress Overview
+                          </h1>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            Welcome back, {displayName} • 2026 Current Affairs Year-End Course
+                          </p>
                         </div>
 
-                        <div className="space-y-3 text-sm">
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-500 dark:text-slate-400">Avg Lesson Watch Rate</span>
-                            <div className="flex items-center gap-4">
-                              <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
-                              <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
-                                {avgWatchPct}%
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-500 dark:text-slate-400">E-Book Slides Included</span>
-                            <div className="flex items-center gap-4">
-                              <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
-                              <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
-                                {totalSlides}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-500 dark:text-slate-400">Total Course Runtime</span>
-                            <div className="flex items-center gap-4">
-                              <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
-                              <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
-                                {totalMinutes} m
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Bottom Pill Goal CTA */}
-                        {resumePart ? (
-                          <Link
-                            href={`/course/${resumePart.id}`}
-                            className="flex items-center gap-3 rounded-2xl bg-[#ECEEF3] dark:bg-white/10 hover:bg-[#E2E6EE] dark:hover:bg-white/15 p-2.5 pr-4 transition-colors group"
+                        {/* Interactive Chart View Toggle */}
+                        <div className="inline-flex items-center rounded-full bg-[#F2F3F7] dark:bg-white/10 p-1 text-[11px] font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => setChartMode("radar")}
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${
+                              chartMode === "radar"
+                                ? "bg-white dark:bg-[#181A1F] text-[#181A1F] dark:text-white shadow-xs"
+                                : "text-slate-500"
+                            }`}
                           >
-                            <span className="h-8 w-8 rounded-xl bg-[#181A1F] dark:bg-blue-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                              <CheckCircle2 className="h-4 w-4" />
-                            </span>
-                            <span className="text-xs font-semibold text-[#181A1F] dark:text-white truncate flex-1">
-                              {progressPct === 100
-                                ? "100% of your 2026 course goal reached!"
-                                : `Resume: ${resumePart.title}`}
-                            </span>
-                            <ArrowRight className="h-3.5 w-3.5 text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
-                          </Link>
-                        ) : null}
+                            <Compass className="h-3 w-3" /> 3D Radar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setChartMode("bars")}
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${
+                              chartMode === "bars"
+                                ? "bg-white dark:bg-[#181A1F] text-[#181A1F] dark:text-white shadow-xs"
+                                : "text-slate-500"
+                            }`}
+                          >
+                            <BarChart2 className="h-3 w-3" /> Bars
+                          </button>
+                        </div>
                       </div>
 
-                      {/* Right 3D Interactive Glowing Cobalt Radar */}
-                      <div className="md:col-span-6 flex items-center justify-center">
-                        <RadarMastery3D axes={radarAxes} />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* TOP-RIGHT (4 COLS): 3D STUDY HUBS (Matches "Speaking Clubs" 2x2 Bento) */}
-                  <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
-                        Study Hubs
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("curriculum")}
-                        className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
-                        aria-label="Open all lessons"
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3.5 flex-1">
-                      {/* 3D Tile 1: Next Video Lesson */}
-                      <Link href={resumePart ? `/course/${resumePart.id}` : "/course"} className="block">
-                        <Tilt3DCard
-                          maxTilt={11}
-                          className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#2E5E2E] via-[#4C8C38] to-[#1D3B24] text-white shadow-md cursor-pointer"
-                        >
-                          <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                            <PlayCircle className="h-4 w-4 text-white" />
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        {/* Left Metrics Column */}
+                        <div className="md:col-span-6 space-y-6">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-medium text-slate-400">Overall Progress</span>
+                              <span className="rounded-full bg-[#C9F269] text-[#181A1F] px-2.5 py-0.5 text-[11px] font-bold">
+                                {completedCount}/{totalParts} Done
+                              </span>
+                            </div>
+                            <div className="flex items-baseline gap-2.5">
+                              <span className="text-4xl sm:text-[42px] font-bold tracking-tight text-[#181A1F] dark:text-white">
+                                {progressPct}%
+                              </span>
+                              <span className="text-base font-medium text-slate-500 dark:text-slate-400">
+                                Completed
+                              </span>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-semibold text-sm leading-tight">Video Class</p>
-                            <p className="text-[11px] text-white/80 mt-0.5">
-                              {totalParts} crisp parts
-                            </p>
-                          </div>
-                        </Tilt3DCard>
-                      </Link>
 
-                      {/* 3D Tile 2: Slide E-Book */}
-                      <Link href={resumePart ? `/course/${resumePart.id}` : "/course"} className="block">
-                        <Tilt3DCard
-                          maxTilt={11}
-                          className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#2B6E7D] via-[#5399A8] to-[#1D4B5A] text-white shadow-md cursor-pointer"
-                        >
-                          <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                            <BookOpen className="h-4 w-4 text-white" />
-                          </div>
-                          <div>
-                            <p className="font-semibold text-sm leading-tight">Slide E-Book</p>
-                            <p className="text-[11px] text-white/80 mt-0.5">
-                              {totalSlides} visual slides
-                            </p>
-                          </div>
-                        </Tilt3DCard>
-                      </Link>
-
-                      {/* 3D Tile 3: Word Rain Free Game */}
-                      <Link href="/word-rain" className="block">
-                        <Tilt3DCard
-                          maxTilt={11}
-                          className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#1D4ED8] via-[#3B82F6] to-[#B49B2A] text-white shadow-md cursor-pointer"
-                        >
-                          <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                            <Gamepad2 className="h-4 w-4 text-white" />
-                          </div>
-                          <div>
-                            <p className="font-semibold text-sm leading-tight">Word Rain</p>
-                            <p className="text-[11px] text-white/80 mt-0.5">
-                              60s revision game
-                            </p>
-                          </div>
-                        </Tilt3DCard>
-                      </Link>
-
-                      {/* Tile 4: See All Lessons */}
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("curriculum")}
-                        className="h-36 sm:h-40 rounded-[22px] bg-[#E8EAEE] dark:bg-white/10 hover:bg-[#DFE2E8] dark:hover:bg-white/15 flex flex-col items-center justify-center gap-1.5 text-sm font-semibold text-[#181A1F] dark:text-white transition-colors cursor-pointer"
-                      >
-                        <span>See all lessons</span>
-                        <ArrowRight className="h-4 w-4 text-slate-500" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* BOTTOM-LEFT (8 COLS): RECENT LESSONS & ACTIVITY (Matches "Recent Tests & Exams") */}
-                  <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
-                        {searchQuery.trim() ? `Matching Lessons (${filteredParts.length})` : "Course Lessons & Activity"}
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("curriculum")}
-                        className="text-xs font-semibold text-slate-500 hover:text-[#181A1F] dark:hover:text-white transition-colors cursor-pointer"
-                      >
-                        See all
-                      </button>
-                    </div>
-
-                    <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-                      {filteredParts.length === 0 ? (
-                        <p className="py-8 text-center text-sm text-slate-400">
-                          No lessons match &quot;{searchQuery}&quot;.
-                        </p>
-                      ) : (
-                        filteredParts.slice(0, 5).map((pt, idx) => {
-                          const prog = progressMap[pt.id];
-                          const isDone = Boolean(prog?.completed);
-                          const isLocked = !pt.isFreePreview && !hasPurchased;
-                          const pct = isDone ? 100 : prog?.watchedPercent || 0;
-                          const grad = THUMB_GRADIENTS[idx % THUMB_GRADIENTS.length];
-
-                          return (
-                            <div
-                              key={pt.id}
-                              className="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-[#F7F8FA] dark:hover:bg-white/[0.03] -mx-3 px-3 rounded-2xl transition-colors"
-                            >
-                              <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                <div
-                                  className={`h-10 w-10 rounded-full bg-gradient-to-br ${grad} text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm`}
-                                >
-                                  P{idx + 1}
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="font-semibold text-sm text-[#181A1F] dark:text-white truncate">
-                                    {pt.title}
-                                  </p>
-                                  <p className="text-[11px] text-slate-400 sm:hidden">
-                                    {Math.round(pt.durationSeconds / 60)} min • {pt.ebookPagesCount} slides
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium w-28 shrink-0">
-                                {isLocked ? (
-                                  <span className="inline-flex items-center gap-1 text-slate-400">
-                                    <Lock className="h-3.5 w-3.5" /> Locked
-                                  </span>
-                                ) : isDone ? (
-                                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                                    <CheckCircle2 className="h-3.5 w-3.5" /> Completed
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
-                                    <PlayCircle className="h-3.5 w-3.5" /> Ready
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="hidden md:block text-xs font-semibold text-slate-600 dark:text-slate-300 w-16 text-right shrink-0">
-                                {pct}/100
-                              </div>
-
-                              <div className="hidden md:flex items-center gap-1 text-xs text-slate-500 w-20 shrink-0">
-                                <Clock className="h-3.5 w-3.5 text-slate-400" />
-                                {Math.round(pt.durationSeconds / 60)} min
-                              </div>
-
-                              <div className="shrink-0">
-                                {isLocked ? (
-                                  <Link href="/#buy">
-                                    <span className="inline-flex items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-3 py-1 text-xs font-semibold">
-                                      Unlock
-                                    </span>
-                                  </Link>
-                                ) : (
-                                  <Link
-                                    href={`/course/${pt.id}`}
-                                    className="inline-flex items-center rounded-full bg-[#181A1F] dark:bg-blue-600 hover:bg-blue-600 text-white px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                                  >
-                                    {isDone ? "Rewatch" : "Watch"}
-                                  </Link>
-                                )}
+                          <div className="space-y-3 text-sm">
+                            <div className="flex items-center justify-between">
+                              <span className="text-slate-500 dark:text-slate-400">Avg Lesson Watch Rate</span>
+                              <div className="flex items-center gap-4">
+                                <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                                <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
+                                  {avgWatchPct}%
+                                </span>
                               </div>
                             </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-slate-500 dark:text-slate-400">E-Book Slides Ready</span>
+                              <div className="flex items-center gap-4">
+                                <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                                <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
+                                  {totalSlides}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-slate-500 dark:text-slate-400">Total Course Runtime</span>
+                              <div className="flex items-center gap-4">
+                                <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                                <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
+                                  {totalMinutes} m
+                                </span>
+                              </div>
+                            </div>
+                          </div>
 
-                  {/* BOTTOM-RIGHT (4 COLS): CHAPTER MASTERY (Matches "Attendance Rate") */}
-                  <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-5">
-                    <div className="space-y-4">
+                          {resumePart ? (
+                            <Link
+                              href={`/course/${resumePart.id}`}
+                              className="flex items-center gap-3 rounded-2xl bg-[#ECEEF3] dark:bg-white/10 hover:bg-[#E2E6EE] dark:hover:bg-white/15 p-2.5 pr-4 transition-colors group"
+                            >
+                              <span className="h-8 w-8 rounded-xl bg-[#181A1F] dark:bg-blue-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <CheckCircle2 className="h-4 w-4" />
+                              </span>
+                              <span className="text-xs font-semibold text-[#181A1F] dark:text-white truncate flex-1">
+                                {progressPct === 100
+                                  ? "100% of your 2026 course goal reached!"
+                                  : `Resume: ${resumePart.title}`}
+                              </span>
+                              <ArrowRight className="h-3.5 w-3.5 text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                            </Link>
+                          ) : null}
+                        </div>
+
+                        {/* Right Dynamic Visualization (3D Radar or Bars) */}
+                        <div className="md:col-span-6 flex items-center justify-center">
+                          {chartMode === "radar" ? (
+                            <RadarMastery3D axes={radarAxes} />
+                          ) : (
+                            <div className="w-full space-y-3.5 px-2">
+                              {radarAxes.map((axis) => (
+                                <div key={axis.label} className="space-y-1">
+                                  <div className="flex items-center justify-between text-xs">
+                                    <span className="font-semibold text-[#181A1F] dark:text-white">
+                                      {axis.label}
+                                    </span>
+                                    <span className="font-mono font-bold text-blue-600">
+                                      {axis.value}%
+                                    </span>
+                                  </div>
+                                  <div className="h-2.5 w-full rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
+                                    <div
+                                      className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#3B82F6] to-[#38BDF8] transition-all duration-500"
+                                      style={{ width: `${axis.value}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* TOP-RIGHT (4 COLS): 3D STUDY HUBS */}
+                    <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
                       <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
-                          Chapter Mastery
-                        </h2>
+                        <div>
+                          <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                            Study Hubs
+                          </h2>
+                          <p className="text-[11px] text-slate-400">Jump into any learning mode</p>
+                        </div>
                         <button
                           type="button"
-                          onClick={() => setActiveTab("progress")}
+                          onClick={() => setActiveTab("curriculum")}
                           className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
-                          aria-label="View progress report"
+                          aria-label="Open all lessons"
                         >
                           <MoreVertical className="h-4 w-4" />
                         </button>
                       </div>
 
-                      <div className="space-y-3.5">
-                        {masteryRows.map((row) => (
-                          <div key={row.id} className="flex items-center gap-3">
-                            <div
-                              className={`h-8 w-8 rounded-full bg-gradient-to-br ${row.grad} text-white text-[11px] font-bold flex items-center justify-center shrink-0`}
-                            >
-                              {row.initials}
+                      <div className="grid grid-cols-2 gap-3.5 flex-1">
+                        <Link href={resumePart ? `/course/${resumePart.id}` : "/course"} className="block">
+                          <Tilt3DCard
+                            maxTilt={11}
+                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#2E5E2E] via-[#4C8C38] to-[#1D3B24] text-white shadow-md cursor-pointer"
+                          >
+                            <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                              <PlayCircle className="h-4 w-4 text-white" />
                             </div>
-                            <span className="text-xs font-medium text-[#181A1F] dark:text-slate-200 truncate w-24 sm:w-28 shrink-0">
-                              {row.name}
-                            </span>
-                            <div className="flex-1 h-2 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#3B82F6] transition-all duration-500"
-                                style={{ width: `${Math.max(row.pct > 0 ? 10 : 4, row.pct)}%` }}
-                              />
+                            <div>
+                              <p className="font-semibold text-sm leading-tight">Video Class</p>
+                              <p className="text-[11px] text-white/80 mt-0.5">
+                                {totalParts} crisp parts
+                              </p>
                             </div>
-                            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 w-9 text-right shrink-0">
-                              {row.pct}%
-                            </span>
-                          </div>
-                        ))}
+                          </Tilt3DCard>
+                        </Link>
+
+                        <Link href={resumePart ? `/course/${resumePart.id}` : "/course"} className="block">
+                          <Tilt3DCard
+                            maxTilt={11}
+                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#2B6E7D] via-[#5399A8] to-[#1D4B5A] text-white shadow-md cursor-pointer"
+                          >
+                            <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                              <BookOpen className="h-4 w-4 text-white" />
+                            </div>
+                            <div>
+                              <p className="font-semibold text-sm leading-tight">Slide E-Book</p>
+                              <p className="text-[11px] text-white/80 mt-0.5">
+                                {totalSlides} visual slides
+                              </p>
+                            </div>
+                          </Tilt3DCard>
+                        </Link>
+
+                        <Link href="/word-rain" className="block">
+                          <Tilt3DCard
+                            maxTilt={11}
+                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#1D4ED8] via-[#3B82F6] to-[#B49B2A] text-white shadow-md cursor-pointer"
+                          >
+                            <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                              <Gamepad2 className="h-4 w-4 text-white" />
+                            </div>
+                            <div>
+                              <p className="font-semibold text-sm leading-tight">Word Rain</p>
+                              <p className="text-[11px] text-white/80 mt-0.5">
+                                60s revision game
+                              </p>
+                            </div>
+                          </Tilt3DCard>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("curriculum")}
+                          className="h-36 sm:h-40 rounded-[22px] bg-[#E8EAEE] dark:bg-white/10 hover:bg-[#DFE2E8] dark:hover:bg-white/15 flex flex-col items-center justify-center gap-1.5 text-sm font-semibold text-[#181A1F] dark:text-white transition-colors cursor-pointer"
+                        >
+                          <span>See all lessons</span>
+                          <ArrowRight className="h-4 w-4 text-slate-500" />
+                        </button>
                       </div>
                     </div>
 
-                    <div className="space-y-3 pt-3 border-t border-black/[0.05] dark:border-white/[0.07]">
-                      <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span>
-                          <strong className="text-[#181A1F] dark:text-white">{completedCount}</strong> lessons completed
-                        </span>
-                        <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
-                        <span>{savedNotesCount} notes saved</span>
+                    {/* BOTTOM-LEFT (8 COLS): COURSE LESSONS & ACTIVITY */}
+                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                            {searchQuery.trim()
+                              ? `Matching Lessons (${filteredParts.length})`
+                              : "Course Lessons & Activity"}
+                          </h2>
+                          <p className="text-[11px] text-slate-400">
+                            Click Watch to open video + paired slide e-book
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("curriculum")}
+                          className="text-xs font-semibold text-slate-500 hover:text-[#181A1F] dark:hover:text-white transition-colors cursor-pointer"
+                        >
+                          See all
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("progress")}
-                        className="w-full h-10 rounded-2xl bg-[#E8EAEE] dark:bg-white/10 hover:bg-[#181A1F] hover:text-white dark:hover:bg-blue-600 text-xs font-semibold text-[#181A1F] dark:text-white transition-all cursor-pointer"
-                      >
-                        View detailed report
-                      </button>
+
+                      <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                        {filteredParts.length === 0 ? (
+                          <p className="py-8 text-center text-sm text-slate-400">
+                            No lessons match &quot;{searchQuery}&quot;.
+                          </p>
+                        ) : (
+                          filteredParts.slice(0, 5).map((pt, idx) => {
+                            const prog = progressMap[pt.id];
+                            const isDone = Boolean(prog?.completed);
+                            const isLocked = !pt.isFreePreview && !hasPurchased;
+                            const pct = isDone ? 100 : prog?.watchedPercent || 0;
+                            const grad = THUMB_GRADIENTS[idx % THUMB_GRADIENTS.length];
+
+                            return (
+                              <div
+                                key={pt.id}
+                                className="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-[#F7F8FA] dark:hover:bg-white/[0.03] -mx-3 px-3 rounded-2xl transition-colors"
+                              >
+                                <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                                  <div
+                                    className={`h-10 w-10 rounded-full bg-gradient-to-br ${grad} text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm`}
+                                  >
+                                    P{idx + 1}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="font-semibold text-sm text-[#181A1F] dark:text-white truncate">
+                                      {pt.title}
+                                    </p>
+                                    <p className="text-[11px] text-slate-400 sm:hidden">
+                                      {Math.round(pt.durationSeconds / 60)} min • {pt.ebookPagesCount} slides
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium w-28 shrink-0">
+                                  {isLocked ? (
+                                    <span className="inline-flex items-center gap-1 text-slate-400">
+                                      <Lock className="h-3.5 w-3.5" /> Locked
+                                    </span>
+                                  ) : isDone ? (
+                                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                                      <CheckCircle2 className="h-3.5 w-3.5" /> Completed
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                                      <PlayCircle className="h-3.5 w-3.5" /> Ready
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="hidden md:block text-xs font-semibold text-slate-600 dark:text-slate-300 w-16 text-right shrink-0">
+                                  {pct}/100
+                                </div>
+
+                                <div className="hidden md:flex items-center gap-1 text-xs text-slate-500 w-20 shrink-0">
+                                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                                  {Math.round(pt.durationSeconds / 60)} min
+                                </div>
+
+                                <div className="shrink-0">
+                                  {isLocked ? (
+                                    <Link href="/#buy">
+                                      <span className="inline-flex items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-3 py-1 text-xs font-semibold">
+                                        Unlock
+                                      </span>
+                                    </Link>
+                                  ) : (
+                                    <Link
+                                      href={`/course/${pt.id}`}
+                                      className="inline-flex items-center rounded-full bg-[#181A1F] dark:bg-blue-600 hover:bg-blue-600 text-white px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                                    >
+                                      {isDone ? "Rewatch" : "Watch"}
+                                    </Link>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+
+                    {/* BOTTOM-RIGHT CORNER (4 COLS): CHAPTER MASTERY + QUICK ACTIONS */}
+                    <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                              Chapter Mastery
+                            </h2>
+                            <p className="text-[11px] text-slate-400">Your live completion by module</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("progress")}
+                            className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                            aria-label="View progress report"
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="space-y-3.5">
+                          {masteryRows.map((row) => (
+                            <div key={row.id} className="flex items-center gap-3">
+                              <div
+                                className={`h-8 w-8 rounded-full bg-gradient-to-br ${row.grad} text-white text-[11px] font-bold flex items-center justify-center shrink-0`}
+                              >
+                                {row.initials}
+                              </div>
+                              <span className="text-xs font-medium text-[#181A1F] dark:text-slate-200 truncate w-24 sm:w-28 shrink-0">
+                                {row.name}
+                              </span>
+                              <div className="flex-1 h-2 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#3B82F6] transition-all duration-500"
+                                  style={{ width: `${Math.max(row.pct > 0 ? 10 : 4, row.pct)}%` }}
+                                />
+                              </div>
+                              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 w-9 text-right shrink-0">
+                                {row.pct}%
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3 pt-3 border-t border-black/[0.05] dark:border-white/[0.07]">
+                        <div className="flex items-center justify-between text-xs text-slate-500">
+                          <span>
+                            <strong className="text-[#181A1F] dark:text-white">{completedCount}</strong> lessons done
+                          </span>
+                          <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                          <span>{savedNotesCount} notes saved</span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("progress")}
+                            className="h-10 rounded-2xl bg-[#E8EAEE] dark:bg-white/10 hover:bg-[#181A1F] hover:text-white dark:hover:bg-blue-600 text-xs font-semibold text-[#181A1F] dark:text-white transition-all cursor-pointer"
+                          >
+                            Star Ladder
+                          </button>
+                          {purchase?.id ? (
+                            <a
+                              href={`/api/invoice/${purchase.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="h-10 rounded-2xl bg-blue-600/10 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-1 transition-all"
+                            >
+                              <Download className="h-3.5 w-3.5" /> Invoice
+                            </a>
+                          ) : (
+                            <Link
+                              href="/#buy"
+                              className="h-10 rounded-2xl bg-[#181A1F] dark:bg-blue-600 text-white text-xs font-semibold flex items-center justify-center hover:bg-blue-600 transition-all"
+                            >
+                              Unlock ₹{course.priceInr}
+                            </Link>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1091,7 +1295,7 @@ export default function DashboardPage() {
       {/* Glowing 3D AI Study Copilot Drawer */}
       {aiOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-end p-4">
-          <div className="w-full max-w-md rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/10 dark:border-white/10 shadow-2xl p-6 space-y-5 animate-in fade-in slide-in-from-right-4">
+          <div className="w-full max-w-md rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/10 dark:border-white/10 shadow-2xl p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#2563EB] to-[#60A5FA] text-white font-bold text-xs flex items-center justify-center shadow-[0_0_24px_rgba(37,99,235,0.55)]">

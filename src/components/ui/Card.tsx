@@ -14,13 +14,11 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-forest/12 ${
-        glass
-          ? "bg-cream-2/80 backdrop-blur-md"
-          : "bg-cream-2"
-      } shadow-[0_6px_24px_-6px_rgba(20,35,65,0.08),0_2px_6px_-2px_rgba(20,35,65,0.04)] ${
+      className={`rounded-[24px] border border-black/[0.05] dark:border-white/[0.08] ${
+        glass ? "bg-cream-2/85 backdrop-blur-md" : "bg-cream-2"
+      } shadow-[0_10px_34px_-14px_rgba(15,23,42,0.09),0_2px_6px_-2px_rgba(15,23,42,0.04)] ${
         hover
-          ? "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-8px_rgba(20,35,65,0.14),0_4px_10px_-4px_rgba(20,35,65,0.06)] hover:border-forest/25"
+          ? "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.16)] hover:border-blue-500/25"
           : ""
       } ${className}`}
       {...props}
@@ -40,12 +38,12 @@ export function Badge({
   className?: string;
 }) {
   const styles: Record<string, string> = {
-    default: "bg-forest/8 text-forest border border-forest/12",
-    violet: "bg-peacock/12 text-peacock border border-peacock/25",
-    teal: "bg-forest text-cream-2 border border-forest/20",
-    amber: "bg-gold/20 text-forest border border-gold/45",
-    danger: "bg-red-500/12 text-red-700 border border-red-500/25",
-    success: "bg-emerald-500/12 text-emerald-700 border border-emerald-500/25",
+    default: "bg-sand text-ink border border-black/[0.06] dark:border-white/10",
+    violet: "bg-blue-500/12 text-blue-700 dark:text-blue-300 border border-blue-500/25",
+    teal: "bg-[#181A1F] dark:bg-blue-600 text-white border border-transparent",
+    amber: "bg-[#C9F269] text-[#181A1F] border border-[#b6e050]",
+    danger: "bg-red-500/12 text-red-700 dark:text-red-300 border border-red-500/25",
+    success: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25",
   };
   return (
     <span
@@ -59,7 +57,7 @@ export function Badge({
 export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-forest/10 ${className}`}
+      className={`animate-pulse rounded-xl bg-black/8 dark:bg-white/10 ${className}`}
       aria-hidden="true"
     />
   );
