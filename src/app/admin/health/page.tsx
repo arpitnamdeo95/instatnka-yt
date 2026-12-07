@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
+import { CheckCircle2, AlertTriangle, RefreshCw, Mail, Send } from "lucide-react";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -10,6 +10,13 @@ export default function AdminHealthPage() {
   const [webhooks, setWebhooks] = useState<Array<{ id: string; event_type: string; error_message: string | null }>>([]);
   const [checkedAt, setCheckedAt] = useState("");
   const [loading, setLoading] = useState(true);
+
+  // Resend test email state
+  const [resendConfigured, setResendConfigured] = useState(false);
+  const [resendFrom, setResendFrom] = useState("");
+  const [testTo, setTestTo] = useState("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const runCheck = () => {
     setLoading(true);
@@ -22,6 +29,35 @@ export default function AdminHealthPage() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
+
+    fetch("/api/admin/test-email")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setResendConfigured(Boolean(d.configured));
+          setResendFrom(d.from || "");
+        }
+      })
+      .catch(() => {});
+  };
+
+  const handleTestEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!testTo.trim()) return;
+    setSendingEmail(true);
+    setEmailStatus(null);
+    const res = await fetch("/api/admin/test-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ to: testTo.trim() }),
+    });
+    const d = await res.json();
+    setSendingEmail(false);
+    if (res.ok) {
+      setEmailStatus({ ok: true, msg: `Test email sent! (Resend ID: ${d.id || "ok"})` });
+    } else {
+      setEmailStatus({ ok: false, msg: d.error || "Failed to send test email." });
+    }
   };
 
   useEffect(() => {
@@ -89,6 +125,47 @@ export default function AdminHealthPage() {
               </div>
             ))}
           </div>
+        )}
+      </Card>
+      <Card className="p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Mail className="h-4 w-4 text-peacock" />
+            <h2 className="font-serif text-lg font-bold text-forest">Resend Transactional Email</h2>
+          </div>
+          <Badge variant={resendConfigured ? "success" : "amber"}>
+            {resendConfigured ? "API Key Connected" : "Not Configured"}
+          </Badge>
+        </div>
+        <p className="text-xs text-muted">
+          Sender address: <code className="font-mono text-forest">{resendFrom || "InstantKA <onboarding@resend.dev>"}</code>
+        </p>
+        <form onSubmit={handleTestEmail} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <div className="flex-1">
+            <label className="block text-xs font-semibold text-muted mb-1">Send Test Email To</label>
+            <input
+              type="email"
+              required
+              value={testTo}
+              onChange={(e) => setTestTo(e.target.value)}
+              placeholder="your-email@gmail.com"
+              className="w-full h-10 px-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
+            />
+          </div>
+          <Button type="submit" variant="primary" size="md" isLoading={sendingEmail}>
+            <Send className="h-4 w-4" /> Send Test Email
+          </Button>
+        </form>
+        {emailStatus && (
+          <p
+            className={`text-xs font-semibold rounded-xl p-3 ${
+              emailStatus.ok
+                ? "bg-emerald-500/10 text-emerald-700 border border-emerald-500/25"
+                : "bg-red-500/10 text-red-700 border border-red-500/25"
+            }`}
+          >
+            {emailStatus.msg}
+          </p>
         )}
       </Card>
     </div>

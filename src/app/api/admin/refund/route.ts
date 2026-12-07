@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, logAdminAction } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateLedgerEntry, type ShareBase } from "@/lib/ledger";
+import { getEmailProvider } from "@/lib/email/provider";
 
 export async function POST(req: NextRequest) {
   const auth = await requireAdmin();
@@ -61,6 +62,25 @@ export async function POST(req: NextRequest) {
     entity: "course_purchases",
     entityId: purchaseId,
   });
+
+  // Notify buyer via Resend if configured
+  try {
+    const [{ data: userData }, { data: prof }] = await Promise.all([
+      admin.auth.admin.getUserById(purchase.user_id),
+      admin.from("profiles").select("full_name").eq("id", purchase.user_id).maybeSingle(),
+    ]);
+    const buyerEmail = userData?.user?.email;
+    if (buyerEmail) {
+      await getEmailProvider().sendRefundConfirmation({
+        to: buyerEmail,
+        studentName: prof?.full_name || "Student",
+        amountInr: Math.round((purchase.amount_paise || 0) / 100),
+        paymentId: purchase.razorpay_payment_id || purchase.id,
+      });
+    }
+  } catch {
+    // non-fatal email notification error
+  }
 
   return NextResponse.json({ ok: true, refunded: true });
 }

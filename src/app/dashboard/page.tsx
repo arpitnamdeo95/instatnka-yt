@@ -1,35 +1,40 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  LayoutDashboard,
+  LayoutGrid,
   BookOpen,
-  PlayCircle,
   FileText,
   Trophy,
-  Gamepad2,
   User,
   Shield,
-  LogOut,
+  Search,
+  Bell,
+  PlayCircle,
   CheckCircle2,
   Lock,
-  ArrowRight,
   Clock,
+  ArrowRight,
   Download,
   Save,
   Sparkles,
+  Gamepad2,
+  LogOut,
+  X,
+  MoreVertical,
   ExternalLink,
   Trash2,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
 import type { SingleCourseData } from "@/lib/course-data";
-import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Card";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { StarLadder } from "@/components/ui/StarLadder";
-import { Mascot } from "@/components/ui/Mascot";
+import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
+import { RadarMastery3D, type RadarAxis } from "@/components/dashboard/RadarMastery3D";
 
 type DashboardTab = "overview" | "curriculum" | "notes" | "progress" | "account";
 
@@ -57,6 +62,15 @@ interface UserProfileInfo {
   role: string;
 }
 
+const THUMB_GRADIENTS = [
+  "from-blue-600 via-indigo-500 to-cyan-400",
+  "from-emerald-600 via-teal-500 to-lime-400",
+  "from-orange-500 via-rose-500 to-amber-400",
+  "from-violet-600 via-purple-500 to-fuchsia-400",
+  "from-sky-600 via-blue-500 to-indigo-400",
+  "from-slate-800 via-blue-700 to-cyan-500",
+];
+
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
@@ -69,8 +83,11 @@ export default function DashboardPage() {
   const [notesMap, setNotesMap] = useState<Record<string, { noteText: string; updatedAt: string }>>({});
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [aiOpen, setAiOpen] = useState(false);
+
   // Note editing state
-  const [editingPartId, setEditingPartId] = useState<string>("");
+  const [editingPartId, setEditingPartId] = useState("");
   const [draftNote, setDraftNote] = useState("");
   const [noteStatus, setNoteStatus] = useState("");
   const [dpdpMsg, setDpdpMsg] = useState("");
@@ -91,7 +108,11 @@ export default function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const allParts = course ? course.chapters.flatMap((c) => c.parts) : [];
+  const allParts = useMemo(
+    () => (course ? course.chapters.flatMap((c) => c.parts) : []),
+    [course]
+  );
+
   const completedCount = allParts.filter((p) => progressMap[p.id]?.completed).length;
   const totalParts = allParts.length;
   const progressPct = totalParts > 0 ? Math.round((completedCount / totalParts) * 100) : 0;
@@ -99,7 +120,86 @@ export default function DashboardPage() {
   const totalMinutes = Math.round(
     allParts.reduce((sum, p) => sum + (p.durationSeconds || 0), 0) / 60
   );
+  const totalSlides = allParts.reduce((sum, p) => sum + (p.ebookPagesCount || 0), 0);
   const savedNotesCount = Object.keys(notesMap).length;
+
+  const avgWatchPct = useMemo(() => {
+    if (totalParts === 0) return 0;
+    const sum = allParts.reduce((acc, p) => {
+      const prog = progressMap[p.id];
+      if (prog?.completed) return acc + 100;
+      return acc + (prog?.watchedPercent || 0);
+    }, 0);
+    return Math.round(sum / totalParts);
+  }, [allParts, progressMap, totalParts]);
+
+  // Build 6-axis Radar Chart from real lesson progress (falls back cleanly to 6 course dimensions)
+  const radarAxes: RadarAxis[] = useMemo(() => {
+    if (allParts.length >= 6) {
+      return allParts.slice(0, 6).map((pt, i) => {
+        const prog = progressMap[pt.id];
+        const pct = prog?.completed ? 100 : Math.max(18, prog?.watchedPercent || 18);
+        const shortLabel = pt.title.replace(/^Part\s*\d+\s*[:–-]\s*/i, "").split(" ")[0] || `Part ${i + 1}`;
+        return {
+          label: shortLabel.slice(0, 12),
+          value: pct,
+          detail: prog?.completed ? "Completed" : `${prog?.watchedPercent || 0}% watched`,
+        };
+      });
+    }
+    const labels = ["Polity", "Economy", "Sci-Tech", "Awards", "Summits", "Revision"];
+    return labels.map((label, i) => {
+      const pt = allParts[i];
+      const prog = pt ? progressMap[pt.id] : undefined;
+      const pct = prog?.completed ? 100 : prog?.watchedPercent ? Math.max(20, prog.watchedPercent) : Math.max(20, progressPct);
+      return {
+        label,
+        value: pct,
+        detail: pt ? pt.title : `${progressPct}% overall`,
+      };
+    });
+  }, [allParts, progressMap, progressPct]);
+
+  // Filtered parts for live search
+  const filteredParts = useMemo(() => {
+    if (!searchQuery.trim()) return allParts;
+    const q = searchQuery.toLowerCase();
+    return allParts.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        (notesMap[p.id]?.noteText || "").toLowerCase().includes(q)
+    );
+  }, [allParts, notesMap, searchQuery]);
+
+  // Mastery rows for Bottom-Right Bento card (Chapters or Parts)
+  const masteryRows = useMemo(() => {
+    if (!course) return [];
+    if (course.chapters.length >= 3) {
+      return course.chapters.slice(0, 4).map((ch, idx) => {
+        const done = ch.parts.filter((p) => progressMap[p.id]?.completed).length;
+        const pct = ch.parts.length > 0 ? Math.round((done / ch.parts.length) * 100) : 0;
+        return {
+          id: ch.id,
+          name: ch.title,
+          initials: `C${idx + 1}`,
+          pct,
+          grad: THUMB_GRADIENTS[idx % THUMB_GRADIENTS.length],
+        };
+      });
+    }
+    return allParts.slice(0, 4).map((pt, idx) => {
+      const prog = progressMap[pt.id];
+      const pct = prog?.completed ? 100 : prog?.watchedPercent || 0;
+      return {
+        id: pt.id,
+        name: pt.title.replace(/^Part\s*\d+\s*[:–-]\s*/i, ""),
+        initials: `P${idx + 1}`,
+        pct,
+        grad: THUMB_GRADIENTS[idx % THUMB_GRADIENTS.length],
+      };
+    });
+  }, [course, allParts, progressMap]);
+
   const displayName = profile?.name || user?.name || "Student";
   const displayEmail = profile?.email || user?.email || "";
   const displayRole = profile?.role || user?.role || "student";
@@ -146,195 +246,146 @@ export default function DashboardPage() {
     setDpdpMsg("Data export downloaded.");
   };
 
-  const sidebarItems: {
+  const railItems: {
     id: DashboardTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
-    badge?: string;
   }[] = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    {
-      id: "curriculum",
-      label: "Course Lessons",
-      icon: BookOpen,
-      badge: totalParts > 0 ? `${completedCount}/${totalParts}` : undefined,
-    },
-    {
-      id: "notes",
-      label: "Revision Notes",
-      icon: FileText,
-      badge: savedNotesCount > 0 ? String(savedNotesCount) : undefined,
-    },
-    { id: "progress", label: "Star Ladder", icon: Trophy, badge: `${progressPct}%` },
-    { id: "account", label: "Account & Invoice", icon: User },
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "curriculum", label: "Lessons", icon: BookOpen },
+    { id: "notes", label: "Notes", icon: FileText },
+    { id: "progress", label: "Star Ladder", icon: Trophy },
+    { id: "account", label: "Account", icon: User },
   ];
 
-  const activeLabel = sidebarItems.find((i) => i.id === activeTab)?.label || "Dashboard";
-
   return (
-    <div className="min-h-screen bg-cream flex flex-col md:flex-row">
-      {/* Royal Navy Sidebar */}
-      <aside className="hidden md:flex md:w-68 flex-col bg-forest text-cream/85 shrink-0 border-r border-white/10 sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
-          <Link href="/" className="inline-flex items-baseline gap-0.5">
-            <span className="font-serif text-xl font-bold text-white tracking-tight">
-              {brandConfig.logoText}
-            </span>
-            <span className="font-serif font-extrabold text-xl text-gold">
-              {brandConfig.logoMark}
-            </span>
-          </Link>
-          <span className="rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase text-gold">
-            {displayRole === "admin" ? "ADMIN" : hasPurchased ? "PRO" : "PREVIEW"}
+    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
+      {/* Slim Architectural Icon Rail (Desktop) */}
+      <aside className="hidden md:flex md:w-[78px] flex-col items-center justify-between py-5 bg-[#F2F3F7] dark:bg-[#0B101B] border-r border-black/[0.05] dark:border-white/[0.06] sticky top-0 h-screen shrink-0 z-30">
+        {/* Top Sharp Geometric Logo */}
+        <Link
+          href="/"
+          title={brandConfig.name}
+          className="h-11 w-11 rounded-2xl bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 shadow-sm flex items-center justify-center hover:scale-105 transition-transform"
+        >
+          <span className="font-serif font-black text-lg tracking-tighter text-[#181A1F] dark:text-white">
+            {brandConfig.logoMark}
           </span>
-        </div>
+        </Link>
 
-        <nav className="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
-          {sidebarItems.map((item) => {
+        {/* Center Navigation Icons */}
+        <nav className="flex flex-col items-center gap-2.5" aria-label="Dashboard Navigation">
+          {railItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                title={item.label}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer ${
+                className={`group relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
                   active
-                    ? "bg-white text-forest font-bold shadow-md"
-                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                    ? "bg-[#181A1F] dark:bg-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(24,26,31,0.45)] scale-105"
+                    : "text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-white/10 hover:text-[#181A1F] dark:hover:text-white"
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-[19px] w-[19px]" />
+                <span className="pointer-events-none absolute left-14 rounded-lg bg-[#181A1F] text-white px-2.5 py-1 text-[11px] font-semibold opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all whitespace-nowrap shadow-lg z-50">
                   {item.label}
                 </span>
-                {item.badge && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold ${
-                      active ? "bg-terracotta text-white" : "bg-white/10 text-gold"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}
 
-          <div className="pt-3 mt-3 border-t border-white/10 space-y-1.5">
+          {displayRole === "admin" && (
             <Link
-              href="/word-rain"
-              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white transition-colors"
+              href="/admin"
+              title="Open Admin Console"
+              className="group relative mt-2 h-11 w-11 rounded-2xl flex items-center justify-center bg-terracotta/12 text-terracotta hover:bg-terracotta hover:text-white transition-all"
             >
-              <span className="flex items-center gap-2.5">
-                <Gamepad2 className="h-4 w-4 text-gold" />
-                Word Rain Game
+              <Shield className="h-[19px] w-[19px]" />
+              <span className="pointer-events-none absolute left-14 rounded-lg bg-[#181A1F] text-white px-2.5 py-1 text-[11px] font-semibold opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all whitespace-nowrap shadow-lg z-50">
+                Admin Console
               </span>
-              <span className="text-[10px] font-mono uppercase text-gold">Free</span>
             </Link>
-
-            <Link
-              href="/course"
-              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white transition-colors"
-            >
-              <span className="flex items-center gap-2.5">
-                <PlayCircle className="h-4 w-4 text-terracotta" />
-                Full Course View
-              </span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-60" />
-            </Link>
-
-            {displayRole === "admin" && (
-              <Link
-                href="/admin"
-                className="mt-2 flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold bg-terracotta text-white hover:bg-terracotta/90 shadow-sm transition-colors"
-              >
-                <Shield className="h-4 w-4" />
-                Open Admin Console
-              </Link>
-            )}
-          </div>
+          )}
         </nav>
 
-        {/* Bottom Access Status Card */}
-        <div className="p-4 m-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-2.5 shrink-0">
-          {hasPurchased ? (
-            <>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-gold">
-                <Sparkles className="h-3.5 w-3.5" /> Full Course Active
-              </div>
-              <p className="text-xs text-white/75 leading-relaxed">
-                {purchase?.expiresAt
-                  ? `Valid until ${new Date(purchase.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
-                  : "All lessons & slide e-books unlocked."}
-              </p>
-              {purchase?.id && (
-                <a
-                  href={`/api/invoice/${purchase.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"
-                >
-                  <Download className="h-3.5 w-3.5" /> Download GST Invoice
-                </a>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-gold">
-                <Lock className="h-3.5 w-3.5" /> Free Preview Mode
-              </div>
-              <p className="text-xs text-white/75 leading-relaxed">
-                Unlock all {totalParts || 6} video parts &amp; slide e-books for 1 full year.
-              </p>
-              <Link href="/#buy" className="block">
-                <Button variant="primary" size="sm" className="w-full">
-                  Unlock Course • ₹{course?.priceInr ?? 499}
-                </Button>
-              </Link>
-            </>
-          )}
-        </div>
+        {/* Bottom Glowing 3D Cobalt AI Orb */}
+        <button
+          type="button"
+          onClick={() => setAiOpen(true)}
+          title="InstantKA Study Assistant"
+          className="relative group h-12 w-12 rounded-full flex items-center justify-center cursor-pointer focus:outline-none"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-gradient-to-tr from-blue-600 via-sky-400 to-cyan-300 blur-md opacity-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
+          />
+          <span className="relative h-11 w-11 rounded-full bg-gradient-to-br from-[#2563EB] via-[#3B82F6] to-[#60A5FA] text-white font-bold text-xs tracking-wider shadow-[inset_0_2px_6px_rgba(255,255,255,0.55),0_8px_20px_rgba(37,99,235,0.45)] flex items-center justify-center group-hover:scale-105 transition-transform">
+            AI
+          </span>
+        </button>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Bento Canvas */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-cream-2/95 backdrop-blur-md border-b border-forest/10">
-          <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <Link href="/" className="md:hidden inline-flex items-baseline gap-0.5 shrink-0">
-                <span className="font-serif text-xl font-bold text-forest">{brandConfig.logoText}</span>
-                <span className="font-serif font-extrabold text-xl text-terracotta">{brandConfig.logoMark}</span>
+        {/* Minimalist Top Bar */}
+        <header className="sticky top-0 z-20 bg-[#F2F3F7]/90 dark:bg-[#0B101B]/90 backdrop-blur-xl border-b border-black/[0.04] dark:border-white/[0.06]">
+          <div className="h-16 px-4 sm:px-8 flex items-center justify-between gap-4 max-w-[1440px] mx-auto w-full">
+            {/* Search Bar */}
+            <div className="flex items-center gap-3 flex-1 max-w-md">
+              <Link href="/" className="md:hidden font-serif font-black text-lg text-[#181A1F] dark:text-white shrink-0">
+                {brandConfig.logoMark}
               </Link>
-              <div className="min-w-0">
-                <h1 className="font-serif text-lg sm:text-xl font-bold text-forest truncate">
-                  {activeTab === "overview" ? `Welcome back, ${displayName}` : activeLabel}
-                </h1>
-                <p className="text-[11px] text-muted truncate hidden sm:block">
-                  {displayEmail
-                    ? `${displayEmail} • ${hasPurchased ? "Full Course Access" : "Free Preview"}`
-                    : "Sign in to sync your lesson progress and private notes"}
-                </p>
+              <div className="relative flex-1">
+                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search lessons, chapters, or notes..."
+                  className="w-full h-10 pl-9 pr-4 rounded-2xl bg-white/80 dark:bg-[#151E32] border border-black/[0.05] dark:border-white/10 text-sm text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
+                />
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Right Utility Actions */}
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+              <Link
+                href="/course"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white transition-colors"
+              >
+                <BookOpen className="h-4 w-4 text-slate-400" />
+                All Lessons
+              </Link>
+
+              <span className="hidden lg:block h-4 w-px bg-black/10 dark:bg-white/10" />
+
+              <Link
+                href="/word-rain"
+                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white transition-colors"
+              >
+                <Gamepad2 className="h-4 w-4 text-blue-500" />
+                Word Rain
+              </Link>
+
               <ThemeToggle />
 
-              {displayRole === "admin" && (
-                <Link href="/admin" className="md:hidden">
-                  <Button variant="outline" size="sm">
-                    <Shield className="h-3.5 w-3.5" /> Admin
-                  </Button>
-                </Link>
-              )}
+              <button
+                type="button"
+                onClick={() => setAiOpen(true)}
+                title="Quick Study Assistant"
+                className="relative h-9 w-9 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.05] dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors cursor-pointer"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-blue-500" />
+              </button>
 
               {!user && !profile ? (
                 <Link href="/login">
-                  <Button variant="primary" size="sm">
-                    Sign In
-                  </Button>
+                  <Button variant="teal" size="sm">Sign In</Button>
                 </Link>
               ) : (
                 <button
@@ -343,7 +394,8 @@ export default function DashboardPage() {
                     await logout();
                     window.location.assign("/login");
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-cream px-3 py-1.5 text-xs font-semibold text-forest hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                  title="Sign Out"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Sign Out</span>
@@ -352,9 +404,9 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Mobile Tabs */}
-          <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-2.5">
-            {sidebarItems.map((item) => {
+          {/* Mobile Tab Bar */}
+          <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-3">
+            {railItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
@@ -362,332 +414,391 @@ export default function DashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     active
-                      ? "bg-forest text-white shadow-sm"
-                      : "bg-cream text-forest/80 border border-forest/15"
+                      ? "bg-[#181A1F] text-white shadow-sm"
+                      : "bg-white dark:bg-[#151E32] text-slate-600 dark:text-slate-300 border border-black/[0.05]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{item.label}</span>
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
                 </button>
               );
             })}
           </div>
         </header>
 
-        {/* Workspace Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+        {/* Main Workspace Container */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
-              <div className="h-44 md:col-span-3 rounded-2xl bg-sand/50" />
-              <div className="h-28 rounded-2xl bg-sand/40" />
-              <div className="h-28 rounded-2xl bg-sand/40" />
-              <div className="h-28 rounded-2xl bg-sand/40" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-pulse">
+              <div className="lg:col-span-8 h-80 rounded-[28px] bg-white/70 dark:bg-white/5" />
+              <div className="lg:col-span-4 h-80 rounded-[28px] bg-white/70 dark:bg-white/5" />
+              <div className="lg:col-span-8 h-72 rounded-[28px] bg-white/70 dark:bg-white/5" />
+              <div className="lg:col-span-4 h-72 rounded-[28px] bg-white/70 dark:bg-white/5" />
             </div>
           ) : !configured || !course ? (
-            <Card className="p-8 text-center space-y-4">
-              <h2 className="font-serif text-2xl text-forest">Course Not Connected Yet</h2>
-              <p className="text-sm text-muted max-w-md mx-auto">
+            <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] p-10 text-center space-y-4 shadow-sm">
+              <h2 className="text-2xl font-bold">Course Not Connected Yet</h2>
+              <p className="text-sm text-slate-500 max-w-md mx-auto">
                 No published course was found in Supabase. Make sure your database migrations and seed script have been applied.
               </p>
               <Link href="/">
                 <Button variant="primary">Return Home</Button>
               </Link>
-            </Card>
+            </div>
           ) : (
             <>
-              {/* TAB 1: OVERVIEW */}
+              {/* TAB 1: BENTO OVERVIEW (Matches Reference + 3D Elements) */}
               {activeTab === "overview" && (
-                <div className="space-y-6">
-                  {/* Hero Course Cockpit Banner */}
-                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest via-[#142341] to-[#0B1528] p-6 sm:p-8 text-white shadow-xl border border-white/10">
-                    <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-gold/15 blur-3xl pointer-events-none" />
-                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                      <div className="space-y-3 max-w-2xl">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 border border-gold/40 px-3 py-1 text-xs font-semibold text-gold">
-                            <Sparkles className="h-3.5 w-3.5" />
-                            {hasPurchased ? "Enrolled Student" : "Free Preview Access"}
-                          </span>
-                          <span className="text-xs font-mono text-white/70">
-                            {totalParts} Lessons • {totalMinutes} mins total
-                          </span>
-                        </div>
-                        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
-                          {course.title}
-                        </h2>
-                        <p className="text-sm text-white/75 leading-relaxed">
-                          {course.subtitle}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  {/* TOP-LEFT (8 COLS): LEARNING PROGRESS OVERVIEW + 3D COBALT RADAR */}
+                  <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 flex flex-col justify-between gap-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
+                      <div>
+                        <h1 className="text-xl sm:text-[22px] font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                          Learning Progress Overview
+                        </h1>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          Welcome back, {displayName} • {hasPurchased ? "Full Course Active" : "Free Preview Mode"}
                         </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F3F7] dark:bg-white/10 px-3.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                        2026 Year-End Edition
+                      </span>
+                    </div>
 
-                        <div className="pt-2 flex flex-wrap items-center gap-3">
-                          {resumePart && (
-                            <Link href={`/course/${resumePart.id}`}>
-                              <Button variant="primary" size="md">
-                                <PlayCircle className="h-4 w-4" />
-                                {completedCount > 0 ? "Resume Next Lesson" : "Start Part 1"}
-                                <ArrowRight className="h-4 w-4" />
-                              </Button>
-                            </Link>
-                          )}
-                          <Button
-                            variant="outline"
-                            size="md"
-                            onClick={() => setActiveTab("curriculum")}
-                            className="border-white/25 text-white hover:bg-white/10 hover:text-white"
-                          >
-                            Browse All Chapters
-                          </Button>
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                      {/* Left Metrics Column */}
+                      <div className="md:col-span-6 space-y-6">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium text-slate-400">Overall Progress</span>
+                            <span className="rounded-full bg-[#C9F269] text-[#181A1F] px-2.5 py-0.5 text-[11px] font-bold">
+                              {completedCount}/{totalParts} Done
+                            </span>
+                          </div>
+                          <div className="flex items-baseline gap-2.5">
+                            <span className="text-4xl sm:text-[42px] font-bold tracking-tight text-[#181A1F] dark:text-white">
+                              {progressPct}%
+                            </span>
+                            <span className="text-base font-medium text-slate-500 dark:text-slate-400">
+                              Completed
+                            </span>
+                          </div>
                         </div>
+
+                        <div className="space-y-3 text-sm">
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-500 dark:text-slate-400">Avg Lesson Watch Rate</span>
+                            <div className="flex items-center gap-4">
+                              <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                              <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
+                                {avgWatchPct}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-500 dark:text-slate-400">E-Book Slides Included</span>
+                            <div className="flex items-center gap-4">
+                              <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                              <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
+                                {totalSlides}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-500 dark:text-slate-400">Total Course Runtime</span>
+                            <div className="flex items-center gap-4">
+                              <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                              <span className="font-semibold text-[#181A1F] dark:text-white w-14 text-right">
+                                {totalMinutes} m
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Bottom Pill Goal CTA */}
+                        {resumePart ? (
+                          <Link
+                            href={`/course/${resumePart.id}`}
+                            className="flex items-center gap-3 rounded-2xl bg-[#ECEEF3] dark:bg-white/10 hover:bg-[#E2E6EE] dark:hover:bg-white/15 p-2.5 pr-4 transition-colors group"
+                          >
+                            <span className="h-8 w-8 rounded-xl bg-[#181A1F] dark:bg-blue-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                              <CheckCircle2 className="h-4 w-4" />
+                            </span>
+                            <span className="text-xs font-semibold text-[#181A1F] dark:text-white truncate flex-1">
+                              {progressPct === 100
+                                ? "100% of your 2026 course goal reached!"
+                                : `Resume: ${resumePart.title}`}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5 text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                          </Link>
+                        ) : null}
                       </div>
 
-                      {/* Radial Progress Ring + Mascot Card */}
-                      <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-5 flex items-center gap-5 shrink-0">
-                        <div className="relative h-20 w-20 shrink-0 flex items-center justify-center">
-                          <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
-                            <circle
-                              cx="40"
-                              cy="40"
-                              r="33"
-                              fill="none"
-                              stroke="rgba(255,255,255,0.16)"
-                              strokeWidth="7"
-                            />
-                            <circle
-                              cx="40"
-                              cy="40"
-                              r="33"
-                              fill="none"
-                              stroke="url(#dashRingGrad)"
-                              strokeWidth="7"
-                              strokeLinecap="round"
-                              strokeDasharray={2 * Math.PI * 33}
-                              strokeDashoffset={2 * Math.PI * 33 * (1 - progressPct / 100)}
-                            />
-                            <defs>
-                              <linearGradient id="dashRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stopColor="#F5B041" />
-                                <stop offset="100%" stopColor="#E85D3F" />
-                              </linearGradient>
-                            </defs>
-                          </svg>
-                          <span className="absolute font-serif text-lg font-bold text-white">
-                            {progressPct}%
-                          </span>
-                        </div>
-                        <div className="space-y-1 min-w-[130px]">
-                          <div className="flex items-center gap-2">
-                            <Mascot
-                              mood={completedCount > 0 ? "celebrating" : "happy"}
-                              className="w-7 h-7 shrink-0"
-                            />
-                            <p className="text-[11px] font-mono uppercase tracking-wider text-gold">
-                              Progress
-                            </p>
-                          </div>
-                          <p className="text-sm font-bold text-white">
-                            {completedCount} of {totalParts} Lessons
-                          </p>
-                          <p className="text-[11px] text-white/70">
-                            {progressPct === 100 ? "Course Mastered!" : "Keep your streak going"}
-                          </p>
-                        </div>
+                      {/* Right 3D Interactive Glowing Cobalt Radar */}
+                      <div className="md:col-span-6 flex items-center justify-center">
+                        <RadarMastery3D axes={radarAxes} />
                       </div>
                     </div>
                   </div>
 
-                  {/* Live KPI Row */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <Card className="p-5 hover:border-forest/30 transition-colors">
-                      <div className="flex items-center justify-between text-xs font-medium text-muted">
-                        <span>Lessons Completed</span>
-                        <CheckCircle2 className="h-4 w-4 text-peacock" />
-                      </div>
-                      <p className="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2">
-                        {completedCount} <span className="text-base font-normal text-muted">/ {totalParts}</span>
-                      </p>
-                      <p className="text-xs text-peacock font-medium mt-1">
-                        {totalParts - completedCount === 0
-                          ? "All lessons completed!"
-                          : `${totalParts - completedCount} remaining`}
-                      </p>
-                    </Card>
-
-                    <Card className="p-5 hover:border-forest/30 transition-colors">
-                      <div className="flex items-center justify-between text-xs font-medium text-muted">
-                        <span>Course Duration</span>
-                        <Clock className="h-4 w-4 text-terracotta" />
-                      </div>
-                      <p className="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2">
-                        {totalMinutes} min
-                      </p>
-                      <p className="text-xs text-muted mt-1">
-                        {course.chapters.length} structured chapters
-                      </p>
-                    </Card>
-
-                    <Card className="p-5 hover:border-forest/30 transition-colors">
-                      <div className="flex items-center justify-between text-xs font-medium text-muted">
-                        <span>Revision Notes</span>
-                        <FileText className="h-4 w-4 text-gold" />
-                      </div>
-                      <p className="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2">
-                        {savedNotesCount}
-                      </p>
+                  {/* TOP-RIGHT (4 COLS): 3D STUDY HUBS (Matches "Speaking Clubs" 2x2 Bento) */}
+                  <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                        Study Hubs
+                      </h2>
                       <button
                         type="button"
-                        onClick={() => setActiveTab("notes")}
-                        className="text-xs text-terracotta font-semibold hover:underline mt-1 cursor-pointer"
+                        onClick={() => setActiveTab("curriculum")}
+                        className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                        aria-label="Open all lessons"
                       >
-                        Open my notes →
+                        <MoreVertical className="h-4 w-4" />
                       </button>
-                    </Card>
+                    </div>
 
-                    <Card className="p-5 hover:border-forest/30 transition-colors">
-                      <div className="flex items-center justify-between text-xs font-medium text-muted">
-                        <span>Enrollment Status</span>
-                        <Sparkles className="h-4 w-4 text-gold" />
-                      </div>
-                      <p className="font-serif text-xl sm:text-2xl font-bold text-forest mt-2">
-                        {hasPurchased ? "Full Access" : "Free Preview"}
-                      </p>
-                      {hasPurchased ? (
-                        <p className="text-xs text-emerald-700 font-semibold mt-1">
-                          {purchase?.expiresAt
-                            ? `Until ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
-                            : "Active"}
-                        </p>
-                      ) : (
-                        <Link
-                          href="/#buy"
-                          className="text-xs text-terracotta font-semibold hover:underline mt-1 inline-block"
+                    <div className="grid grid-cols-2 gap-3.5 flex-1">
+                      {/* 3D Tile 1: Next Video Lesson */}
+                      <Link href={resumePart ? `/course/${resumePart.id}` : "/course"} className="block">
+                        <Tilt3DCard
+                          maxTilt={11}
+                          className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#2E5E2E] via-[#4C8C38] to-[#1D3B24] text-white shadow-md cursor-pointer"
                         >
-                          Unlock ₹{course.priceInr} →
-                        </Link>
-                      )}
-                    </Card>
+                          <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                            <PlayCircle className="h-4 w-4 text-white" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm leading-tight">Video Class</p>
+                            <p className="text-[11px] text-white/80 mt-0.5">
+                              {totalParts} crisp parts
+                            </p>
+                          </div>
+                        </Tilt3DCard>
+                      </Link>
+
+                      {/* 3D Tile 2: Slide E-Book */}
+                      <Link href={resumePart ? `/course/${resumePart.id}` : "/course"} className="block">
+                        <Tilt3DCard
+                          maxTilt={11}
+                          className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#2B6E7D] via-[#5399A8] to-[#1D4B5A] text-white shadow-md cursor-pointer"
+                        >
+                          <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                            <BookOpen className="h-4 w-4 text-white" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm leading-tight">Slide E-Book</p>
+                            <p className="text-[11px] text-white/80 mt-0.5">
+                              {totalSlides} visual slides
+                            </p>
+                          </div>
+                        </Tilt3DCard>
+                      </Link>
+
+                      {/* 3D Tile 3: Word Rain Free Game */}
+                      <Link href="/word-rain" className="block">
+                        <Tilt3DCard
+                          maxTilt={11}
+                          className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#1D4ED8] via-[#3B82F6] to-[#B49B2A] text-white shadow-md cursor-pointer"
+                        >
+                          <div className="h-8 w-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                            <Gamepad2 className="h-4 w-4 text-white" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm leading-tight">Word Rain</p>
+                            <p className="text-[11px] text-white/80 mt-0.5">
+                              60s revision game
+                            </p>
+                          </div>
+                        </Tilt3DCard>
+                      </Link>
+
+                      {/* Tile 4: See All Lessons */}
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("curriculum")}
+                        className="h-36 sm:h-40 rounded-[22px] bg-[#E8EAEE] dark:bg-white/10 hover:bg-[#DFE2E8] dark:hover:bg-white/15 flex flex-col items-center justify-center gap-1.5 text-sm font-semibold text-[#181A1F] dark:text-white transition-colors cursor-pointer"
+                      >
+                        <span>See all lessons</span>
+                        <ArrowRight className="h-4 w-4 text-slate-500" />
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Up Next + Star Ladder Row */}
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <Card className="lg:col-span-2 p-6 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="font-serif text-xl font-bold text-forest">
-                            Your Lesson Roadmap
-                          </h3>
-                          <p className="text-xs text-muted">
-                            Pick up right where you left off. Progress syncs automatically.
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab("curriculum")}
-                          className="text-xs font-semibold text-terracotta hover:underline cursor-pointer"
-                        >
-                          View all →
-                        </button>
-                      </div>
+                  {/* BOTTOM-LEFT (8 COLS): RECENT LESSONS & ACTIVITY (Matches "Recent Tests & Exams") */}
+                  <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                        {searchQuery.trim() ? `Matching Lessons (${filteredParts.length})` : "Course Lessons & Activity"}
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("curriculum")}
+                        className="text-xs font-semibold text-slate-500 hover:text-[#181A1F] dark:hover:text-white transition-colors cursor-pointer"
+                      >
+                        See all
+                      </button>
+                    </div>
 
-                      <div className="space-y-2.5">
-                        {allParts.slice(0, 5).map((pt) => {
+                    <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                      {filteredParts.length === 0 ? (
+                        <p className="py-8 text-center text-sm text-slate-400">
+                          No lessons match &quot;{searchQuery}&quot;.
+                        </p>
+                      ) : (
+                        filteredParts.slice(0, 5).map((pt, idx) => {
                           const prog = progressMap[pt.id];
                           const isDone = Boolean(prog?.completed);
                           const isLocked = !pt.isFreePreview && !hasPurchased;
+                          const pct = isDone ? 100 : prog?.watchedPercent || 0;
+                          const grad = THUMB_GRADIENTS[idx % THUMB_GRADIENTS.length];
+
                           return (
                             <div
                               key={pt.id}
-                              className="flex items-center justify-between gap-3 rounded-2xl border border-forest/10 bg-cream/70 p-3.5 hover:border-forest/30 transition-all"
+                              className="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-[#F7F8FA] dark:hover:bg-white/[0.03] -mx-3 px-3 rounded-2xl transition-colors"
                             >
-                              <div className="flex items-center gap-3 min-w-0">
-                                {isLocked ? (
-                                  <div className="h-9 w-9 rounded-xl bg-sand/70 flex items-center justify-center shrink-0">
-                                    <Lock className="h-4 w-4 text-muted" />
-                                  </div>
-                                ) : isDone ? (
-                                  <div className="h-9 w-9 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
-                                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                                  </div>
-                                ) : (
-                                  <div className="h-9 w-9 rounded-xl bg-terracotta/15 flex items-center justify-center shrink-0">
-                                    <PlayCircle className="h-4 w-4 text-terracotta" />
-                                  </div>
-                                )}
+                              <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                                <div
+                                  className={`h-10 w-10 rounded-full bg-gradient-to-br ${grad} text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm`}
+                                >
+                                  P{idx + 1}
+                                </div>
                                 <div className="min-w-0">
-                                  <p className="font-semibold text-sm text-forest truncate">
+                                  <p className="font-semibold text-sm text-[#181A1F] dark:text-white truncate">
                                     {pt.title}
                                   </p>
-                                  <p className="text-xs text-muted flex items-center gap-2">
-                                    <span>{Math.round(pt.durationSeconds / 60)} min</span>
-                                    <span>•</span>
-                                    <span>{pt.ebookPagesCount} slides</span>
-                                    {prog?.watchedPercent ? (
-                                      <>
-                                        <span>•</span>
-                                        <span className="text-peacock font-semibold">
-                                          {prog.watchedPercent}% watched
-                                        </span>
-                                      </>
-                                    ) : null}
+                                  <p className="text-[11px] text-slate-400 sm:hidden">
+                                    {Math.round(pt.durationSeconds / 60)} min • {pt.ebookPagesCount} slides
                                   </p>
                                 </div>
                               </div>
 
-                              {isLocked ? (
-                                <Link href="/#buy" className="shrink-0">
-                                  <Badge variant="amber">Unlock</Badge>
-                                </Link>
-                              ) : (
-                                <Link href={`/course/${pt.id}`} className="shrink-0">
-                                  <Button variant={isDone ? "outline" : "primary"} size="sm">
+                              <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium w-28 shrink-0">
+                                {isLocked ? (
+                                  <span className="inline-flex items-center gap-1 text-slate-400">
+                                    <Lock className="h-3.5 w-3.5" /> Locked
+                                  </span>
+                                ) : isDone ? (
+                                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                                    <CheckCircle2 className="h-3.5 w-3.5" /> Completed
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                                    <PlayCircle className="h-3.5 w-3.5" /> Ready
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="hidden md:block text-xs font-semibold text-slate-600 dark:text-slate-300 w-16 text-right shrink-0">
+                                {pct}/100
+                              </div>
+
+                              <div className="hidden md:flex items-center gap-1 text-xs text-slate-500 w-20 shrink-0">
+                                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                                {Math.round(pt.durationSeconds / 60)} min
+                              </div>
+
+                              <div className="shrink-0">
+                                {isLocked ? (
+                                  <Link href="/#buy">
+                                    <span className="inline-flex items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-3 py-1 text-xs font-semibold">
+                                      Unlock
+                                    </span>
+                                  </Link>
+                                ) : (
+                                  <Link
+                                    href={`/course/${pt.id}`}
+                                    className="inline-flex items-center rounded-full bg-[#181A1F] dark:bg-blue-600 hover:bg-blue-600 text-white px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                                  >
                                     {isDone ? "Rewatch" : "Watch"}
-                                  </Button>
-                                </Link>
-                              )}
+                                  </Link>
+                                )}
+                              </div>
                             </div>
                           );
-                        })}
-                      </div>
-                    </Card>
+                        })
+                      )}
+                    </div>
+                  </div>
 
+                  {/* BOTTOM-RIGHT (4 COLS): CHAPTER MASTERY (Matches "Attendance Rate") */}
+                  <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-5">
                     <div className="space-y-4">
-                      <StarLadder completedCount={completedCount} totalCount={totalParts} />
+                      <div className="flex items-center justify-between">
+                        <h2 className="text-xl font-semibold tracking-tight text-[#181A1F] dark:text-white">
+                          Chapter Mastery
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("progress")}
+                          className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                          aria-label="View progress report"
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </button>
+                      </div>
 
-                      <Card className="p-5 bg-gradient-to-br from-gold/15 to-cream-2 border-gold/30 space-y-3">
-                        <div className="flex items-center gap-2">
-                          <Gamepad2 className="h-5 w-5 text-terracotta" />
-                          <h3 className="font-serif text-lg font-bold text-forest">
-                            Quick Revision Break?
-                          </h3>
-                        </div>
-                        <p className="text-xs text-muted leading-relaxed">
-                          Sharpen your Current Affairs recall with our free 60-second Word Rain challenge.
-                        </p>
-                        <Link href="/word-rain" className="block">
-                          <Button variant="outline" size="sm" className="w-full">
-                            Play Word Rain Free <ArrowRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </Link>
-                      </Card>
+                      <div className="space-y-3.5">
+                        {masteryRows.map((row) => (
+                          <div key={row.id} className="flex items-center gap-3">
+                            <div
+                              className={`h-8 w-8 rounded-full bg-gradient-to-br ${row.grad} text-white text-[11px] font-bold flex items-center justify-center shrink-0`}
+                            >
+                              {row.initials}
+                            </div>
+                            <span className="text-xs font-medium text-[#181A1F] dark:text-slate-200 truncate w-24 sm:w-28 shrink-0">
+                              {row.name}
+                            </span>
+                            <div className="flex-1 h-2 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#3B82F6] transition-all duration-500"
+                                style={{ width: `${Math.max(row.pct > 0 ? 10 : 4, row.pct)}%` }}
+                              />
+                            </div>
+                            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 w-9 text-right shrink-0">
+                              {row.pct}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 pt-3 border-t border-black/[0.05] dark:border-white/[0.07]">
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span>
+                          <strong className="text-[#181A1F] dark:text-white">{completedCount}</strong> lessons completed
+                        </span>
+                        <span className="h-3.5 w-px bg-black/10 dark:bg-white/10" />
+                        <span>{savedNotesCount} notes saved</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("progress")}
+                        className="w-full h-10 rounded-2xl bg-[#E8EAEE] dark:bg-white/10 hover:bg-[#181A1F] hover:text-white dark:hover:bg-blue-600 text-xs font-semibold text-[#181A1F] dark:text-white transition-all cursor-pointer"
+                      >
+                        View detailed report
+                      </button>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* TAB 2: CURRICULUM */}
+              {/* TAB 2: FULL CURRICULUM */}
               {activeTab === "curriculum" && (
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="font-serif text-2xl font-bold text-forest">{course.title}</h2>
-                      <p className="text-sm text-muted">
-                        {completedCount} of {totalParts} lessons completed • {totalMinutes} minutes of crisp video + slide e-books
+                      <h2 className="text-2xl font-bold text-[#181A1F] dark:text-white">{course.title}</h2>
+                      <p className="text-sm text-slate-500">
+                        {completedCount} of {totalParts} lessons completed • {totalMinutes} minutes total
                       </p>
                     </div>
                     <Link href="/course">
                       <Button variant="outline" size="sm">
-                        Open Standalone Player <ExternalLink className="h-3.5 w-3.5" />
+                        Open Full Player <ExternalLink className="h-3.5 w-3.5" />
                       </Button>
                     </Link>
                   </div>
@@ -695,20 +806,23 @@ export default function DashboardPage() {
                   {course.chapters.map((ch) => {
                     const chDone = ch.parts.filter((p) => progressMap[p.id]?.completed).length;
                     return (
-                      <Card key={ch.id} className="overflow-hidden">
-                        <div className="p-5 bg-sand/30 border-b border-forest/10 flex flex-wrap items-center justify-between gap-2">
+                      <div
+                        key={ch.id}
+                        className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-sm overflow-hidden"
+                      >
+                        <div className="p-5 sm:px-7 bg-[#F8F9FB] dark:bg-white/[0.03] border-b border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <h3 className="font-serif text-xl font-bold text-forest">{ch.title}</h3>
-                            <p className="text-xs text-muted mt-0.5">
+                            <h3 className="text-lg font-bold text-[#181A1F] dark:text-white">{ch.title}</h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
                               {ch.parts.length} video lessons + slide e-book
                             </p>
                           </div>
-                          <Badge variant={chDone === ch.parts.length && ch.parts.length > 0 ? "success" : "teal"}>
-                            {chDone} / {ch.parts.length} Completed
-                          </Badge>
+                          <span className="rounded-full bg-[#C9F269] text-[#181A1F] px-3 py-1 text-xs font-bold">
+                            {chDone} / {ch.parts.length} Done
+                          </span>
                         </div>
 
-                        <div className="divide-y divide-forest/10">
+                        <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                           {ch.parts.map((pt, idx) => {
                             const prog = progressMap[pt.id];
                             const isDone = Boolean(prog?.completed);
@@ -721,31 +835,25 @@ export default function DashboardPage() {
                             return (
                               <div
                                 key={pt.id}
-                                className="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 hover:bg-cream/60 transition-colors"
+                                className="p-4 sm:px-7 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F8F9FB] dark:hover:bg-white/[0.03] transition-colors"
                               >
                                 <div className="flex items-center gap-3.5 min-w-0">
                                   {isLocked ? (
-                                    <Lock className="h-5 w-5 text-muted shrink-0" />
+                                    <Lock className="h-5 w-5 text-slate-400 shrink-0" />
                                   ) : isDone ? (
-                                    <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                                    <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
                                   ) : (
-                                    <PlayCircle className="h-5 w-5 text-terracotta shrink-0" />
+                                    <PlayCircle className="h-5 w-5 text-blue-600 shrink-0" />
                                   )}
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <p className="font-semibold text-sm text-forest">{pt.title}</p>
+                                      <p className="font-semibold text-sm text-[#181A1F] dark:text-white">
+                                        {pt.title}
+                                      </p>
                                       {pt.isFreePreview && <Badge variant="amber">Free Preview</Badge>}
                                     </div>
-                                    <p className="text-xs text-muted flex items-center gap-2 mt-0.5">
-                                      <span>{Math.round(pt.durationSeconds / 60)} mins</span>
-                                      <span>•</span>
-                                      <span>{pt.ebookPagesCount} E-Book Slides</span>
-                                      {notesMap[pt.id] && (
-                                        <>
-                                          <span>•</span>
-                                          <span className="text-peacock font-semibold">Has note</span>
-                                        </>
-                                      )}
+                                    <p className="text-xs text-slate-500 mt-0.5">
+                                      {Math.round(pt.durationSeconds / 60)} mins • {pt.ebookPagesCount} Slides
                                     </p>
                                   </div>
                                 </div>
@@ -755,17 +863,18 @@ export default function DashboardPage() {
                                     <Badge variant="amber">Unlock Course</Badge>
                                   </Link>
                                 ) : (
-                                  <Link href={`/course/${pt.id}`}>
-                                    <Button variant={isDone ? "outline" : "primary"} size="sm">
-                                      {isDone ? "Rewatch" : "Start Lesson"}
-                                    </Button>
+                                  <Link
+                                    href={`/course/${pt.id}`}
+                                    className="inline-flex items-center rounded-full bg-[#181A1F] dark:bg-blue-600 text-white px-4 py-1.5 text-xs font-semibold hover:bg-blue-600 transition-colors"
+                                  >
+                                    {isDone ? "Rewatch" : "Start Lesson"}
                                   </Link>
                                 )}
                               </div>
                             );
                           })}
                         </div>
-                      </Card>
+                      </div>
                     );
                   })}
                 </div>
@@ -775,51 +884,60 @@ export default function DashboardPage() {
               {activeTab === "notes" && (
                 <div className="space-y-5">
                   <div>
-                    <h2 className="font-serif text-2xl font-bold text-forest">My Private Revision Notes</h2>
-                    <p className="text-sm text-muted">
-                      Every note you write inside a lesson is saved privately to your Supabase account.
+                    <h2 className="text-2xl font-bold text-[#181A1F] dark:text-white">
+                      My Private Revision Notes
+                    </h2>
+                    <p className="text-sm text-slate-500">
+                      Every note syncs privately to your Supabase account.
                     </p>
                   </div>
 
                   {noteStatus && (
-                    <Card className="p-3 bg-peacock/10 border-peacock/30 text-xs font-semibold text-peacock">
+                    <div className="rounded-2xl bg-blue-500/10 border border-blue-500/25 px-4 py-3 text-xs font-semibold text-blue-700 dark:text-blue-300">
                       {noteStatus}
-                    </Card>
+                    </div>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {allParts.map((pt) => {
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {filteredParts.map((pt) => {
                       const existing = notesMap[pt.id];
                       const isEditing = editingPartId === pt.id;
                       return (
-                        <Card key={pt.id} className="p-5 flex flex-col justify-between gap-3">
+                        <div
+                          key={pt.id}
+                          className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-5 flex flex-col justify-between gap-3 shadow-sm"
+                        >
                           <div className="space-y-2">
                             <div className="flex items-start justify-between gap-2">
                               <Link
                                 href={`/course/${pt.id}`}
-                                className="font-semibold text-sm text-forest hover:text-terracotta transition-colors"
+                                className="font-semibold text-sm text-[#181A1F] dark:text-white hover:text-blue-600"
                               >
                                 {pt.title}
                               </Link>
-                              {existing ? (
-                                <Badge variant="teal">Saved</Badge>
-                              ) : (
-                                <Badge variant="default">Empty</Badge>
-                              )}
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                  existing
+                                    ? "bg-[#C9F269] text-[#181A1F]"
+                                    : "bg-slate-100 dark:bg-white/10 text-slate-500"
+                                }`}
+                              >
+                                {existing ? "Saved" : "Empty"}
+                              </span>
                             </div>
 
                             {isEditing ? (
-                              <div className="space-y-2">
+                              <div className="space-y-2.5">
                                 <textarea
                                   rows={4}
                                   value={draftNote}
                                   onChange={(e) => setDraftNote(e.target.value)}
-                                  placeholder="Write key facts, dates, or memory hooks..."
-                                  className="w-full rounded-xl border border-forest/20 bg-cream p-3 text-sm text-ink focus:outline-none focus:border-forest"
+                                  placeholder="Write key dates, names, or memory hooks..."
+                                  className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                                 />
                                 <div className="flex items-center gap-2">
                                   <Button
-                                    variant="primary"
+                                    variant="teal"
                                     size="sm"
                                     onClick={async () => {
                                       await saveNote(pt.id);
@@ -828,42 +946,38 @@ export default function DashboardPage() {
                                   >
                                     <Save className="h-3.5 w-3.5" /> Save Note
                                   </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setEditingPartId("")}
-                                  >
+                                  <Button variant="ghost" size="sm" onClick={() => setEditingPartId("")}>
                                     Cancel
                                   </Button>
                                 </div>
                               </div>
                             ) : (
-                              <p className="text-xs text-muted whitespace-pre-wrap leading-relaxed min-h-[48px]">
+                              <p className="text-xs text-slate-500 dark:text-slate-400 whitespace-pre-wrap leading-relaxed min-h-[48px]">
                                 {existing?.noteText || "No revision note written for this lesson yet."}
                               </p>
                             )}
                           </div>
 
                           {!isEditing && (
-                            <div className="flex items-center justify-between pt-2 border-t border-forest/10">
-                              <span className="text-[11px] text-muted">
+                            <div className="flex items-center justify-between pt-3 border-t border-black/[0.05] dark:border-white/[0.07]">
+                              <span className="text-[11px] text-slate-400">
                                 {existing?.updatedAt
                                   ? `Updated ${new Date(existing.updatedAt).toLocaleDateString("en-IN")}`
                                   : "Private to you"}
                               </span>
-                              <Button
-                                variant="outline"
-                                size="sm"
+                              <button
+                                type="button"
                                 onClick={() => {
                                   setEditingPartId(pt.id);
                                   setDraftNote(existing?.noteText || "");
                                 }}
+                                className="rounded-full bg-[#ECEEF3] dark:bg-white/10 hover:bg-[#181A1F] hover:text-white px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer"
                               >
                                 {existing ? "Edit Note" : "Add Note"}
-                              </Button>
+                              </button>
                             </div>
                           )}
-                        </Card>
+                        </div>
                       );
                     })}
                   </div>
@@ -875,8 +989,8 @@ export default function DashboardPage() {
                 <div className="space-y-6">
                   <StarLadder completedCount={completedCount} totalCount={totalParts} />
 
-                  <Card className="p-6 space-y-4">
-                    <h3 className="font-serif text-xl font-bold text-forest">
+                  <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-5 shadow-sm">
+                    <h3 className="text-xl font-bold text-[#181A1F] dark:text-white">
                       Chapter-by-Chapter Breakdown
                     </h3>
                     <div className="space-y-4">
@@ -886,14 +1000,14 @@ export default function DashboardPage() {
                         return (
                           <div key={ch.id} className="space-y-1.5">
                             <div className="flex items-center justify-between text-sm">
-                              <span className="font-semibold text-forest">{ch.title}</span>
-                              <span className="font-mono text-xs font-bold text-peacock">
+                              <span className="font-semibold text-[#181A1F] dark:text-white">{ch.title}</span>
+                              <span className="font-mono text-xs font-bold text-blue-600">
                                 {done}/{ch.parts.length} ({pct}%)
                               </span>
                             </div>
-                            <div className="h-2.5 w-full rounded-full bg-cream border border-forest/10 overflow-hidden">
+                            <div className="h-2.5 w-full rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-forest via-peacock to-gold transition-all"
+                                className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#3B82F6] transition-all"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -901,53 +1015,59 @@ export default function DashboardPage() {
                         );
                       })}
                     </div>
-                  </Card>
+                  </div>
                 </div>
               )}
 
               {/* TAB 5: ACCOUNT & INVOICE */}
               {activeTab === "account" && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <Card className="p-6 space-y-4">
-                    <h3 className="font-serif text-xl font-bold text-forest">Profile &amp; Enrollment</h3>
+                  <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
+                    <h3 className="text-xl font-bold text-[#181A1F] dark:text-white">
+                      Profile &amp; Enrollment
+                    </h3>
                     <div className="space-y-3 text-sm">
-                      <div className="flex justify-between py-2 border-b border-forest/10">
-                        <span className="text-muted">Full Name</span>
-                        <span className="font-semibold text-forest">{displayName}</span>
+                      <div className="flex justify-between py-2 border-b border-black/[0.05] dark:border-white/[0.07]">
+                        <span className="text-slate-500">Full Name</span>
+                        <span className="font-semibold">{displayName}</span>
                       </div>
-                      <div className="flex justify-between py-2 border-b border-forest/10">
-                        <span className="text-muted">Email</span>
-                        <span className="font-mono text-xs text-forest">{displayEmail || "Not signed in"}</span>
+                      <div className="flex justify-between py-2 border-b border-black/[0.05] dark:border-white/[0.07]">
+                        <span className="text-slate-500">Email</span>
+                        <span className="font-mono text-xs">{displayEmail || "Not signed in"}</span>
                       </div>
-                      <div className="flex justify-between py-2 border-b border-forest/10">
-                        <span className="text-muted">Role</span>
+                      <div className="flex justify-between py-2 border-b border-black/[0.05] dark:border-white/[0.07]">
+                        <span className="text-slate-500">Role</span>
                         <Badge variant="violet">{displayRole.toUpperCase()}</Badge>
                       </div>
                       <div className="flex justify-between py-2">
-                        <span className="text-muted">Course Access</span>
+                        <span className="text-slate-500">Course Access</span>
                         <Badge variant={hasPurchased ? "success" : "amber"}>
                           {hasPurchased ? "Full Access Active" : "Free Preview"}
                         </Badge>
                       </div>
                     </div>
 
-                    {purchase?.id && (
-                      <div className="pt-2">
-                        <a href={`/api/invoice/${purchase.id}`} target="_blank" rel="noopener noreferrer">
-                          <Button variant="primary" size="sm" className="w-full">
-                            <Download className="h-4 w-4" /> Download GST Tax Invoice (₹{purchase.amountInr})
-                          </Button>
-                        </a>
-                      </div>
-                    )}
-                  </Card>
+                    {purchase?.id ? (
+                      <a href={`/api/invoice/${purchase.id}`} target="_blank" rel="noopener noreferrer" className="block pt-2">
+                        <Button variant="teal" size="md" className="w-full">
+                          <Download className="h-4 w-4" /> Download GST Tax Invoice (₹{purchase.amountInr})
+                        </Button>
+                      </a>
+                    ) : !hasPurchased ? (
+                      <Link href="/#buy" className="block pt-2">
+                        <Button variant="primary" size="md" className="w-full">
+                          Unlock Full Course • ₹{course.priceInr}
+                        </Button>
+                      </Link>
+                    ) : null}
+                  </div>
 
-                  <Card className="p-6 space-y-4">
-                    <h3 className="font-serif text-xl font-bold text-forest">
+                  <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
+                    <h3 className="text-xl font-bold text-[#181A1F] dark:text-white">
                       Privacy &amp; Data Rights (DPDP Act)
                     </h3>
-                    <p className="text-xs text-muted leading-relaxed">
-                      You can download a complete JSON copy of your profile, progress, notes, and purchase records at any time.
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Download a complete JSON copy of your profile, lesson progress, private notes, and purchase records anytime.
                     </p>
                     <div className="flex flex-wrap gap-3">
                       <Button variant="outline" size="sm" onClick={handleDpdpExport}>
@@ -959,14 +1079,95 @@ export default function DashboardPage() {
                         </Button>
                       </Link>
                     </div>
-                    {dpdpMsg && <p className="text-xs font-semibold text-peacock">{dpdpMsg}</p>}
-                  </Card>
+                    {dpdpMsg && <p className="text-xs font-semibold text-blue-600">{dpdpMsg}</p>}
+                  </div>
                 </div>
               )}
             </>
           )}
         </main>
       </div>
+
+      {/* Glowing 3D AI Study Copilot Drawer */}
+      {aiOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-end p-4">
+          <div className="w-full max-w-md rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/10 dark:border-white/10 shadow-2xl p-6 space-y-5 animate-in fade-in slide-in-from-right-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="h-10 w-10 rounded-full bg-gradient-to-br from-[#2563EB] to-[#60A5FA] text-white font-bold text-xs flex items-center justify-center shadow-[0_0_24px_rgba(37,99,235,0.55)]">
+                  AI
+                </span>
+                <div>
+                  <h3 className="font-bold text-base text-[#181A1F] dark:text-white">
+                    InstantKA Study Copilot
+                  </h3>
+                  <p className="text-[11px] text-slate-500">Live recommendations from your progress</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAiOpen(false)}
+                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-4 text-white space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-100">
+                <Sparkles className="h-3.5 w-3.5" /> Recommended Next Step
+              </div>
+              <p className="text-sm font-semibold leading-snug">
+                {resumePart
+                  ? `Finish "${resumePart.title}" (${Math.round(resumePart.durationSeconds / 60)} min) to push your completion to ${Math.min(100, Math.round(((completedCount + 1) / Math.max(1, totalParts)) * 100))}%.`
+                  : "You have completed every lesson in the course!"}
+              </p>
+              {resumePart && (
+                <Link
+                  href={`/course/${resumePart.id}`}
+                  onClick={() => setAiOpen(false)}
+                  className="inline-flex items-center gap-1.5 mt-1 rounded-full bg-white text-blue-700 px-3.5 py-1.5 text-xs font-bold hover:bg-blue-50"
+                >
+                  Jump to Lesson <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quick Shortcuts</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("notes");
+                  setAiOpen(false);
+                }}
+                className="w-full flex items-center justify-between rounded-2xl bg-[#F2F3F7] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-semibold cursor-pointer"
+              >
+                <span>Review my {savedNotesCount} saved revision notes</span>
+                <ArrowRight className="h-3.5 w-3.5 text-blue-600" />
+              </button>
+              <Link
+                href="/word-rain"
+                onClick={() => setAiOpen(false)}
+                className="w-full flex items-center justify-between rounded-2xl bg-[#F2F3F7] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-semibold"
+              >
+                <span>Play 60s Word Rain recall sprint</span>
+                <ArrowRight className="h-3.5 w-3.5 text-blue-600" />
+              </Link>
+              {displayRole === "admin" && (
+                <Link
+                  href="/admin"
+                  onClick={() => setAiOpen(false)}
+                  className="w-full flex items-center justify-between rounded-2xl bg-terracotta/10 text-terracotta px-4 py-3 text-xs font-bold"
+                >
+                  <span>Switch to Admin Control Panel</span>
+                  <Shield className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

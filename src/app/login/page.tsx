@@ -88,6 +88,29 @@ function LoginFormInner() {
     }
   };
 
+  const handleTempPreviewLogin = async (targetPath: string) => {
+    setMode("password");
+    setEmail("admin@instantka.com");
+    setPassword("InstantKA@2026");
+    setLoading(true);
+    setIsError(false);
+    setStatusMsg("");
+
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email: "admin@instantka.com",
+      password: "InstantKA@2026",
+    });
+
+    if (error) {
+      setLoading(false);
+      setIsError(true);
+      setStatusMsg(error.message);
+    } else {
+      window.location.assign(targetPath);
+    }
+  };
+
   return (
     <Card className="p-6 sm:p-8 bg-cream-2 space-y-5 border-forest/15">
       <div className="text-center space-y-2">
@@ -208,6 +231,44 @@ function LoginFormInner() {
           {statusMsg}
         </p>
       )}
+
+      {/* Temporary Preview Account Box (Remove before public ad launch) */}
+      <div className="rounded-2xl border border-gold/45 bg-gold/10 p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-forest">
+            Temporary Preview Login
+          </span>
+          <span className="text-[10px] font-semibold text-terracotta">Remove before launch</span>
+        </div>
+        <div className="text-xs font-mono text-forest/90 space-y-0.5">
+          <p>
+            Email: <strong>admin@instantka.com</strong>
+          </p>
+          <p>
+            Password: <strong>InstantKA@2026</strong>
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <Button
+            type="button"
+            variant="teal"
+            size="sm"
+            onClick={() => handleTempPreviewLogin("/dashboard")}
+            isLoading={loading}
+          >
+            Open Dashboard
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => handleTempPreviewLogin("/admin")}
+            isLoading={loading}
+          >
+            Open Admin
+          </Button>
+        </div>
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-forest/10 text-xs">
         <Link href="/forgot-access" className="font-semibold text-terracotta hover:underline">
