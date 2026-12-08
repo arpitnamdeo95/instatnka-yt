@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, Search, RefreshCw } from "lucide-react";
+import { Download, Search, RefreshCw, MessageCircle } from "lucide-react";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -202,16 +202,32 @@ export default function AdminLeadsPage() {
                       {new Date(l.created_at).toLocaleDateString("en-IN")}
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <select
-                        value={l.status}
-                        onChange={(e) => updateStatus(l.id, e.target.value)}
-                        className="rounded-lg border border-forest/20 bg-cream px-2.5 py-1 text-xs font-semibold text-forest"
-                      >
-                        <option value="initiated">initiated</option>
-                        <option value="follow_up">follow_up</option>
-                        <option value="paid">paid</option>
-                        <option value="closed">closed</option>
-                      </select>
+                      <div className="inline-flex items-center gap-2">
+                        {l.status !== "paid" && l.phone && (
+                          <a
+                            href={`https://wa.me/91${l.phone.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(
+                              `Hi ${l.name}, you recently checked out InstantKA's 2026 Current Affairs Course! Need any help completing your enrollment? You can finish anytime at https://instantka.com/#buy`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => updateStatus(l.id, "follow_up")}
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/12 hover:bg-emerald-600 text-emerald-700 hover:text-white px-2.5 py-1 text-xs font-semibold transition-colors"
+                            title="Send 1-click WhatsApp follow-up"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                          </a>
+                        )}
+                        <select
+                          value={l.status}
+                          onChange={(e) => updateStatus(l.id, e.target.value)}
+                          className="rounded-lg border border-forest/20 bg-cream px-2.5 py-1 text-xs font-semibold text-forest"
+                        >
+                          <option value="initiated">initiated</option>
+                          <option value="follow_up">follow_up</option>
+                          <option value="paid">paid</option>
+                          <option value="closed">closed</option>
+                        </select>
+                      </div>
                     </td>
                   </tr>
                 ))

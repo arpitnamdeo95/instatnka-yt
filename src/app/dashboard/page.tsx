@@ -8,7 +8,6 @@ import {
   FileText,
   Trophy,
   User,
-  Shield,
   Search,
   Bell,
   PlayCircle,
@@ -28,6 +27,10 @@ import {
   BarChart2,
   Compass,
   Award,
+  Share2,
+  Copy,
+  Check,
+  Megaphone,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
@@ -39,6 +42,8 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { StarLadder } from "@/components/ui/StarLadder";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import { RadarMastery3D, type RadarAxis } from "@/components/dashboard/RadarMastery3D";
+import { DailyCheckInWidget } from "@/components/dashboard/DailyCheckInWidget";
+import { CramSheetWidget } from "@/components/dashboard/CramSheetWidget";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 type DashboardTab = "overview" | "curriculum" | "notes" | "progress" | "account";
@@ -65,6 +70,16 @@ interface UserProfileInfo {
   email: string;
   phone: string | null;
   role: string;
+  referralCode?: string | null;
+  referredCount?: number;
+}
+
+interface AnnouncementBanner {
+  id: string;
+  title: string;
+  message: string;
+  ctaLabel: string;
+  ctaHref: string;
 }
 
 const THUMB_GRADIENTS = [
@@ -88,6 +103,9 @@ export default function DashboardPage() {
   const [progressMap, setProgressMap] = useState<Record<string, ProgressEntry>>({});
   const [notesMap, setNotesMap] = useState<Record<string, { noteText: string; updatedAt: string }>>({});
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
+  const [announcement, setAnnouncement] = useState<AnnouncementBanner | null>(null);
+  const [dismissedBanner, setDismissedBanner] = useState(false);
+  const [refCopied, setRefCopied] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [aiOpen, setAiOpen] = useState(false);
@@ -123,6 +141,7 @@ export default function DashboardPage() {
         setProgressMap(d.progressMap || {});
         setNotesMap(d.notesMap || {});
         setProfile(d.userProfile || null);
+        setAnnouncement(d.activeAnnouncement || null);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -341,19 +360,6 @@ export default function DashboardPage() {
               </button>
             );
           })}
-
-          {displayRole === "admin" && (
-            <Link
-              href="/admin"
-              title="Open Admin Console"
-              className="mt-1 flex flex-col items-center gap-1 group"
-            >
-              <span className="h-10 w-10 rounded-2xl flex items-center justify-center bg-terracotta/12 text-terracotta group-hover:bg-terracotta group-hover:text-white transition-all">
-                <Shield className="h-[18px] w-[18px]" />
-              </span>
-              <span className="text-[10px] font-bold text-terracotta">Admin</span>
-            </Link>
-          )}
         </nav>
 
         {/* Bottom-Left Corner: Glowing 3D Cobalt AI Orb + Label */}
@@ -515,6 +521,39 @@ export default function DashboardPage() {
             </div>
           ) : (
             <>
+              {/* #12 LIVE ADMIN ANNOUNCEMENT BANNER */}
+              {announcement && !dismissedBanner && (
+                <div className="rounded-[24px] bg-gradient-to-r from-[#141B5E] via-[#1D2944] to-[#2563EB] p-4 sm:px-6 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <span className="h-9 w-9 rounded-xl bg-[#C9F269] text-[#141B5E] flex items-center justify-center shrink-0 mt-0.5">
+                      <Megaphone className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm">{announcement.title}</p>
+                      <p className="text-xs text-white/85 leading-relaxed">{announcement.message}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {announcement.ctaLabel && (
+                      <Link
+                        href={announcement.ctaHref || "/course"}
+                        className="rounded-full bg-white text-[#141B5E] px-4 py-1.5 text-xs font-bold hover:bg-[#C9F269] transition-colors"
+                      >
+                        {announcement.ctaLabel} →
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setDismissedBanner(true)}
+                      aria-label="Dismiss announcement"
+                      className="p-1.5 rounded-full hover:bg-white/15 cursor-pointer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* TAB 1: BENTO OVERVIEW */}
               {activeTab === "overview" && (
                 <div className="space-y-6">
@@ -1002,6 +1041,60 @@ export default function DashboardPage() {
                       </div>
                     </div>
                   </div>
+
+                  {/* #9 DAILY 5-MCQ CHECK-IN + #10 EXAM-EVE CRAM SHEET */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className="lg:col-span-7">
+                      <DailyCheckInWidget userId={profile?.id || user?.id || "guest"} />
+                    </div>
+                    <div className="lg:col-span-5">
+                      <CramSheetWidget userId={profile?.id || user?.id || "guest"} />
+                    </div>
+                  </div>
+
+                  {/* #7 VIRAL STUDENT REFERRAL CARD */}
+                  <div className="rounded-[28px] bg-gradient-to-r from-[#141B5E] via-[#1B2A7A] to-[#2563EB] p-6 sm:p-7 text-white shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+                    <div className="space-y-1.5 max-w-xl">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-0.5 text-[11px] font-bold">
+                        <Share2 className="h-3 w-3" /> Share With Your Study Group
+                      </span>
+                      <h3 className="text-xl font-bold">
+                        Invite Friends to InstantKA ({profile?.referredCount || 0} Joined via Your Link)
+                      </h3>
+                      <p className="text-xs sm:text-sm text-white/80">
+                        Share your personal referral link in WhatsApp or Telegram exam groups so friends can revise 2026 Current Affairs fast.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                      <code className="rounded-2xl bg-white/12 border border-white/20 px-4 py-2.5 text-xs font-mono text-white truncate max-w-full">
+                        {`${brandConfig.domain}/?ref=${profile?.referralCode || "IKA-2026"}`}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const link = `${brandConfig.domain}/?ref=${profile?.referralCode || "IKA-2026"}`;
+                          navigator.clipboard?.writeText(link).catch(() => {});
+                          setRefCopied(true);
+                          setTimeout(() => setRefCopied(false), 2000);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#141B5E] px-4 py-2.5 text-xs font-bold hover:bg-[#C9F269] transition-colors cursor-pointer shrink-0"
+                      >
+                        {refCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                        {refCopied ? "Copied!" : "Copy Link"}
+                      </button>
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(
+                          `I am revising 2026 Current Affairs on InstantKA with crisp 15-min video lessons + Slide E-Books! Check it out here: ${brandConfig.domain}/?ref=${profile?.referralCode || "IKA-2026"}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-4 py-2.5 text-xs font-bold hover:opacity-95 transition-opacity shrink-0"
+                      >
+                        Share on WhatsApp
+                      </a>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -1382,16 +1475,6 @@ export default function DashboardPage() {
                 <span>Play 60s Word Rain recall sprint</span>
                 <ArrowRight className="h-3.5 w-3.5 text-blue-600" />
               </Link>
-              {displayRole === "admin" && (
-                <Link
-                  href="/admin"
-                  onClick={() => setAiOpen(false)}
-                  className="w-full flex items-center justify-between rounded-2xl bg-terracotta/10 text-terracotta px-4 py-3 text-xs font-bold"
-                >
-                  <span>Switch to Admin Control Panel</span>
-                  <Shield className="h-3.5 w-3.5" />
-                </Link>
-              )}
             </div>
           </div>
         </div>

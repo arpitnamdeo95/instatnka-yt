@@ -25,42 +25,82 @@ export async function GET() {
     email: string;
     phone: string | null;
     role: string;
+    referralCode: string | null;
+    referredCount: number;
+  } | null = null;
+  let activeAnnouncement: {
+    id: string;
+    title: string;
+    message: string;
+    ctaLabel: string;
+    ctaHref: string;
   } | null = null;
 
   if (configured && course) {
     try {
+      const admin = createAdminClient();
+
+      // Load latest live announcement banner (if active)
+      const { data: latestAnn } = await admin
+        .from("audit_log")
+        .select("id, action, details")
+        .eq("entity", "announcement")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (
+        latestAnn &&
+        latestAnn.action === "publish_announcement" &&
+        latestAnn.details?.active !== false &&
+        latestAnn.details?.title
+      ) {
+        activeAnnouncement = {
+          id: latestAnn.id,
+          title: String(latestAnn.details.title),
+          message: String(latestAnn.details.message || ""),
+          ctaLabel: String(latestAnn.details.ctaLabel || ""),
+          ctaHref: String(latestAnn.details.ctaHref || "/course"),
+        };
+      }
+
       const supabase = await createClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
 
       if (user) {
-        const admin = createAdminClient();
-        const [{ data: profileRow }, { data: purchaseRow }, { data: progRows }, { data: noteRows }] =
-          await Promise.all([
-            admin
-              .from("profiles")
-              .select("id, name, phone, role")
-              .eq("id", user.id)
-              .single(),
-            admin
-              .from("course_purchases")
-              .select("id, amount_paise, status, created_at, expires_at")
-              .eq("user_id", user.id)
-              .eq("course_id", course.id)
-              .eq("status", "active")
-              .order("created_at", { ascending: false })
-              .limit(1)
-              .maybeSingle(),
-            admin
-              .from("part_progress")
-              .select("*")
-              .eq("user_id", user.id),
-            admin
-              .from("part_notes")
-              .select("part_id, note_text, updated_at")
-              .eq("user_id", user.id),
-          ]);
+        const [
+          { data: profileRow },
+          { count: referredCount },
+          { data: purchaseRow },
+          { data: progRows },
+          { data: noteRows },
+        ] = await Promise.all([
+          admin
+            .from("profiles")
+            .select("id, name, phone, role, referral_code")
+            .eq("id", user.id)
+            .single(),
+          admin
+            .from("profiles")
+            .select("id", { count: "exact", head: true })
+            .eq("referred_by", user.id),
+          admin
+            .from("course_purchases")
+            .select("id, amount_paise, status, created_at, expires_at")
+            .eq("user_id", user.id)
+            .eq("course_id", course.id)
+            .eq("status", "active")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+          admin.from("part_progress").select("*").eq("user_id", user.id),
+          admin
+            .from("part_notes")
+            .select("part_id, note_text, updated_at")
+            .eq("user_id", user.id),
+        ]);
 
         userProfile = {
           id: user.id,
@@ -68,6 +108,8 @@ export async function GET() {
           email: user.email || "",
           phone: profileRow?.phone || null,
           role: profileRow?.role || "student",
+          referralCode: profileRow?.referral_code || `IKA-${user.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
+          referredCount: referredCount || 0,
         };
 
         if (purchaseRow) {
@@ -122,5 +164,6 @@ export async function GET() {
     progressMap,
     notesMap,
     userProfile,
+    activeAnnouncement,
   });
 }

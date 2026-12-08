@@ -47,10 +47,10 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-cream mb-3">Account</h3>
             <ul className="space-y-2 text-sm text-cream/75">
-              <li><Link href="/login" className="hover:text-gold">Log in</Link></li>
+              <li><Link href="/login" className="hover:text-gold">Sign In / Sign Up</Link></li>
+              <li><Link href="/dashboard" className="hover:text-gold">Student Dashboard</Link></li>
               <li><Link href="/account" className="hover:text-gold">Manage Devices</Link></li>
-              <li><Link href="/partner" className="hover:text-gold">Partner Ledger</Link></li>
-              <li><Link href="/admin" className="text-gold hover:underline">Admin Console</Link></li>
+              <li><Link href="/forgot-access" className="hover:text-gold">Forgot Access</Link></li>
             </ul>
           </div>
 

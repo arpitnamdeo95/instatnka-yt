@@ -32,6 +32,14 @@ export interface EmailProvider {
     studentName: string;
     expiresAt: string;
   }): Promise<EmailResult>;
+  sendBroadcast(params: {
+    to: string;
+    subject: string;
+    title: string;
+    message: string;
+    ctaLabel?: string;
+    ctaHref?: string;
+  }): Promise<EmailResult>;
   sendTestEmail(params: { to: string }): Promise<EmailResult>;
 }
 
@@ -215,6 +223,36 @@ class ResendEmailProvider implements EmailProvider {
     );
 
     return this.send(to, `${brandConfig.name} — Access Expiring on ${dateStr}`, html);
+  }
+
+  async sendBroadcast({
+    to,
+    subject,
+    title,
+    message,
+    ctaLabel,
+    ctaHref,
+  }: {
+    to: string;
+    subject: string;
+    title: string;
+    message: string;
+    ctaLabel?: string;
+    ctaHref?: string;
+  }) {
+    const appUrl = getAppUrl();
+    const safeBody = message
+      .split(/\n+/)
+      .map((p) => `<p>${p.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`)
+      .join("");
+    const html = wrapEmailLayout(
+      title,
+      safeBody,
+      ctaLabel
+        ? { label: ctaLabel, href: ctaHref || `${appUrl}/dashboard` }
+        : { label: "Open My Dashboard", href: `${appUrl}/dashboard` }
+    );
+    return this.send(to, subject, html);
   }
 
   async sendTestEmail({ to }: { to: string }) {
