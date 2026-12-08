@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Star, Plus, Trash2, BookmarkCheck } from "lucide-react";
+import { Star, Plus, Trash2, BookmarkCheck, Copy, Check } from "lucide-react";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 interface CramFact {
   id: string;
@@ -31,12 +32,15 @@ const DEFAULT_FACTS: CramFact[] = [
   },
 ];
 
+const TOPIC_TAGS = ["Polity", "Economy", "Sci-Tech", "Awards", "Summits", "Schemes"];
+
 export function CramSheetWidget({ userId }: { userId: string }) {
   const storageKey = `instantka_cram_sheet_${userId || "guest"}`;
   const [facts, setFacts] = useState<CramFact[]>(DEFAULT_FACTS);
   const [newText, setNewText] = useState("");
   const [newTag, setNewTag] = useState("Polity");
-  const [onlyStarred, setOnlyStarred] = useState(false);
+  const [filter, setFilter] = useState<string>("all");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -83,99 +87,144 @@ export function CramSheetWidget({ userId }: { userId: string }) {
     persist(facts.filter((f) => f.id !== id));
   };
 
-  const visible = onlyStarred ? facts.filter((f) => f.starred) : facts;
+  const visible = facts.filter((f) => {
+    if (filter === "starred") return f.starred;
+    if (filter === "all") return true;
+    return f.tag === filter;
+  });
+
+  const handleCopyAll = () => {
+    const text = visible.map((f) => `[${f.tag}] ${f.text}`).join("\n");
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
 
   return (
-    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.04] dark:border-white/[0.07] shadow-[0_10px_40px_-15px_rgba(15,23,42,0.08)] p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-[#181A1F] dark:text-white flex items-center gap-2">
-            <BookmarkCheck className="h-4 w-4 text-amber-500" /> Exam-Eve Cram Sheet
-          </h2>
-          <p className="text-[11px] text-slate-400">Star tricky dates, articles &amp; facts for last-night revision</p>
+    <SpotlightCard
+      maxTilt={3}
+      className="h-full rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.09)] p-6"
+    >
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white flex items-center gap-2">
+              <span className="h-7 w-7 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
+                <BookmarkCheck className="h-4 w-4" />
+              </span>
+              Exam-Eve Cram Sheet
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Your personal 1-page vault of tricky dates, articles &amp; hooks
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyAll}
+            title="Copy Cram Sheet to clipboard"
+            className="inline-flex items-center gap-1 rounded-full bg-[#F2F3F7] dark:bg-white/10 hover:bg-[#141B5E] hover:text-white px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+            {copied ? "Copied!" : "Copy Sheet"}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setOnlyStarred((v) => !v)}
-          className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-            onlyStarred
-              ? "bg-amber-400 text-[#181A1F]"
-              : "bg-[#F2F3F7] dark:bg-white/10 text-slate-600 dark:text-slate-300"
-          }`}
-        >
-          ★ Starred ({facts.filter((f) => f.starred).length})
-        </button>
-      </div>
 
-      <form onSubmit={addFact} className="flex flex-col sm:flex-row gap-2">
-        <select
-          value={newTag}
-          onChange={(e) => setNewTag(e.target.value)}
-          className="h-9 px-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-xs font-semibold shrink-0"
-        >
-          <option value="Polity">Polity</option>
-          <option value="Economy">Economy</option>
-          <option value="Sci-Tech">Sci-Tech</option>
-          <option value="Awards">Awards</option>
-          <option value="Summits">Summits</option>
-          <option value="Schemes">Schemes</option>
-        </select>
-        <input
-          type="text"
-          value={newText}
-          onChange={(e) => setNewText(e.target.value)}
-          placeholder="Add a tricky fact, date, or scheme to revise before exam..."
-          className="flex-1 h-9 px-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-xs focus:outline-none focus:border-blue-500"
-        />
-        <button
-          type="submit"
-          className="inline-flex items-center justify-center gap-1 h-9 px-4 rounded-xl bg-[#181A1F] dark:bg-blue-600 text-white text-xs font-semibold hover:bg-blue-600 transition-colors cursor-pointer shrink-0"
-        >
-          <Plus className="h-3.5 w-3.5" /> Save
-        </button>
-      </form>
+        {/* Filter Chips */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {[
+            { id: "all", label: `All (${facts.length})` },
+            { id: "starred", label: `★ Starred (${facts.filter((f) => f.starred).length})` },
+            ...TOPIC_TAGS.slice(0, 3).map((t) => ({ id: t, label: t })),
+          ].map((chip) => {
+            const active = filter === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => setFilter(chip.id)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  active
+                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
+                    : "bg-[#F6F7FA] dark:bg-white/[0.05] text-slate-500 dark:text-slate-300 hover:bg-slate-200/70"
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-        {visible.length === 0 ? (
-          <p className="text-xs text-slate-400 py-4 text-center">No starred facts yet.</p>
-        ) : (
-          visible.map((f) => (
-            <div
-              key={f.id}
-              className="rounded-2xl bg-[#F8F9FB] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] px-3.5 py-2.5 flex items-start justify-between gap-3"
-            >
-              <div className="space-y-1 min-w-0">
-                <span className="inline-block rounded-full bg-blue-600/10 text-blue-700 dark:text-blue-300 px-2 py-0.5 text-[10px] font-bold">
-                  {f.tag}
-                </span>
-                <p className="text-xs text-[#181A1F] dark:text-slate-200 leading-relaxed">
-                  {f.text}
-                </p>
+        <form onSubmit={addFact} className="flex flex-col sm:flex-row gap-2">
+          <select
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            className="h-9 px-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs font-semibold shrink-0"
+          >
+            {TOPIC_TAGS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            value={newText}
+            onChange={(e) => setNewText(e.target.value)}
+            placeholder="Add a date, article, or scheme..."
+            className="flex-1 h-9 px-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs focus:outline-none focus:border-[#2563EB]"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center gap-1 h-9 px-3.5 rounded-xl bg-[#141B5E] dark:bg-[#2563EB] text-white text-xs font-bold hover:bg-[#2563EB] transition-colors cursor-pointer shrink-0"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add
+          </button>
+        </form>
+
+        <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+          {visible.length === 0 ? (
+            <p className="text-xs text-slate-400 py-5 text-center">
+              No matching facts in this filter yet.
+            </p>
+          ) : (
+            visible.map((f) => (
+              <div
+                key={f.id}
+                className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] px-3.5 py-2.5 flex items-start justify-between gap-2.5 hover:border-[#2563EB]/30 transition-colors"
+              >
+                <div className="space-y-1 min-w-0">
+                  <span className="inline-block rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:text-blue-300 px-2 py-0.5 text-[10px] font-bold">
+                    {f.tag}
+                  </span>
+                  <p className="text-xs text-[#181A1F] dark:text-slate-200 leading-relaxed">
+                    {f.text}
+                  </p>
+                </div>
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleStar(f.id)}
+                    className={`p-1.5 rounded-lg cursor-pointer transition-transform hover:scale-110 ${
+                      f.starred ? "text-amber-500" : "text-slate-400 hover:text-amber-500"
+                    }`}
+                    title="Star fact"
+                  >
+                    <Star className={`h-3.5 w-3.5 ${f.starred ? "fill-current" : ""}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeFact(f.id)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 cursor-pointer"
+                    title="Delete fact"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => toggleStar(f.id)}
-                  className={`p-1.5 rounded-lg cursor-pointer ${
-                    f.starred ? "text-amber-500" : "text-slate-400 hover:text-amber-500"
-                  }`}
-                  title="Star fact"
-                >
-                  <Star className={`h-3.5 w-3.5 ${f.starred ? "fill-current" : ""}`} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => removeFact(f.id)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 cursor-pointer"
-                  title="Delete fact"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          ))
-        )}
+            ))
+          )}
+        </div>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }
