@@ -26,6 +26,7 @@ export function Header() {
   const navLinks = [
     { href: "/course", label: "Course", enabled: true },
     { href: "/dashboard", label: "Dashboard", enabled: true },
+    { href: "/blog", label: "Blog", enabled: true },
     { href: "/word-rain", label: "Word Rain", enabled: true },
     { href: "/#buy", label: "Enroll", enabled: true },
   ].filter((item) => item.enabled);

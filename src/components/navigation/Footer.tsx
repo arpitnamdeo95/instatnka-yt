@@ -38,10 +38,9 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-cream/75">
               <li><Link href="/#preview" className="hover:text-gold">Free Preview</Link></li>
               <li><Link href="/course" className="hover:text-gold">Course Player</Link></li>
-              <li><Link href="/practice" className="hover:text-gold">Free Classes</Link></li>
-              {brandConfig.features.flashcards && (
-                <li><Link href="/flashcards" className="hover:text-gold">Flashcards</Link></li>
-              )}
+              <li><Link href="/blog" className="hover:text-gold">Current Affairs Blog</Link></li>
+              <li><Link href="/word-rain" className="hover:text-gold">Word Rain Game</Link></li>
+              <li><Link href="/sitemap.xml" className="hover:text-gold">Sitemap</Link></li>
             </ul>
           </div>
 
