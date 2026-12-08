@@ -50,6 +50,8 @@ export async function GET(
     buyerEmail: buyerProfile?.email || buyerAuth?.user?.email || "",
     courseTitle: brandConfig.course.titleEn,
     totalPaise: purchase.amount_paise,
+    paymentId: purchase.razorpay_payment_id || purchase.id.slice(0, 14),
+    status: purchase.status,
   });
 
   return new NextResponse(html, {
