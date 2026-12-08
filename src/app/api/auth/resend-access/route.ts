@@ -48,15 +48,17 @@ export async function POST(req: NextRequest) {
     const { data } = await admin.auth.admin.generateLink({
       type: "magiclink",
       email,
-      options: {
-        redirectTo: `${appUrl}/auth/callback?next=/dashboard`,
-      },
     });
 
-    if (data?.properties?.action_link) {
+    const hashedToken = data?.properties?.hashed_token;
+    if (hashedToken) {
+      const signInUrl = `${appUrl}/auth/callback?token_hash=${encodeURIComponent(
+        hashedToken
+      )}&type=magiclink&next=%2Fdashboard`;
+
       await getEmailProvider().sendMagicLink({
         to: email,
-        signInUrl: data.properties.action_link,
+        signInUrl,
         context: "resend_access",
       });
     }

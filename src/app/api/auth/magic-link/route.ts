@@ -32,21 +32,24 @@ export async function POST(req: NextRequest) {
   const { data, error } = await admin.auth.admin.generateLink({
     type: "magiclink",
     email,
-    options: {
-      redirectTo: `${appUrl}/auth/callback?next=${encodeURIComponent(nextPath)}`,
-    },
   });
 
-  if (error || !data?.properties?.action_link) {
+  const hashedToken = data?.properties?.hashed_token;
+  if (error || !hashedToken) {
     return NextResponse.json(
       { error: error?.message || "Could not generate login link." },
       { status: 500 }
     );
   }
 
+  // Direct SSR verification URL on instantka.com (avoids #access_token hash fragments and Supabase Site URL mismatch)
+  const signInUrl = `${appUrl}/auth/callback?token_hash=${encodeURIComponent(
+    hashedToken
+  )}&type=magiclink&next=${encodeURIComponent(nextPath)}`;
+
   const sent = await getEmailProvider().sendMagicLink({
     to: email,
-    signInUrl: data.properties.action_link,
+    signInUrl,
     context: "login",
   });
 

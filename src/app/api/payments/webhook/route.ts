@@ -202,11 +202,12 @@ export async function POST(req: NextRequest) {
       const { data: linkData } = await admin.auth.admin.generateLink({
         type: "magiclink",
         email: guestEmail,
-        options: {
-          redirectTo: `${appUrl}/auth/callback?next=/dashboard`,
-        },
       });
-      magicSignInUrl = linkData?.properties?.action_link;
+      if (linkData?.properties?.hashed_token) {
+        magicSignInUrl = `${appUrl}/auth/callback?token_hash=${encodeURIComponent(
+          linkData.properties.hashed_token
+        )}&type=magiclink&next=%2Fdashboard`;
+      }
     } catch {
       // fallback to standard /dashboard link
     }
