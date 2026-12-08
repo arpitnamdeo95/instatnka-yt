@@ -99,6 +99,7 @@ export async function POST(req: NextRequest) {
       currency: "INR",
       receipt: `ika_${Date.now()}`,
       notes: {
+        platform: "instantka",
         user_id: user?.id ?? "",
         course_id: course?.id ?? DEMO_SINGLE_COURSE.id,
         guest_name: parsed.data.guest?.name ?? "",

@@ -75,6 +75,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true });
   }
 
+  // Safely ignore payments from other websites sharing the same client Razorpay account
+  if (notes.platform !== "instantka" && !notes.course_id) {
+    return NextResponse.json({ received: true, ignored: "non_instantka_order" });
+  }
+
   // Idempotency check: if purchase already exists for this paymentId, return 200 immediately
   const { data: existingPurchase } = await admin
     .from("course_purchases")
