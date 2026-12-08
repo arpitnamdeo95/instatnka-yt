@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/queries/course";
+import { getEmailProvider } from "@/lib/email/provider";
 
 /**
- * Daily Access Expiry Reminder Check.
- * Finds active purchases expiring within the next 7 days.
+ * Daily Access Expiry Reminder Job.
+ * Finds active purchases expiring within the next 7 days and sends Resend reminder emails.
  */
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
   }
 
   if (!isSupabaseConfigured()) {
-    return NextResponse.json({ configured: false, expiringCount: 0 });
+    return NextResponse.json({ configured: false, expiringCount: 0, sentCount: 0 });
   }
 
   const admin = createAdminClient();
@@ -28,8 +29,32 @@ export async function GET(req: NextRequest) {
     .gte("expires_at", now.toISOString())
     .lte("expires_at", in7Days);
 
+  let sentCount = 0;
+  const emailProvider = getEmailProvider();
+
+  for (const row of expiring || []) {
+    try {
+      const [{ data: userData }, { data: prof }] = await Promise.all([
+        admin.auth.admin.getUserById(row.user_id),
+        admin.from("profiles").select("full_name").eq("id", row.user_id).maybeSingle(),
+      ]);
+      const to = userData?.user?.email;
+      if (to && row.expires_at) {
+        const res = await emailProvider.sendExpiryReminder({
+          to,
+          studentName: prof?.full_name || "Student",
+          expiresAt: row.expires_at,
+        });
+        if (res.ok) sentCount += 1;
+      }
+    } catch {
+      // continue processing other expiring purchases
+    }
+  }
+
   return NextResponse.json({
     configured: true,
     expiringCount: (expiring || []).length,
+    sentCount,
   });
 }

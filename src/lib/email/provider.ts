@@ -9,11 +9,17 @@ export interface EmailResult {
 }
 
 export interface EmailProvider {
+  sendMagicLink(params: {
+    to: string;
+    signInUrl: string;
+    context?: "login" | "resend_access";
+  }): Promise<EmailResult>;
   sendReceipt(params: {
     to: string;
     studentName: string;
     amountInr: number;
     paymentId: string;
+    magicSignInUrl?: string;
   }): Promise<EmailResult>;
   sendRefundConfirmation(params: {
     to: string;
@@ -39,28 +45,28 @@ function getFromAddress() {
 
 function wrapEmailLayout(title: string, bodyHtml: string, cta?: { label: string; href: string }) {
   return `
-  <div style="background:#FFFEF7;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#142341;">
-    <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(20,35,65,0.12);border-radius:16px;overflow:hidden;">
-      <div style="background:linear-gradient(135deg,#142341,#0B1528);padding:24px 28px;color:#FFFFFF;">
+  <div style="background:#F2F3F7;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#181A1F;">
+    <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(24,26,31,0.08);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,0.06);">
+      <div style="background:linear-gradient(135deg,#181A1F,#1D4ED8);padding:26px 28px;color:#FFFFFF;">
         <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">
-          ${brandConfig.logoText}<span style="color:#F5B041;">${brandConfig.logoMark}</span>
+          ${brandConfig.logoText}<span style="color:#C9F269;">${brandConfig.logoMark}</span>
         </div>
         <h1 style="margin:10px 0 0;font-size:22px;line-height:1.3;color:#FFFFFF;">${title}</h1>
       </div>
-      <div style="padding:28px;font-size:15px;line-height:1.65;color:#24344D;">
+      <div style="padding:28px;font-size:15px;line-height:1.65;color:#334155;">
         ${bodyHtml}
         ${
           cta
             ? `<div style="margin-top:24px;">
-                <a href="${cta.href}" style="display:inline-block;background:#E85D3F;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 24px;border-radius:999px;font-size:14px;">
+                <a href="${cta.href}" style="display:inline-block;background:#2563EB;color:#FFFFFF;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px;font-size:14px;">
                   ${cta.label} →
                 </a>
               </div>`
             : ""
         }
       </div>
-      <div style="padding:18px 28px;background:#F7F5EE;border-top:1px solid rgba(20,35,65,0.08);font-size:12px;color:#64748B;">
-        ${brandConfig.name} • Need help? Reply to ${brandConfig.supportEmail}
+      <div style="padding:18px 28px;background:#F8F9FB;border-top:1px solid rgba(24,26,31,0.06);font-size:12px;color:#64748B;">
+        ${brandConfig.name} • https://instantka.com • Support: ${brandConfig.supportEmail}
       </div>
     </div>
   </div>`;
@@ -96,29 +102,65 @@ class ResendEmailProvider implements EmailProvider {
     }
   }
 
+  async sendMagicLink({
+    to,
+    signInUrl,
+    context = "login",
+  }: {
+    to: string;
+    signInUrl: string;
+    context?: "login" | "resend_access";
+  }) {
+    const isRecovery = context === "resend_access";
+    const html = wrapEmailLayout(
+      isRecovery ? "Your Fresh Course Access Link" : "Your InstantKA Sign-In Link",
+      `<p>Hi there,</p>
+       <p>${
+         isRecovery
+           ? `Here is your fresh one-click access link for <strong>${brandConfig.name}</strong>.`
+           : `Click the button below to sign in securely to your <strong>${brandConfig.name}</strong> account.`
+       }</p>
+       <p style="font-size:13px;color:#64748B;">This link works once and expires shortly for your security. If you didn't request this email, you can safely ignore it.</p>`,
+      { label: isRecovery ? "Access My Course Now" : "Sign In to InstantKA", href: signInUrl }
+    );
+
+    return this.send(
+      to,
+      isRecovery
+        ? `${brandConfig.name} — Your Course Access Link`
+        : `${brandConfig.name} — Sign In Link`,
+      html
+    );
+  }
+
   async sendReceipt({
     to,
     studentName,
     amountInr,
     paymentId,
+    magicSignInUrl,
   }: {
     to: string;
     studentName: string;
     amountInr: number;
     paymentId: string;
+    magicSignInUrl?: string;
   }) {
     const appUrl = getAppUrl();
     const html = wrapEmailLayout(
       "Your Course Access is Unlocked!",
       `<p>Hi <strong>${studentName}</strong>,</p>
        <p>Thank you for enrolling in <strong>${brandConfig.name} — 2026 Current Affairs Year-End Course</strong>!</p>
-       <div style="background:#FFFEF7;border:1px solid rgba(20,35,65,0.12);border-radius:12px;padding:14px 16px;margin:16px 0;">
+       <div style="background:#F8F9FB;border:1px solid rgba(24,26,31,0.08);border-radius:14px;padding:14px 16px;margin:16px 0;">
          <div><strong>Amount Paid:</strong> ₹${amountInr}</div>
          <div><strong>Payment ID:</strong> <code>${paymentId}</code></div>
-         <div><strong>Login Email:</strong> ${to}</div>
+         <div><strong>Account Email:</strong> ${to}</div>
        </div>
-       <p>Sign in anytime with <strong>${to}</strong> to watch all lessons, read the slide e-books, and download your GST invoice.</p>`,
-      { label: "Open My Course Dashboard", href: `${appUrl}/dashboard` }
+       <p>Click the button below to enter your course dashboard immediately—all HD lessons, Slide E-Books, and your GST invoice are ready.</p>`,
+      {
+        label: "Open My Course Dashboard",
+        href: magicSignInUrl || `${appUrl}/dashboard`,
+      }
     );
 
     return this.send(
@@ -179,12 +221,12 @@ class ResendEmailProvider implements EmailProvider {
     const appUrl = getAppUrl();
     const html = wrapEmailLayout(
       "Resend Email is Connected!",
-      `<p>Your <strong>${brandConfig.name}</strong> platform is successfully connected to <strong>Resend</strong>.</p>
-       <p>Automated payment receipts, refund confirmations, and course expiry reminders are ready to send.</p>`,
+      `<p>Your <strong>${brandConfig.name}</strong> platform is successfully connected to <strong>Resend</strong> via <code>${getFromAddress()}</code>.</p>
+       <p>Automated login magic links, payment receipts, refund confirmations, and course expiry reminders are live.</p>`,
       { label: "Open Admin Console", href: `${appUrl}/admin` }
     );
 
-    return this.send(to, `${brandConfig.name} — Resend Test Email Successful`, html);
+    return this.send(to, `${brandConfig.name} — Resend Email Connected`, html);
   }
 }
 

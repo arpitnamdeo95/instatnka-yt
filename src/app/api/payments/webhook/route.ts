@@ -194,13 +194,29 @@ export async function POST(req: NextRequest) {
     utm_content: notes.utm_content || null,
   });
 
-  // Send receipt & access email
+  // Send receipt & instant 1-click magic sign-in access email via Resend
   if (guestEmail) {
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://instantka.com").replace(/\/$/, "");
+    let magicSignInUrl: string | undefined;
+    try {
+      const { data: linkData } = await admin.auth.admin.generateLink({
+        type: "magiclink",
+        email: guestEmail,
+        options: {
+          redirectTo: `${appUrl}/auth/callback?next=/dashboard`,
+        },
+      });
+      magicSignInUrl = linkData?.properties?.action_link;
+    } catch {
+      // fallback to standard /dashboard link
+    }
+
     await getEmailProvider().sendReceipt({
       to: guestEmail,
       studentName: guestName,
       amountInr: Math.round(amountPaise / 100),
       paymentId,
+      magicSignInUrl,
     });
   }
 

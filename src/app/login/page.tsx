@@ -59,18 +59,24 @@ function LoginFormInner() {
     const supabase = createClient();
 
     if (mode === "magic") {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: {
-          emailRedirectTo: `${brandConfig.domain}/auth/callback?next=${encodeURIComponent(nextPath)}`,
-        },
-      });
-      setLoading(false);
-      if (error) {
+      try {
+        const res = await fetch("/api/auth/magic-link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), next: nextPath }),
+        });
+        const d = await res.json();
+        setLoading(false);
+        if (!res.ok) {
+          setIsError(true);
+          setStatusMsg(d.error || "Could not send login link.");
+        } else {
+          setStatusMsg("Magic login link sent from noreply@instantka.com! Check your inbox.");
+        }
+      } catch {
+        setLoading(false);
         setIsError(true);
-        setStatusMsg(error.message);
-      } else {
-        setStatusMsg("Magic login link sent! Check your email inbox.");
+        setStatusMsg("Network error sending login link.");
       }
       return;
     }

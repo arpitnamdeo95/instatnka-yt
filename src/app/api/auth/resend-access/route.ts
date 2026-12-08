@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/queries/course";
+import { getEmailProvider } from "@/lib/email/provider";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({
       ok: true,
-      message: "If an account exists, a login link has been sent (demo mode).",
+      message: "If an account exists, a login link has been sent.",
     });
   }
 
@@ -31,26 +32,38 @@ export async function POST(req: NextRequest) {
   if (!email) {
     const { data: prof } = await admin
       .from("profiles")
-      .select("email")
+      .select("id")
       .ilike("phone", `%${value.slice(-10)}%`)
       .limit(1)
-      .single();
-    email = prof?.email || null;
+      .maybeSingle();
+
+    if (prof?.id) {
+      const { data: authUser } = await admin.auth.admin.getUserById(prof.id);
+      email = authUser?.user?.email || null;
+    }
   }
 
   if (email) {
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://instantka.com").replace(/\/$/, "");
-    await admin.auth.admin.generateLink({
+    const { data } = await admin.auth.admin.generateLink({
       type: "magiclink",
       email,
       options: {
-        redirectTo: `${appUrl}/auth/callback?next=/course`,
+        redirectTo: `${appUrl}/auth/callback?next=/dashboard`,
       },
     });
+
+    if (data?.properties?.action_link) {
+      await getEmailProvider().sendMagicLink({
+        to: email,
+        signInUrl: data.properties.action_link,
+        context: "resend_access",
+      });
+    }
   }
 
   return NextResponse.json({
     ok: true,
-    message: "If a matching purchase exists, a fresh access link has been sent to your email.",
+    message: "If a matching account exists, a fresh access link has been sent to your email.",
   });
 }
