@@ -1,9 +1,20 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { X, ShieldCheck, Tag, ExternalLink, Smartphone } from "lucide-react";
+import {
+  X,
+  ShieldCheck,
+  Tag,
+  ExternalLink,
+  Smartphone,
+  Lock,
+  ArrowRight,
+  CheckCircle2,
+} from "lucide-react";
 import { brandConfig } from "@/config/brand";
+import { useAuth } from "@/lib/auth-context";
 import { captureAndGetUtm, trackMetaEvent } from "@/lib/meta";
 import { Button } from "@/components/ui/Button";
 
@@ -38,9 +49,9 @@ export function CheckoutModal({
   originalPriceInr,
 }: CheckoutModalProps) {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [coupon, setCoupon] = useState("");
   const [discountInr, setDiscountInr] = useState(0);
   const [couponMsg, setCouponMsg] = useState("");
@@ -56,13 +67,17 @@ export function CheckoutModal({
           setIsInAppBrowser(true);
         }
       }
+      if (user?.name) {
+        setName((prev) => prev || user.name);
+      }
     });
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [user]);
 
   if (!open) return null;
 
   const finalPrice = Math.max(1, priceInr - discountInr);
+  const userEmail = user?.email || "";
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,11 +102,17 @@ export function CheckoutModal({
     }
   };
 
-  const handleGuestCheckout = async (e: React.FormEvent) => {
+  const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!name.trim() || phone.trim().length < 10 || !email.includes("@")) {
-      setError("Please enter your full name, valid 10-digit phone, and email.");
+
+    if (!user || !userEmail) {
+      router.push("/login?next=%2Fdashboard%3Fbuy%3D1");
+      return;
+    }
+
+    if (!name.trim() || phone.trim().length < 10) {
+      setError("Please enter your full name and a valid 10-digit WhatsApp/mobile number.");
       return;
     }
 
@@ -103,54 +124,55 @@ export function CheckoutModal({
       await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, email, utm }),
+        body: JSON.stringify({ name, phone, email: userEmail, utm }),
       }).catch(() => {});
 
       await trackMetaEvent({
         eventName: "Lead",
-        email,
+        email: userEmail,
         phone,
         valueInr: finalPrice,
       });
 
       await trackMetaEvent({
         eventName: "InitiateCheckout",
-        email,
+        email: userEmail,
         phone,
         valueInr: finalPrice,
       });
 
-      // 2. Create Razorpay Order
+      // 2. Create real authenticated Razorpay Order
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           couponCode: discountInr > 0 ? coupon.trim().toUpperCase() : undefined,
-          guest: { name, phone, email },
+          guest: { name: name.trim(), phone: phone.trim(), email: userEmail },
           utm,
         }),
       });
 
       const orderData = await orderRes.json();
 
-      // Demo mode fallback if Razorpay keys aren't configured yet
-      if (!orderRes.ok && orderRes.status === 503) {
+      if (orderRes.status === 401) {
+        setLoading(false);
         onClose();
-        router.push(
-          `/checkout/success?demo=1&email=${encodeURIComponent(email)}&amount=${finalPrice}`
-        );
+        router.push("/login?next=%2Fdashboard%3Fbuy%3D1");
         return;
       }
 
-      if (!orderRes.ok) {
-        setError(orderData.error || "Unable to start payment.");
+      if (!orderRes.ok || !orderData.orderId || !orderData.keyId) {
+        setError(
+          orderData.error ||
+            "Payment gateway is unavailable right now. Please try again in a moment."
+        );
         setLoading(false);
         return;
       }
 
       const loaded = await loadRazorpay();
       if (!loaded || !window.Razorpay) {
-        setError("Razorpay failed to load. Try opening in Chrome.");
+        setError("Razorpay checkout failed to load. Please refresh or open in Chrome.");
         setLoading(false);
         return;
       }
@@ -158,38 +180,65 @@ export function CheckoutModal({
       const rzp = new window.Razorpay({
         key: orderData.keyId,
         amount: orderData.amount,
-        currency: "INR",
+        currency: orderData.currency || "INR",
         name: brandConfig.name,
         description: brandConfig.course.titleEn,
         order_id: orderData.orderId,
-        prefill: { name, email, contact: phone },
-        theme: { color: brandConfig.colors.forest },
-        handler: () => {
+        prefill: {
+          name: name.trim(),
+          email: userEmail,
+          contact: phone.trim(),
+        },
+        theme: {
+          color: "#2563EB",
+        },
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+        }) => {
+          await trackMetaEvent({
+            eventName: "Purchase",
+            email: userEmail,
+            phone,
+            valueInr: finalPrice,
+            eventId: response.razorpay_payment_id,
+          });
           onClose();
           router.push(
-            `/checkout/success?order_id=${orderData.orderId}&email=${encodeURIComponent(email)}&amount=${finalPrice}`
+            `/checkout/success?payment_id=${encodeURIComponent(
+              response.razorpay_payment_id
+            )}&email=${encodeURIComponent(userEmail)}&amount=${finalPrice}`
           );
         },
         modal: {
-          ondismiss: () => setLoading(false),
+          ondismiss: () => {
+            setLoading(false);
+          },
         },
       });
+
       rzp.open();
     } catch {
-      setError("Checkout error. Please try again.");
+      setError("Network error while starting payment. Please try again.");
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-forest/70 backdrop-blur-xs p-0 sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-cream-2 border-2 border-forest p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-start justify-between gap-2">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkout-modal-title"
+    >
+      <div className="w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-[#181A1F] via-[#1E2942] to-[#1D4ED8] text-white px-6 py-5 flex items-center justify-between">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-terracotta font-bold">
-              Instant Course Access
+            <p className="text-[11px] font-mono uppercase tracking-wider text-[#C9F269] font-bold">
+              {brandConfig.name} • Secure Razorpay Checkout
             </p>
-            <h2 className="font-serif text-2xl text-forest">
+            <h2 id="checkout-modal-title" className="font-serif text-xl font-bold mt-0.5">
               {brandConfig.course.titleEn}
             </h2>
           </div>
@@ -197,113 +246,178 @@ export function CheckoutModal({
             type="button"
             onClick={onClose}
             aria-label="Close checkout"
-            className="p-1.5 rounded-full hover:bg-sand text-forest cursor-pointer"
+            className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer transition-colors"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {isInAppBrowser && (
-          <div className="rounded-xl bg-gold/20 border border-gold p-3 text-xs text-forest flex items-start gap-2">
-            <Smartphone className="h-4 w-4 text-terracotta shrink-0 mt-0.5" />
+        <div className="p-6 space-y-5">
+          {/* Price Summary */}
+          <div className="rounded-2xl bg-[#F2F3F7] dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.08] p-4 flex items-center justify-between">
             <div>
-              <strong>Instagram / Facebook Browser Detected:</strong> If UPI app switching does not open automatically, tap the <strong>⋮ menu</strong> and select <strong>Open in Chrome</strong>.
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                1-Year Full Access + Slide E-Book
+              </p>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-2xl font-bold text-[#181A1F] dark:text-white">
+                  ₹{finalPrice}
+                </span>
+                {originalPriceInr > finalPrice && (
+                  <span className="text-xs text-slate-400 line-through">
+                    ₹{originalPriceInr}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-
-        <div className="flex items-baseline justify-between rounded-2xl bg-sand/70 px-4 py-3">
-          <span className="text-sm font-semibold text-forest">Total Payable</span>
-          <div className="flex items-baseline gap-2">
-            <span className="font-serif text-2xl text-forest">₹{finalPrice}</span>
-            <span className="text-xs text-muted line-through">₹{originalPriceInr}</span>
-          </div>
-        </div>
-
-        <form onSubmit={handleGuestCheckout} className="space-y-3">
-          <div>
-            <label className="block text-xs font-semibold text-forest mb-1">Full Name</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Rahul Menon"
-              className="w-full h-11 px-3.5 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-forest mb-1">
-              WhatsApp / Phone Number
-            </label>
-            <input
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="10-digit mobile number"
-              className="w-full h-11 px-3.5 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-forest mb-1">
-              Email (for login &amp; receipt)
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full h-11 px-3.5 rounded-xl border border-forest/20 bg-cream text-sm text-ink"
-            />
+            <span className="rounded-full bg-[#C9F269] text-[#181A1F] px-3 py-1 text-[11px] font-bold">
+              GST Included
+            </span>
           </div>
 
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Tag className="h-4 w-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={coupon}
-                onChange={(e) => setCoupon(e.target.value)}
-                placeholder="Coupon code (try SSC50)"
-                className="w-full h-10 pl-9 pr-3 rounded-xl border border-forest/20 bg-cream text-xs text-ink"
-              />
+          {/* Auth Gate: Require Login Before Payment */}
+          {authLoading ? (
+            <div className="py-8 text-center text-sm text-slate-500">
+              Checking your account session...
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={handleApplyCoupon}>
-              Apply
-            </Button>
-          </div>
-          {couponMsg && (
-            <p className="text-xs font-semibold text-peacock">{couponMsg}</p>
+          ) : !user ? (
+            <div className="space-y-4 text-center py-2">
+              <div className="h-12 w-12 rounded-2xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center mx-auto">
+                <Lock className="h-6 w-6" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-bold text-[#181A1F] dark:text-white">
+                  Sign In Required to Enroll
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Please sign in first so your course access, 3D progress dashboard, and GST invoice are permanently linked to your account.
+                </p>
+              </div>
+
+              <Link
+                href="/login?next=%2Fdashboard%3Fbuy%3D1"
+                onClick={onClose}
+                className="block"
+              >
+                <Button variant="primary" size="lg" className="w-full">
+                  Sign In / Create Account to Pay <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+
+              <p className="text-[11px] text-slate-400">
+                Takes 10 seconds with Google or Email Magic Link — you&apos;ll return straight to Razorpay checkout.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Logged-in Account Badge */}
+              <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-semibold text-emerald-800 dark:text-emerald-300">
+                    Signed in as {userEmail}
+                  </p>
+                  <p className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
+                    Course unlocks instantly on this account after payment
+                  </p>
+                </div>
+              </div>
+
+              {isInAppBrowser && (
+                <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                  <Smartphone className="h-4 w-4 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">Tip for Instagram / Facebook App:</p>
+                    <p className="mt-0.5">
+                      If UPI apps don&apos;t open automatically, tap the top-right menu and choose{" "}
+                      <strong>Open in Chrome / Safari</strong>.
+                    </p>
+                    <a
+                      href={typeof window !== "undefined" ? window.location.href : "https://instantka.com"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-bold underline mt-1"
+                    >
+                      Open in External Browser <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {/* Coupon Form */}
+              <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                <div className="relative flex-1">
+                  <Tag className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={coupon}
+                    onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+                    placeholder="Coupon code (optional)"
+                    className="w-full h-10 pl-8 pr-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-xs font-mono uppercase focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <Button type="submit" variant="outline" size="sm">
+                  Apply
+                </Button>
+              </form>
+              {couponMsg && (
+                <p className="text-xs font-semibold text-[#2563EB] -mt-3">{couponMsg}</p>
+              )}
+
+              {/* Authenticated Checkout Form */}
+              <form onSubmit={handleCheckout} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your full name"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-sm focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    WhatsApp / Mobile Number
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="10-digit mobile number"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-sm focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                {error && (
+                  <p className="rounded-xl bg-red-500/10 border border-red-500/25 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+                    {error}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
+                  isLoading={loading}
+                >
+                  Pay ₹{finalPrice} via Razorpay <ArrowRight className="h-4 w-4" />
+                </Button>
+
+                <p className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                  100% Secure UPI, Cards &amp; NetBanking powered by Razorpay
+                </p>
+              </form>
+            </>
           )}
-
-          {error && (
-            <p className="rounded-xl bg-red-50 border border-red-200 p-2.5 text-xs text-red-700">
-              {error}
-            </p>
-          )}
-
-          <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={loading}>
-            Pay ₹{finalPrice} via UPI / Card
-          </Button>
-        </form>
-
-        <div className="flex items-center justify-center gap-2 text-[11px] text-muted">
-          <ShieldCheck className="h-4 w-4 text-peacock" />
-          <span>Secured by Razorpay • Instant Account &amp; Access</span>
         </div>
-
-        <a
-          href={`https://wa.me/${brandConfig.supportWhatsapp}?text=${encodeURIComponent(
-            `Hi, I need help enrolling in ${brandConfig.course.titleEn}`
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-1.5 text-xs font-semibold text-peacock hover:underline"
-        >
-          Need help paying? Chat on WhatsApp <ExternalLink className="h-3 w-3" />
-        </a>
       </div>
     </div>
   );

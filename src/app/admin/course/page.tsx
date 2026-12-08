@@ -74,8 +74,9 @@ export default function AdminCoursePage() {
         sequentialUnlock: course.sequentialUnlock,
       }),
     });
+    const d = await res.json().catch(() => ({}));
     setSavingCourse(false);
-    flashMsg(res.ok ? "Course settings saved to Supabase!" : "Failed to save settings.");
+    flashMsg(res.ok ? "Course settings saved to Supabase!" : d.error || "Failed to save settings.");
   };
 
   const handleAddChapter = async (e: React.FormEvent) => {

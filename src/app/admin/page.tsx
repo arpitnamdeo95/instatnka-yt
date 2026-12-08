@@ -72,7 +72,7 @@ export default function AdminOverviewPage() {
         setRecentPayments((d.payments || []).slice(0, 5));
         setRecentLeads(d.recentLeads || []);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   };
 
@@ -208,8 +208,8 @@ export default function AdminOverviewPage() {
                   counts.leads > 0
                     ? Math.min(100, Math.round((counts.purchases / counts.leads) * 100))
                     : counts.purchases > 0
-                    ? 100
-                    : 0,
+                      ? 100
+                      : 0,
                 bar: "from-emerald-500 to-teal-500",
               },
               {
@@ -218,9 +218,9 @@ export default function AdminOverviewPage() {
                 pct:
                   counts.students > 0
                     ? Math.min(
-                        100,
-                        Math.round((counts.completedParts / Math.max(1, counts.students * 6)) * 100)
-                      )
+                      100,
+                      Math.round((counts.completedParts / Math.max(1, counts.students * 6)) * 100)
+                    )
                     : 0,
                 bar: "from-fuchsia-500 to-purple-500",
               },

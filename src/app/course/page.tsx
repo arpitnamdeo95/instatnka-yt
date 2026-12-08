@@ -17,6 +17,7 @@ import {
 import type { SingleCourseData } from "@/lib/course-data";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 type LessonFilter = "all" | "remaining" | "completed";
 
@@ -30,6 +31,7 @@ export default function CourseOverviewPage() {
   const [watchedPctMap, setWatchedPctMap] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState<LessonFilter>("all");
   const [search, setSearch] = useState("");
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/course/catalog")
@@ -153,15 +155,14 @@ export default function CourseOverviewPage() {
               </Link>
             )}
             {!hasPurchased && (
-              <Link href="/#buy">
-                <Button
-                  variant="outline"
-                  size="md"
-                  className="border-white/25 text-white hover:bg-white/10 hover:text-white"
-                >
-                  Unlock Full Course • ₹{course.priceInr}
-                </Button>
-              </Link>
+              <Button
+                variant="outline"
+                size="md"
+                onClick={() => setCheckoutOpen(true)}
+                className="border-white/25 text-white hover:bg-white/10 hover:text-white"
+              >
+                Unlock Full Course • ₹{course.priceInr}
+              </Button>
             )}
           </div>
         </div>
@@ -303,9 +304,13 @@ export default function CourseOverviewPage() {
                           </div>
 
                           {isLocked ? (
-                            <Link href="/#buy">
+                            <button
+                              type="button"
+                              onClick={() => setCheckoutOpen(true)}
+                              className="cursor-pointer"
+                            >
                               <Badge variant="amber">Unlock Course</Badge>
-                            </Link>
+                            </button>
                           ) : (
                             <Link href={`/course/${pt.id}`}>
                               <Button variant={isDone ? "outline" : "primary"} size="sm">
@@ -323,6 +328,12 @@ export default function CourseOverviewPage() {
           })}
         </div>
       </div>
+      <CheckoutModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        priceInr={course.priceInr}
+        originalPriceInr={course.originalPriceInr}
+      />
     </div>
   );
 }

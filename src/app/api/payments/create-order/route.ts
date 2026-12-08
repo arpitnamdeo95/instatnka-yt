@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       supabaseUrl.includes("placeholder")
     ) {
       return NextResponse.json(
-        { error: "Payment gateway running in demo mode" },
+        { error: "Razorpay payment gateway is not configured on this server yet." },
         { status: 503 }
       );
     }
@@ -53,9 +53,10 @@ export async function POST(req: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user && !parsed.data.guest) {
+    // Strictly require authenticated user before creating any payment order
+    if (!user) {
       return NextResponse.json(
-        { error: "Guest details or login required" },
+        { error: "Please sign in to your account before making a payment." },
         { status: 401 }
       );
     }

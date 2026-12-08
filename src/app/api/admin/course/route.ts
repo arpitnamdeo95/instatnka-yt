@@ -90,8 +90,8 @@ export async function PATCH(req: NextRequest) {
     updatePayload.title_ml = title.trim();
   }
   if (typeof subtitle === "string" && subtitle.trim()) {
-    updatePayload.subtitle_en = subtitle.trim();
-    updatePayload.subtitle_ml = subtitle.trim();
+    updatePayload.description_en = subtitle.trim();
+    updatePayload.description_ml = subtitle.trim();
   }
 
   const { error } = await admin.from("courses").update(updatePayload).eq("id", courseId);

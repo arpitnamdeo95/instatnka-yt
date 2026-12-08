@@ -38,6 +38,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { StarLadder } from "@/components/ui/StarLadder";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import { RadarMastery3D, type RadarAxis } from "@/components/dashboard/RadarMastery3D";
+import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 type DashboardTab = "overview" | "curriculum" | "notes" | "progress" | "account";
 
@@ -89,6 +90,20 @@ export default function DashboardPage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [aiOpen, setAiOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  // Auto-open Razorpay Checkout if redirected from /login?next=/dashboard?buy=1
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("buy") === "1") {
+          setCheckoutOpen(true);
+        }
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   // Note editing state
   const [editingPartId, setEditingPartId] = useState("");
@@ -883,11 +898,13 @@ export default function DashboardPage() {
 
                                 <div className="shrink-0">
                                   {isLocked ? (
-                                    <Link href="/#buy">
-                                      <span className="inline-flex items-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-3 py-1 text-xs font-semibold">
-                                        Unlock
-                                      </span>
-                                    </Link>
+                                    <button
+                                      type="button"
+                                      onClick={() => setCheckoutOpen(true)}
+                                      className="inline-flex items-center rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-3 py-1 text-xs font-semibold cursor-pointer transition-colors"
+                                    >
+                                      Unlock
+                                    </button>
                                   ) : (
                                     <Link
                                       href={`/course/${pt.id}`}
@@ -976,12 +993,13 @@ export default function DashboardPage() {
                               <Download className="h-3.5 w-3.5" /> Invoice
                             </a>
                           ) : (
-                            <Link
-                              href="/#buy"
-                              className="h-10 rounded-2xl bg-[#181A1F] dark:bg-blue-600 text-white text-xs font-semibold flex items-center justify-center hover:bg-blue-600 transition-all"
+                            <button
+                              type="button"
+                              onClick={() => setCheckoutOpen(true)}
+                              className="h-10 rounded-2xl bg-[#181A1F] dark:bg-blue-600 text-white text-xs font-semibold flex items-center justify-center hover:bg-blue-600 transition-all cursor-pointer"
                             >
                               Unlock ₹{course.priceInr}
-                            </Link>
+                            </button>
                           )}
                         </div>
                       </div>
@@ -1063,9 +1081,13 @@ export default function DashboardPage() {
                                 </div>
 
                                 {isLocked ? (
-                                  <Link href="/#buy">
+                                  <button
+                                    type="button"
+                                    onClick={() => setCheckoutOpen(true)}
+                                    className="cursor-pointer"
+                                  >
                                     <Badge variant="amber">Unlock Course</Badge>
-                                  </Link>
+                                  </button>
                                 ) : (
                                   <Link
                                     href={`/course/${pt.id}`}
@@ -1258,11 +1280,16 @@ export default function DashboardPage() {
                         </Button>
                       </a>
                     ) : !hasPurchased ? (
-                      <Link href="/#buy" className="block pt-2">
-                        <Button variant="primary" size="md" className="w-full">
+                      <div className="pt-2">
+                        <Button
+                          variant="primary"
+                          size="md"
+                          className="w-full"
+                          onClick={() => setCheckoutOpen(true)}
+                        >
                           Unlock Full Course • ₹{course.priceInr}
                         </Button>
-                      </Link>
+                      </div>
                     ) : null}
                   </div>
 
@@ -1371,6 +1398,14 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+      )}
+      {course && (
+        <CheckoutModal
+          open={checkoutOpen}
+          onClose={() => setCheckoutOpen(false)}
+          priceInr={course.priceInr}
+          originalPriceInr={course.originalPriceInr}
+        />
       )}
     </div>
   );
