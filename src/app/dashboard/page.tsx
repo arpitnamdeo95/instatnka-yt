@@ -35,6 +35,7 @@ import type { SingleCourseData } from "@/lib/course-data";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { StarLadder } from "@/components/ui/StarLadder";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import { RadarMastery3D, type RadarAxis } from "@/components/dashboard/RadarMastery3D";
@@ -297,11 +298,10 @@ export default function DashboardPage() {
           title={`${brandConfig.name} — Back to Home`}
           className="flex flex-col items-center gap-1 group"
         >
-          <span className="h-11 w-11 rounded-2xl bg-white dark:bg-[#151E32] border border-black/[0.06] dark:border-white/10 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
-            <span className="font-serif font-black text-lg tracking-tighter text-[#181A1F] dark:text-white">
-              {brandConfig.logoMark}
-            </span>
-          </span>
+          <BrandLogo
+            variant="icon"
+            className="h-11 w-11 rounded-2xl shadow-sm group-hover:scale-105 transition-transform"
+          />
           <span className="text-[10px] font-bold tracking-tight text-slate-500 dark:text-slate-400">
             {brandConfig.name}
           </span>
@@ -383,11 +383,8 @@ export default function DashboardPage() {
           <div className="h-16 px-4 sm:px-8 flex items-center justify-between gap-4 max-w-[1440px] mx-auto w-full">
             {/* Search Bar */}
             <div className="flex items-center gap-3 flex-1 max-w-md">
-              <Link
-                href="/"
-                className="md:hidden font-serif font-black text-lg text-[#181A1F] dark:text-white shrink-0"
-              >
-                {brandConfig.logoMark}
+              <Link href="/" className="md:hidden shrink-0">
+                <BrandLogo variant="icon" className="h-9 w-9 rounded-xl" />
               </Link>
               <div className="relative flex-1">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />

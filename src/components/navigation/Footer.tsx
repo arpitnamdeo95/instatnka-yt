@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { brandConfig } from "@/config/brand";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function Footer() {
   const pathname = usePathname();
@@ -21,9 +22,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-3">
-            <Link href="/" className="inline-flex items-baseline gap-1">
-              <span className="font-bold text-2xl text-cream">{brandConfig.logoText}</span>
-              <span className="font-bold text-2xl text-terracotta">{brandConfig.logoMark}</span>
+            <Link href="/" className="inline-flex items-center">
+              <BrandLogo variant="dark" className="h-10 w-auto rounded-xl" />
             </Link>
             <p className="text-sm text-cream/75">
               {brandConfig.course.titleEn} — Crisp 15-20 minute lessons &amp; slide-style e-books.

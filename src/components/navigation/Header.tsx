@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, User, LogOut, Shield, Sparkles } from "lucide-react";
-import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -34,18 +34,8 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full bg-cream/90 backdrop-blur-xl border-b border-forest/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="inline-flex items-center gap-2 select-none group">
-          <span className="h-8 w-8 rounded-xl bg-gradient-to-br from-forest to-[#1E3560] text-gold flex items-center justify-center font-serif font-extrabold text-sm shadow-sm">
-            {brandConfig.logoMark}
-          </span>
-          <span className="inline-flex items-baseline gap-0.5">
-            <span className="font-serif font-bold tracking-tight leading-none text-xl text-forest">
-              {brandConfig.logoText}
-            </span>
-            <span className="font-serif font-extrabold text-terracotta leading-none text-xl">
-              {brandConfig.logoMark}
-            </span>
-          </span>
+        <Link href="/" className="inline-flex items-center select-none group">
+          <BrandLogo variant="auto" className="h-8 sm:h-9 w-auto transition-transform group-hover:scale-[1.02]" />
         </Link>
 
         <nav

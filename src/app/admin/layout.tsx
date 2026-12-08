@@ -18,9 +18,9 @@ import {
   ExternalLink,
   LogOut,
 } from "lucide-react";
-import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const adminLinks = [
   { href: "/admin", label: "Overview", short: "Home", icon: LayoutGrid },
@@ -53,9 +53,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="hidden md:flex md:w-[92px] flex-col items-center justify-between py-5 bg-[#F4F2FA] dark:bg-[#0E0B1A] border-r border-violet-950/[0.07] dark:border-white/[0.07] sticky top-0 h-screen shrink-0 z-30">
         {/* Top-Left Corner Brand Emblem */}
         <Link href="/admin" className="flex flex-col items-center gap-1 group">
-          <span className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#6D28D9] to-[#4F46E5] text-white shadow-[0_8px_20px_-4px_rgba(109,40,217,0.5)] flex items-center justify-center font-serif font-black text-base group-hover:scale-105 transition-transform">
-            {brandConfig.logoMark}
-          </span>
+          <BrandLogo
+            variant="icon"
+            className="h-11 w-11 rounded-2xl shadow-[0_8px_20px_-4px_rgba(109,40,217,0.4)] group-hover:scale-105 transition-transform"
+          />
           <span className="text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
             Admin
           </span>

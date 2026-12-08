@@ -18,6 +18,7 @@ import { brandConfig } from "@/config/brand";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Mascot } from "@/components/ui/Mascot";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 function LoginFormInner() {
   const searchParams = useSearchParams();
@@ -305,14 +306,8 @@ export default function LoginPage() {
           <div className="absolute -left-14 -bottom-14 h-56 w-56 rounded-full bg-terracotta/15 blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-6">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="h-9 w-9 rounded-xl bg-white/10 border border-white/20 text-gold flex items-center justify-center font-serif font-extrabold">
-                {brandConfig.logoMark}
-              </span>
-              <span className="font-serif text-2xl font-bold text-white">
-                {brandConfig.logoText}
-                <span className="text-gold">{brandConfig.logoMark}</span>
-              </span>
+            <Link href="/" className="inline-flex items-center">
+              <BrandLogo variant="dark" className="h-11 w-auto rounded-2xl shadow-md" />
             </Link>
 
             <div className="space-y-3 pt-4">
