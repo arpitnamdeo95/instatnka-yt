@@ -36,13 +36,13 @@ export async function GET(req: NextRequest) {
     try {
       const [{ data: userData }, { data: prof }] = await Promise.all([
         admin.auth.admin.getUserById(row.user_id),
-        admin.from("profiles").select("full_name").eq("id", row.user_id).maybeSingle(),
+        admin.from("profiles").select("name").eq("id", row.user_id).maybeSingle(),
       ]);
       const to = userData?.user?.email;
       if (to && row.expires_at) {
         const res = await emailProvider.sendExpiryReminder({
           to,
-          studentName: prof?.full_name || "Student",
+          studentName: prof?.name || "Student",
           expiresAt: row.expires_at,
         });
         if (res.ok) sentCount += 1;

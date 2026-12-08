@@ -66,7 +66,8 @@ export async function GET(request: Request) {
       const trialEnds = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
       await admin.from("profiles").insert({
         id: user.id,
-        full_name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Student",
+        email: user.email || null,
+        name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Student",
         phone: user.phone || null,
         referral_code: generateReferralCode(user.id),
         referred_by: referredById,

@@ -40,7 +40,7 @@ export async function GET() {
           await Promise.all([
             admin
               .from("profiles")
-              .select("id, full_name, phone, role")
+              .select("id, name, phone, role")
               .eq("id", user.id)
               .single(),
             admin
@@ -64,7 +64,7 @@ export async function GET() {
 
         userProfile = {
           id: user.id,
-          name: profileRow?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Student",
+          name: profileRow?.name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Student",
           email: user.email || "",
           phone: profileRow?.phone || null,
           role: profileRow?.role || "student",

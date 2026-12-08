@@ -67,13 +67,13 @@ export async function POST(req: NextRequest) {
   try {
     const [{ data: userData }, { data: prof }] = await Promise.all([
       admin.auth.admin.getUserById(purchase.user_id),
-      admin.from("profiles").select("full_name").eq("id", purchase.user_id).maybeSingle(),
+      admin.from("profiles").select("name").eq("id", purchase.user_id).maybeSingle(),
     ]);
     const buyerEmail = userData?.user?.email;
     if (buyerEmail) {
       await getEmailProvider().sendRefundConfirmation({
         to: buyerEmail,
-        studentName: prof?.full_name || "Student",
+        studentName: prof?.name || "Student",
         amountInr: Math.round((purchase.amount_paise || 0) / 100),
         paymentId: purchase.razorpay_payment_id || purchase.id,
       });

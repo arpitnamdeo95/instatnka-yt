@@ -36,7 +36,7 @@ export async function GET() {
     await Promise.all([
       admin
         .from("profiles")
-        .select("id, full_name, phone, role, trial_ends_at, created_at")
+        .select("id, name, email, phone, role, trial_ends_at, created_at")
         .order("created_at", { ascending: false })
         .limit(500),
       admin.auth.admin.listUsers({ perPage: 500 }),
@@ -79,8 +79,8 @@ export async function GET() {
 
     return {
       id: prof.id,
-      name: prof.full_name || "Unnamed User",
-      email: emailById.get(prof.id) || "—",
+      name: prof.name || "Unnamed User",
+      email: prof.email || emailById.get(prof.id) || "—",
       phone: prof.phone || "—",
       role: prof.role || "student",
       accessStatus: hasActiveCourse

@@ -39,7 +39,7 @@ export async function GET() {
     { count: couponsCount },
     { count: completedPartsCount },
   ] = await Promise.all([
-    admin.from("profiles").select("id, full_name, phone, role"),
+    admin.from("profiles").select("id, name, phone, role"),
     admin.auth.admin.listUsers({ perPage: 500 }),
     admin
       .from("course_purchases")
@@ -70,16 +70,16 @@ export async function GET() {
     emailById.set(u.id, u.email || "");
   }
 
-  const profileById = new Map<string, { full_name: string | null; phone: string | null }>();
+  const profileById = new Map<string, { name: string | null; phone: string | null }>();
   for (const p of profiles || []) {
-    profileById.set(p.id, { full_name: p.full_name, phone: p.phone });
+    profileById.set(p.id, { name: p.name, phone: p.phone });
   }
 
   const enrichedPayments = (purchases || []).map((p) => {
     const prof = profileById.get(p.user_id);
     return {
       ...p,
-      buyer_name: prof?.full_name || "Student",
+      buyer_name: prof?.name || "Student",
       buyer_email: emailById.get(p.user_id) || "",
       buyer_phone: prof?.phone || "",
     };
@@ -108,7 +108,7 @@ export async function GET() {
   const enrichedSecurityLogs = (securityLogs || []).map((s) => ({
     ...s,
     user_email: s.user_id ? emailById.get(s.user_id) || null : null,
-    user_name: s.user_id ? profileById.get(s.user_id)?.full_name || null : null,
+    user_name: s.user_id ? profileById.get(s.user_id)?.name || null : null,
   }));
 
   return NextResponse.json({
