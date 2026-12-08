@@ -1,11 +1,12 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Mail,
   Lock,
+  User,
   ArrowRight,
   MessageCircle,
   ShieldCheck,
@@ -20,40 +21,71 @@ import { Button } from "@/components/ui/Button";
 import { Mascot } from "@/components/ui/Mascot";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
+type AuthMode = "magic" | "password" | "signup";
+
 function LoginFormInner() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/dashboard";
 
-  const [mode, setMode] = useState<"magic" | "password">("magic");
+  const [mode, setMode] = useState<AuthMode>("magic");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [isError, setIsError] = useState(false);
 
+  // Reset any stuck spinner if user presses browser Back from Google OAuth (bfcache restore)
+  useEffect(() => {
+    const resetLoaders = () => {
+      setGoogleLoading(false);
+      setEmailLoading(false);
+      setPreviewLoading(false);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") resetLoaders();
+    };
+    window.addEventListener("pageshow", resetLoaders);
+    window.addEventListener("focus", resetLoaders);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pageshow", resetLoaders);
+      window.removeEventListener("focus", resetLoaders);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
   const handleGoogleLogin = async () => {
-    setLoading(true);
+    setGoogleLoading(true);
     setIsError(false);
     setStatusMsg("");
-    const supabase = createClient();
-    const callbackUrl = new URL("/auth/callback", brandConfig.domain);
-    callbackUrl.searchParams.set("next", nextPath);
+    try {
+      const supabase = createClient();
+      const callbackUrl = new URL("/auth/callback", brandConfig.domain);
+      callbackUrl.searchParams.set("next", nextPath);
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: callbackUrl.toString() },
-    });
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: callbackUrl.toString() },
+      });
 
-    if (error) {
+      if (error) {
+        setIsError(true);
+        setStatusMsg(error.message);
+        setGoogleLoading(false);
+      }
+    } catch {
       setIsError(true);
-      setStatusMsg(error.message);
-      setLoading(false);
+      setStatusMsg("Could not start Google sign-in. Please try again.");
+      setGoogleLoading(false);
     }
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setEmailLoading(true);
     setIsError(false);
     setStatusMsg("");
 
@@ -67,7 +99,7 @@ function LoginFormInner() {
           body: JSON.stringify({ email: email.trim(), next: nextPath }),
         });
         const d = await res.json();
-        setLoading(false);
+        setEmailLoading(false);
         if (!res.ok) {
           setIsError(true);
           setStatusMsg(d.error || "Could not send login link.");
@@ -75,18 +107,59 @@ function LoginFormInner() {
           setStatusMsg("Magic login link sent from noreply@instantka.com! Check your inbox.");
         }
       } catch {
-        setLoading(false);
+        setEmailLoading(false);
         setIsError(true);
         setStatusMsg("Network error sending login link.");
       }
       return;
     }
 
+    if (mode === "signup") {
+      try {
+        const res = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: fullName.trim(),
+            email: email.trim(),
+            password,
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          setEmailLoading(false);
+          setIsError(true);
+          setStatusMsg(d.error || "Could not create account.");
+          return;
+        }
+
+        // Automatically sign in the newly registered user
+        const { error: signInErr } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        setEmailLoading(false);
+        if (signInErr) {
+          setIsError(false);
+          setStatusMsg("Account created! Please sign in with your email and password.");
+          setMode("password");
+        } else {
+          window.location.assign(nextPath);
+        }
+      } catch {
+        setEmailLoading(false);
+        setIsError(true);
+        setStatusMsg("Network error while creating account.");
+      }
+      return;
+    }
+
+    // mode === "password"
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
-    setLoading(false);
+    setEmailLoading(false);
     if (error) {
       setIsError(true);
       setStatusMsg(error.message);
@@ -99,7 +172,7 @@ function LoginFormInner() {
     setMode("password");
     setEmail("admin@instantka.com");
     setPassword("InstantKA@2026");
-    setLoading(true);
+    setPreviewLoading(true);
     setIsError(false);
     setStatusMsg("");
 
@@ -110,7 +183,7 @@ function LoginFormInner() {
     });
 
     if (error) {
-      setLoading(false);
+      setPreviewLoading(false);
       setIsError(true);
       setStatusMsg(error.message);
     } else {
@@ -119,14 +192,18 @@ function LoginFormInner() {
   };
 
   return (
-    <Card className="p-6 sm:p-8 bg-cream-2 space-y-5 border-forest/15">
+    <Card className="p-6 sm:p-8 bg-cream-2 space-y-5 border-black/[0.08] dark:border-white/10">
       <div className="text-center space-y-2">
         <Badge variant="violet" className="mx-auto">
           <Sparkles className="h-3 w-3" /> {brandConfig.name} Account
         </Badge>
-        <h1 className="font-serif text-3xl font-bold text-forest">Sign In to Continue</h1>
+        <h1 className="font-serif text-3xl font-bold text-[#181A1F] dark:text-white">
+          {mode === "signup" ? "Create Your Account" : "Sign In to Continue"}
+        </h1>
         <p className="text-xs sm:text-sm text-muted">
-          Access your video lessons, slide e-books, and private revision notes.
+          {mode === "signup"
+            ? "Register in seconds to access lessons, slide e-books & checkout."
+            : "Access your video lessons, slide e-books, and private revision notes."}
         </p>
       </div>
 
@@ -135,9 +212,9 @@ function LoginFormInner() {
         type="button"
         variant="outline"
         size="lg"
-        className="w-full bg-white text-forest hover:bg-forest hover:text-white border-forest/20"
+        className="w-full bg-white dark:bg-[#151E32] text-[#181A1F] dark:text-white hover:bg-[#181A1F] hover:text-white dark:hover:bg-[#2563EB] border-black/15 dark:border-white/15"
         onClick={handleGoogleLogin}
-        isLoading={loading}
+        isLoading={googleLoading}
       >
         <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -161,40 +238,59 @@ function LoginFormInner() {
       </Button>
 
       <div className="relative flex items-center justify-center">
-        <span className="border-t border-forest/15 w-full" />
+        <span className="border-t border-black/10 dark:border-white/10 w-full" />
         <span className="bg-cream-2 px-3 text-[11px] font-mono uppercase text-muted shrink-0">
           or use email
         </span>
-        <span className="border-t border-forest/15 w-full" />
+        <span className="border-t border-black/10 dark:border-white/10 w-full" />
       </div>
 
-      {/* Mode Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-sand/70 p-1 text-xs font-semibold">
-        <button
-          type="button"
-          onClick={() => setMode("magic")}
-          className={`rounded-lg py-2 transition-all cursor-pointer ${
-            mode === "magic"
-              ? "bg-forest text-white shadow-xs"
-              : "text-muted hover:text-forest"
-          }`}
-        >
-          Email Magic Link
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("password")}
-          className={`rounded-lg py-2 transition-all cursor-pointer ${
-            mode === "password"
-              ? "bg-forest text-white shadow-xs"
-              : "text-muted hover:text-forest"
-          }`}
-        >
-          Email &amp; Password
-        </button>
+      {/* 3-Mode Switcher (High-Contrast in BOTH Light & Dark Mode) */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-sand dark:bg-[#0B101B] p-1 text-xs font-semibold">
+        {(
+          [
+            { id: "magic", label: "Magic Link" },
+            { id: "password", label: "Sign In" },
+            { id: "signup", label: "Sign Up" },
+          ] as const
+        ).map((tab) => {
+          const active = mode === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setMode(tab.id);
+                setStatusMsg("");
+                setIsError(false);
+              }}
+              className={`rounded-lg py-2 transition-all cursor-pointer ${
+                active
+                  ? "bg-[#181A1F] dark:bg-[#2563EB] text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       <form onSubmit={handleEmailAuth} className="space-y-3">
+        {mode === "signup" && (
+          <div className="relative">
+            <User className="h-4 w-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Your Full Name"
+              className="w-full h-11 pl-10 pr-3 rounded-xl border border-black/15 dark:border-white/15 bg-cream text-sm text-ink focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        )}
+
         <div className="relative">
           <Mail className="h-4 w-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -203,26 +299,37 @@ function LoginFormInner() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink focus:outline-none focus:border-forest"
+            className="w-full h-11 pl-10 pr-3 rounded-xl border border-black/15 dark:border-white/15 bg-cream text-sm text-ink focus:outline-none focus:border-blue-500"
           />
         </div>
 
-        {mode === "password" && (
+        {(mode === "password" || mode === "signup") && (
           <div className="relative">
             <Lock className="h-4 w-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="password"
               required
+              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full h-11 pl-10 pr-3 rounded-xl border border-forest/20 bg-cream text-sm text-ink focus:outline-none focus:border-forest"
+              placeholder={mode === "signup" ? "Create Password (min 6 chars)" : "Password"}
+              className="w-full h-11 pl-10 pr-3 rounded-xl border border-black/15 dark:border-white/15 bg-cream text-sm text-ink focus:outline-none focus:border-blue-500"
             />
           </div>
         )}
 
-        <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={loading}>
-          {mode === "magic" ? "Send Magic Login Link" : "Sign In"}
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="w-full"
+          isLoading={emailLoading}
+        >
+          {mode === "magic"
+            ? "Send Magic Login Link"
+            : mode === "signup"
+            ? "Create Account & Continue"
+            : "Sign In"}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </form>
@@ -231,8 +338,8 @@ function LoginFormInner() {
         <p
           className={`rounded-xl p-3 text-xs font-medium ${
             isError
-              ? "bg-red-500/10 border border-red-500/25 text-red-700"
-              : "bg-peacock/10 border border-peacock/25 text-forest"
+              ? "bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300"
+              : "bg-blue-500/10 border border-blue-500/25 text-blue-800 dark:text-blue-200"
           }`}
         >
           {statusMsg}
@@ -242,12 +349,12 @@ function LoginFormInner() {
       {/* Temporary Preview Account Box (Remove before public ad launch) */}
       <div className="rounded-2xl border border-gold/45 bg-gold/10 p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-forest">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#181A1F] dark:text-white">
             Temporary Preview Login
           </span>
-          <span className="text-[10px] font-semibold text-terracotta">Remove before launch</span>
+          <span className="text-[10px] font-semibold text-[#2563EB]">Remove before launch</span>
         </div>
-        <div className="text-xs font-mono text-forest/90 space-y-0.5">
+        <div className="text-xs font-mono text-slate-700 dark:text-slate-200 space-y-0.5">
           <p>
             Email: <strong>admin@instantka.com</strong>
           </p>
@@ -261,7 +368,7 @@ function LoginFormInner() {
             variant="teal"
             size="sm"
             onClick={() => handleTempPreviewLogin("/dashboard")}
-            isLoading={loading}
+            isLoading={previewLoading}
           >
             Open Dashboard
           </Button>
@@ -270,15 +377,15 @@ function LoginFormInner() {
             variant="outline"
             size="sm"
             onClick={() => handleTempPreviewLogin("/admin")}
-            isLoading={loading}
+            isLoading={previewLoading}
           >
             Open Admin
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-forest/10 text-xs">
-        <Link href="/forgot-access" className="font-semibold text-terracotta hover:underline">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/10 dark:border-white/10 text-xs">
+        <Link href="/forgot-access" className="font-semibold text-[#2563EB] hover:underline">
           Forgot access? Resend link
         </Link>
         <a
@@ -287,7 +394,7 @@ function LoginFormInner() {
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-semibold text-peacock hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
         >
           <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Help
         </a>
@@ -301,9 +408,9 @@ export default function LoginPage() {
     <div className="min-h-screen bg-cream bg-editorial-dots flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Studio Brand Panel */}
-        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between rounded-3xl bg-gradient-to-br from-forest via-[#142341] to-[#0B1528] p-10 text-white shadow-2xl border border-white/10 min-h-[540px] relative overflow-hidden">
+        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between rounded-3xl bg-gradient-to-br from-[#142341] via-[#101B33] to-[#0B1528] p-10 text-white shadow-2xl border border-white/10 min-h-[560px] relative overflow-hidden">
           <div className="absolute -right-14 -top-14 h-56 w-56 rounded-full bg-gold/15 blur-3xl pointer-events-none" />
-          <div className="absolute -left-14 -bottom-14 h-56 w-56 rounded-full bg-terracotta/15 blur-3xl pointer-events-none" />
+          <div className="absolute -left-14 -bottom-14 h-56 w-56 rounded-full bg-blue-500/15 blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-6">
             <Link href="/" className="inline-flex items-center">
@@ -318,7 +425,7 @@ export default function LoginPage() {
                 Crisp 15–20 Min Lessons. Zero Fluff. Instant Revision.
               </h2>
               <p className="text-sm text-white/75 leading-relaxed">
-                Sign in to pick up right where you stopped—your video timestamps, slide e-book pages, and private revision notes sync across your devices.
+                Sign in or create your free account to sync video timestamps, slide e-book pages, private revision notes, and instant GST invoices.
               </p>
             </div>
 
@@ -328,7 +435,7 @@ export default function LoginPage() {
                 <span>HD bite-sized video lessons with resume playback</span>
               </div>
               <div className="flex items-center gap-3 text-sm text-white/90">
-                <BookOpen className="h-5 w-5 text-terracotta shrink-0" />
+                <BookOpen className="h-5 w-5 text-blue-400 shrink-0" />
                 <span>Slide-style mobile e-book paired with every part</span>
               </div>
               <div className="flex items-center gap-3 text-sm text-white/90">
@@ -341,7 +448,7 @@ export default function LoginPage() {
           <div className="relative z-10 pt-8 flex items-center gap-4 border-t border-white/10 mt-8">
             <Mascot mood="happy" className="w-12 h-12 shrink-0" />
             <p className="text-xs text-white/70 leading-relaxed">
-              Bought as a guest? Just enter the same email you used at Razorpay checkout—your course is already unlocked.
+              New here? Click <strong>Sign Up</strong> or <strong>Continue with Google</strong> to create your account in 10 seconds before enrolling.
             </p>
           </div>
         </div>

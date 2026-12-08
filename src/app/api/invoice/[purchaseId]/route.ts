@@ -19,28 +19,35 @@ export async function GET(
   }
 
   const admin = createAdminClient();
-  const { data: purchase } = await admin
-    .from("course_purchases")
-    .select("*")
-    .eq("id", purchaseId)
-    .eq("user_id", user.id)
-    .single();
+  const [{ data: purchase }, { data: callerProfile }] = await Promise.all([
+    admin.from("course_purchases").select("*").eq("id", purchaseId).maybeSingle(),
+    admin.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+  ]);
 
   if (!purchase) {
     return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
   }
 
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("name, email")
-    .eq("id", user.id)
-    .single();
+  const isOwner = purchase.user_id === user.id;
+  const isAdmin = callerProfile?.role === "admin";
+  if (!isOwner && !isAdmin) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const [{ data: buyerProfile }, { data: buyerAuth }] = await Promise.all([
+    admin.from("profiles").select("name, email").eq("id", purchase.user_id).maybeSingle(),
+    admin.auth.admin.getUserById(purchase.user_id),
+  ]);
 
   const html = buildGstInvoiceHtml({
     invoiceNumber: `INV-${purchase.id.slice(0, 8).toUpperCase()}`,
     issuedDate: new Date(purchase.created_at).toISOString().slice(0, 10),
-    buyerName: profile?.name || "Student",
-    buyerEmail: profile?.email || user.email || "",
+    buyerName:
+      buyerProfile?.name ||
+      buyerAuth?.user?.user_metadata?.full_name ||
+      buyerAuth?.user?.email?.split("@")[0] ||
+      "Student",
+    buyerEmail: buyerProfile?.email || buyerAuth?.user?.email || "",
     courseTitle: brandConfig.course.titleEn,
     totalPaise: purchase.amount_paise,
   });
