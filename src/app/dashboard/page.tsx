@@ -23,7 +23,6 @@ import {
   X,
   MoreVertical,
   ExternalLink,
-  Trash2,
   BarChart2,
   Compass,
   Award,
@@ -44,6 +43,8 @@ import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import { RadarMastery3D, type RadarAxis } from "@/components/dashboard/RadarMastery3D";
 import { DailyCheckInWidget } from "@/components/dashboard/DailyCheckInWidget";
 import { CramSheetWidget } from "@/components/dashboard/CramSheetWidget";
+import { CourseIncludesCard } from "@/components/dashboard/CourseIncludesCard";
+import { StudentSettingsPanel } from "@/components/dashboard/StudentSettingsPanel";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 type DashboardTab = "overview" | "curriculum" | "notes" | "progress" | "account";
@@ -128,7 +129,6 @@ export default function DashboardPage() {
   const [editingPartId, setEditingPartId] = useState("");
   const [draftNote, setDraftNote] = useState("");
   const [noteStatus, setNoteStatus] = useState("");
-  const [dpdpMsg, setDpdpMsg] = useState("");
 
   useEffect(() => {
     fetch("/api/course/catalog")
@@ -276,24 +276,6 @@ export default function DashboardPage() {
     }
   };
 
-  const handleDpdpExport = async () => {
-    setDpdpMsg("Preparing your data export...");
-    const res = await fetch("/api/account/dpdp");
-    if (!res.ok) {
-      setDpdpMsg("Could not export data. Please sign in first.");
-      return;
-    }
-    const data = await res.json();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "instantka_my_data.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    setDpdpMsg("Data export downloaded.");
-  };
-
   const railItems: {
     id: DashboardTab;
     label: string;
@@ -304,7 +286,7 @@ export default function DashboardPage() {
     { id: "curriculum", label: "Course Lessons", short: "Lessons", icon: BookOpen },
     { id: "notes", label: "Revision Notes", short: "Notes", icon: FileText },
     { id: "progress", label: "Star Ladder", short: "Progress", icon: Trophy },
-    { id: "account", label: "Account & Invoice", short: "Account", icon: User },
+    { id: "account", label: "Settings & Profile", short: "Settings", icon: User },
   ];
 
   return (
@@ -1042,6 +1024,17 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
+                  {/* #2 WHAT'S INCLUDED IN YOUR COURSE */}
+                  <CourseIncludesCard
+                    hasPurchased={hasPurchased}
+                    totalParts={totalParts}
+                    totalMinutes={totalMinutes}
+                    totalSlides={totalSlides}
+                    priceInr={course.priceInr}
+                    originalPriceInr={course.originalPriceInr}
+                    onUnlockClick={() => setCheckoutOpen(true)}
+                  />
+
                   {/* #9 DAILY 5-MCQ CHECK-IN + #10 EXAM-EVE CRAM SHEET */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div className="lg:col-span-7">
@@ -1114,6 +1107,17 @@ export default function DashboardPage() {
                       </Button>
                     </Link>
                   </div>
+
+                  {/* #2 COURSE INCLUDES & WHAT YOU UNLOCKED */}
+                  <CourseIncludesCard
+                    hasPurchased={hasPurchased}
+                    totalParts={totalParts}
+                    totalMinutes={totalMinutes}
+                    totalSlides={totalSlides}
+                    priceInr={course.priceInr}
+                    originalPriceInr={course.originalPriceInr}
+                    onUnlockClick={() => setCheckoutOpen(true)}
+                  />
 
                   {course.chapters.map((ch) => {
                     const chDone = ch.parts.filter((p) => progressMap[p.id]?.completed).length;
@@ -1335,74 +1339,31 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              {/* TAB 5: ACCOUNT & INVOICE */}
+              {/* TAB 5: RICH STUDENT SETTINGS & ACCOUNT */}
               {activeTab === "account" && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
-                    <h3 className="text-xl font-bold text-[#181A1F] dark:text-white">
-                      Profile &amp; Enrollment
-                    </h3>
-                    <div className="space-y-3 text-sm">
-                      <div className="flex justify-between py-2 border-b border-black/[0.05] dark:border-white/[0.07]">
-                        <span className="text-slate-500">Full Name</span>
-                        <span className="font-semibold">{displayName}</span>
-                      </div>
-                      <div className="flex justify-between py-2 border-b border-black/[0.05] dark:border-white/[0.07]">
-                        <span className="text-slate-500">Email</span>
-                        <span className="font-mono text-xs">{displayEmail || "Not signed in"}</span>
-                      </div>
-                      <div className="flex justify-between py-2 border-b border-black/[0.05] dark:border-white/[0.07]">
-                        <span className="text-slate-500">Role</span>
-                        <Badge variant="violet">{displayRole.toUpperCase()}</Badge>
-                      </div>
-                      <div className="flex justify-between py-2">
-                        <span className="text-slate-500">Course Access</span>
-                        <Badge variant={hasPurchased ? "success" : "amber"}>
-                          {hasPurchased ? "Full Access Active" : "Free Preview"}
-                        </Badge>
-                      </div>
-                    </div>
-
-                    {purchase?.id ? (
-                      <a href={`/api/invoice/${purchase.id}`} target="_blank" rel="noopener noreferrer" className="block pt-2">
-                        <Button variant="teal" size="md" className="w-full">
-                          <Download className="h-4 w-4" /> Download GST Tax Invoice (₹{purchase.amountInr})
-                        </Button>
-                      </a>
-                    ) : !hasPurchased ? (
-                      <div className="pt-2">
-                        <Button
-                          variant="primary"
-                          size="md"
-                          className="w-full"
-                          onClick={() => setCheckoutOpen(true)}
-                        >
-                          Unlock Full Course • ₹{course.priceInr}
-                        </Button>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
-                    <h3 className="text-xl font-bold text-[#181A1F] dark:text-white">
-                      Privacy &amp; Data Rights (DPDP Act)
-                    </h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Download a complete JSON copy of your profile, lesson progress, private notes, and purchase records anytime.
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                      <Button variant="outline" size="sm" onClick={handleDpdpExport}>
-                        <Download className="h-4 w-4" /> Export My Data (JSON)
-                      </Button>
-                      <Link href="/contact">
-                        <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
-                          <Trash2 className="h-4 w-4" /> Request Account Deletion
-                        </Button>
-                      </Link>
-                    </div>
-                    {dpdpMsg && <p className="text-xs font-semibold text-blue-600">{dpdpMsg}</p>}
-                  </div>
-                </div>
+                <StudentSettingsPanel
+                  displayName={displayName}
+                  displayEmail={displayEmail}
+                  initialPhone={profile?.phone || ""}
+                  displayRole={displayRole}
+                  hasPurchased={hasPurchased}
+                  coursePriceInr={course.priceInr}
+                  purchase={purchase}
+                  onUnlockClick={() => setCheckoutOpen(true)}
+                  onProfileUpdated={(newName, newPhone) => {
+                    setProfile((prev) =>
+                      prev
+                        ? { ...prev, name: newName, phone: newPhone }
+                        : {
+                            id: user?.id || "",
+                            name: newName,
+                            email: displayEmail,
+                            phone: newPhone,
+                            role: displayRole,
+                          }
+                    );
+                  }}
+                />
               )}
             </>
           )}

@@ -8,6 +8,7 @@ import { AuthProvider } from "@/lib/auth-context";
 import { Header } from "@/components/navigation/Header";
 import { MobileBottomNav } from "@/components/navigation/MobileBottomNav";
 import { Footer } from "@/components/navigation/Footer";
+import { SplashIntro } from "@/components/ui/SplashIntro";
 
 const dmSerif = DM_Serif_Display({
   weight: "400",
@@ -48,6 +49,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
         <AuthProvider>
           <LocaleProvider>
+            <SplashIntro />
             <Suspense fallback={<div className="h-16" />}>
               <Header />
             </Suspense>

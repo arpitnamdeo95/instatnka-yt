@@ -5,58 +5,64 @@ import React, { useEffect, useRef, useState } from "react";
 interface AnimatedCounterProps {
   target: number;
   suffix?: string;
+  prefix?: string;
   durationMs?: number;
 }
 
 export function AnimatedCounter({
   target,
   suffix = "",
+  prefix = "",
   durationMs = 1100,
 }: AnimatedCounterProps) {
-  const [count, setCount] = useState(0);
-  const [hasStarted, setHasStarted] = useState(false);
-  const ref = useRef<HTMLSpanElement | null>(null);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [display, setDisplay] = useState(target);
+  const hasAnimated = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || hasAnimated.current) return;
+
+    const runAnimation = () => {
+      if (hasAnimated.current) return;
+      hasAnimated.current = true;
+      const start = performance.now();
+      const step = (now: number) => {
+        const elapsed = now - start;
+        const t = Math.min(1, elapsed / durationMs);
+        // easeOutExpo
+        const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        setDisplay(Math.round(target * eased));
+        if (t < 1) {
+          requestAnimationFrame(step);
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      runAnimation();
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setHasStarted(true);
+          runAnimation();
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!hasStarted) return;
-
-    let frameId = 0;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / durationMs);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(target * eased));
-      if (progress < 1) {
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [durationMs, hasStarted, target]);
+  }, [target, durationMs]);
 
   return (
     <span ref={ref}>
-      {count.toLocaleString("en-IN")}
+      {prefix}
+      {display}
       {suffix}
     </span>
   );

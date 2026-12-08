@@ -4,10 +4,12 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { brandConfig } from "@/config/brand";
+import { useAuth } from "@/lib/auth-context";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function Footer() {
   const pathname = usePathname();
+  const { user } = useAuth();
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/partner") ||
@@ -36,8 +38,8 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-cream mb-3">Course</h3>
             <ul className="space-y-2 text-sm text-cream/75">
-              <li><Link href="/#preview" className="hover:text-gold">Free Preview</Link></li>
-              <li><Link href="/course" className="hover:text-gold">Course Player</Link></li>
+              <li><Link href="/#curriculum" className="hover:text-gold">Course Syllabus</Link></li>
+              {user && <li><Link href="/course" className="hover:text-gold">My Course Player</Link></li>}
               <li><Link href="/blog" className="hover:text-gold">Current Affairs Blog</Link></li>
               <li><Link href="/word-rain" className="hover:text-gold">Word Rain Game</Link></li>
               <li><Link href="/sitemap.xml" className="hover:text-gold">Sitemap</Link></li>
@@ -47,9 +49,14 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-cream mb-3">Account</h3>
             <ul className="space-y-2 text-sm text-cream/75">
-              <li><Link href="/login" className="hover:text-gold">Sign In / Sign Up</Link></li>
-              <li><Link href="/dashboard" className="hover:text-gold">Student Dashboard</Link></li>
-              <li><Link href="/account" className="hover:text-gold">Manage Devices</Link></li>
+              {user ? (
+                <>
+                  <li><Link href="/dashboard" className="hover:text-gold">Student Dashboard</Link></li>
+                  <li><Link href="/account" className="hover:text-gold">Manage Devices</Link></li>
+                </>
+              ) : (
+                <li><Link href="/login" className="hover:text-gold">Sign In / Sign Up</Link></li>
+              )}
               <li><Link href="/forgot-access" className="hover:text-gold">Forgot Access</Link></li>
             </ul>
           </div>

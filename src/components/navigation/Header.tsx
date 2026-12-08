@@ -23,13 +23,19 @@ export function Header() {
 
   if (isExamRunner || isAppWorkspace) return null;
 
-  const navLinks = [
-    { href: "/course", label: "Course", enabled: true },
-    { href: "/dashboard", label: "Dashboard", enabled: true },
-    { href: "/blog", label: "Blog", enabled: true },
-    { href: "/word-rain", label: "Word Rain", enabled: true },
-    { href: "/#buy", label: "Enroll", enabled: true },
-  ].filter((item) => item.enabled);
+  const navLinks = user
+    ? [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/course", label: "My Course" },
+        { href: "/blog", label: "Blog" },
+        { href: "/word-rain", label: "Word Rain" },
+      ]
+    : [
+        { href: "/#curriculum", label: "Syllabus" },
+        { href: "/blog", label: "Blog" },
+        { href: "/word-rain", label: "Word Rain" },
+        { href: "/#buy", label: "Enroll" },
+      ];
 
   return (
     <header className="sticky top-0 z-50 w-full bg-cream/90 backdrop-blur-xl border-b border-forest/10">
@@ -52,7 +58,7 @@ export function Header() {
                 href={item.href}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
                   active
-                    ? "bg-forest text-white font-semibold shadow-xs"
+                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white font-semibold shadow-xs"
                     : "text-forest/80 hover:text-forest hover:bg-forest/5"
                 }`}
               >

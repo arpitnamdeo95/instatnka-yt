@@ -3,33 +3,39 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, User } from "lucide-react";
-import { useLocale } from "@/i18n/LocaleContext";
+import { Home, BookOpen, User, FileText, LogIn } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const { t } = useLocale();
+  const { user } = useAuth();
 
-  // Hide on sales page (has its own sticky Buy Now bar), admin, partner, and active exam runner
   if (
     pathname === "/" ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/partner") ||
+    pathname.startsWith("/dashboard") ||
     (pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests")
   ) {
     return null;
   }
 
-  const items = [
-    { href: "/", label: t("nav.home"), icon: Home },
-    { href: "/dashboard", label: "Dashboard", icon: BookOpen },
-    { href: "/account", label: t("nav.account"), icon: User },
-  ];
+  const items = user
+    ? [
+        { href: "/", label: "Home", icon: Home },
+        { href: "/dashboard", label: "Dashboard", icon: BookOpen },
+        { href: "/course", label: "Course", icon: User },
+      ]
+    : [
+        { href: "/", label: "Home", icon: Home },
+        { href: "/blog", label: "Blog", icon: FileText },
+        { href: "/login", label: "Sign In", icon: LogIn },
+      ];
 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-cream-2/95 backdrop-blur-md border-t border-forest/15 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(13,46,32,0.08)]"
+      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-cream-2/95 backdrop-blur-md border-t border-black/10 dark:border-white/10 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.08)]"
     >
       <div className="flex items-center justify-around h-16">
         {items.map((item) => {
@@ -43,8 +49,8 @@ export function MobileBottomNav() {
               href={item.href}
               className={`flex flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 rounded-xl transition-colors ${
                 active
-                  ? "text-terracotta font-semibold"
-                  : "text-forest/70 hover:text-forest"
+                  ? "text-[#2563EB] font-semibold"
+                  : "text-slate-500 hover:text-[#181A1F] dark:hover:text-white"
               }`}
             >
               <Icon className={`h-5 w-5 ${active ? "stroke-[2.5]" : ""}`} />
