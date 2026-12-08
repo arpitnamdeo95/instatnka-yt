@@ -35,7 +35,7 @@ function LoginFormInner() {
     setIsError(false);
     setStatusMsg("");
     const supabase = createClient();
-    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    const callbackUrl = new URL("/auth/callback", brandConfig.domain);
     callbackUrl.searchParams.set("next", nextPath);
 
     const { error } = await supabase.auth.signInWithOAuth({
@@ -62,7 +62,7 @@ function LoginFormInner() {
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+          emailRedirectTo: `${brandConfig.domain}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         },
       });
       setLoading(false);

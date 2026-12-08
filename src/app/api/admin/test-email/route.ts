@@ -8,7 +8,7 @@ export async function GET() {
 
   return NextResponse.json({
     configured: Boolean(process.env.RESEND_API_KEY),
-    from: process.env.EMAIL_FROM || "InstantKA <onboarding@resend.dev>",
+    from: process.env.EMAIL_FROM || "InstantKA <noreply@instantka.com>",
   });
 }
 

@@ -25,6 +25,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(brandConfig.domain),
   title: {
     default: `${brandConfig.name} — ${brandConfig.course.titleEn}`,
     template: `%s | ${brandConfig.name}`,

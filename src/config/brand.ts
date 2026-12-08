@@ -4,7 +4,7 @@
  */
 export const brandConfig = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME || "InstantKA",
-  domain: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  domain: (process.env.NEXT_PUBLIC_APP_URL || "https://instantka.com").replace(/\/$/, ""),
   logoText: process.env.NEXT_PUBLIC_LOGO_TEXT || "instant",
   logoMark: process.env.NEXT_PUBLIC_LOGO_MARK || "KA",
   logoUrl: process.env.NEXT_PUBLIC_LOGO_URL || "",

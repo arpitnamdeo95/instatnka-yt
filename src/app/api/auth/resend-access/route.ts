@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (email) {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://instantka.com").replace(/\/$/, "");
     await admin.auth.admin.generateLink({
       type: "magiclink",
       email,

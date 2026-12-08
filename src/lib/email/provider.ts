@@ -30,12 +30,11 @@ export interface EmailProvider {
 }
 
 function getAppUrl() {
-  return (process.env.NEXT_PUBLIC_APP_URL || "https://instatnka-yt-olhn.vercel.app").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_APP_URL || "https://instantka.com").replace(/\/$/, "");
 }
 
 function getFromAddress() {
-  // Without a verified custom domain, Resend allows sending to your own account email from onboarding@resend.dev
-  return process.env.EMAIL_FROM || `${brandConfig.name} <onboarding@resend.dev>`;
+  return process.env.EMAIL_FROM || `${brandConfig.name} <noreply@instantka.com>`;
 }
 
 function wrapEmailLayout(title: string, bodyHtml: string, cta?: { label: string; href: string }) {
