@@ -50,10 +50,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ valid: false, error: "Coupon usage limit reached." }, { status: 400 });
   }
 
-  const discountPaise =
+  const rawDiscountPaise =
     coupon.discount_type === "percent"
       ? Math.floor((basePricePaise * coupon.discount_value) / 100)
-      : coupon.discount_value;
+      : coupon.discount_value * 100;
+
+  // Never reduce final payable amount below ₹1 (100 paise) for Razorpay
+  const discountPaise = Math.max(0, Math.min(rawDiscountPaise, Math.max(0, basePricePaise - 100)));
 
   return NextResponse.json({
     valid: true,

@@ -86,11 +86,11 @@ export async function POST(req: NextRequest) {
         .single();
 
       if (coupon) {
-        const discount =
+        const discountPaise =
           coupon.discount_type === "percent"
             ? Math.floor((amountPaise * coupon.discount_value) / 100)
-            : coupon.discount_value;
-        amountPaise = Math.max(100, amountPaise - discount);
+            : coupon.discount_value * 100;
+        amountPaise = Math.max(100, amountPaise - discountPaise);
       }
     }
 

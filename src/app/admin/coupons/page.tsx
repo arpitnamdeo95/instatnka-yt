@@ -1,8 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Tag, Trash2, Save, CheckCircle2, Power } from "lucide-react";
-import { Card, Badge } from "@/components/ui/Card";
+import {
+  Plus,
+  Tag,
+  Trash2,
+  Save,
+  CheckCircle2,
+  AlertCircle,
+  Power,
+  Copy,
+  Check,
+  RefreshCw,
+} from "lucide-react";
+import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
 interface CouponRow {
@@ -13,7 +24,6 @@ interface CouponRow {
   max_uses: number | null;
   used_count: number;
   active: boolean;
-  created_at: string;
 }
 
 export default function AdminCouponsPage() {
@@ -21,29 +31,44 @@ export default function AdminCouponsPage() {
   const [loading, setLoading] = useState(true);
   const [priceInr, setPriceInr] = useState("499");
   const [coupons, setCoupons] = useState<CouponRow[]>([]);
-  const [toast, setToast] = useState("");
+
+  const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [savingPrice, setSavingPrice] = useState(false);
 
-  // Create coupon form
-  const [showForm, setShowForm] = useState(false);
+  // Simple create coupon form (always visible)
   const [code, setCode] = useState("");
   const [discountType, setDiscountType] = useState<"flat" | "percent">("flat");
   const [discountValue, setDiscountValue] = useState("50");
-  const [maxUses, setMaxUses] = useState("100");
+  const [maxUses, setMaxUses] = useState("");
   const [creating, setCreating] = useState(false);
+
+  // Inline action states (no clunky browser confirm popups)
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const showNotice = (type: "ok" | "err", text: string) => {
+    setNotice({ type, text });
+    setTimeout(() => setNotice(null), 4000);
+  };
 
   const loadData = () => {
     setLoading(true);
     fetch("/api/admin/coupons")
-      .then((r) => r.json())
-      .then((d) => {
+      .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (!ok) {
+          showNotice("err", d.error || "Could not load your coupons.");
+          return;
+        }
         setConfigured(d.configured !== false);
         setCoupons(d.coupons || []);
         if (typeof d.coursePriceInr === "number") {
           setPriceInr(String(d.coursePriceInr));
         }
       })
-      .catch(() => {})
+      .catch(() => showNotice("err", "Network error while loading coupons."))
       .finally(() => setLoading(false));
   };
 
@@ -52,243 +77,486 @@ export default function AdminCouponsPage() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const flash = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(""), 3000);
-  };
-
   const handleSavePrice = async (e: React.FormEvent) => {
     e.preventDefault();
+    const num = Number(priceInr);
+    if (!Number.isFinite(num) || num < 1) {
+      showNotice("err", "Please enter a price of at least ₹1.");
+      return;
+    }
     setSavingPrice(true);
-    const res = await fetch("/api/admin/coupons", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ priceInr: Number(priceInr) }),
-    });
-    setSavingPrice(false);
-    flash(res.ok ? `Course selling price updated to ₹${priceInr}!` : "Failed to update price.");
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceInr: Math.round(num) }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        showNotice("ok", `Course price is now ₹${Math.round(num)} across the website.`);
+      } else {
+        showNotice("err", d.error || "Could not update the course price.");
+      }
+    } catch {
+      showNotice("err", "Network error while saving price.");
+    } finally {
+      setSavingPrice(false);
+    }
   };
 
   const handleCreateCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!code.trim()) return;
+    const cleanCode = code.replace(/\s+/g, "").toUpperCase();
+    const val = Math.round(Number(discountValue));
+    if (cleanCode.length < 2) {
+      showNotice("err", "Please type a code name (at least 2 letters/numbers, like SAVE50).");
+      return;
+    }
+    if (!Number.isFinite(val) || val < 1) {
+      showNotice("err", "Please enter a discount amount greater than 0.");
+      return;
+    }
+    if (discountType === "percent" && val > 99) {
+      showNotice("err", "Percent discount must be between 1% and 99%.");
+      return;
+    }
+
     setCreating(true);
-    const res = await fetch("/api/admin/coupons", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        code: code.trim().toUpperCase(),
-        discount_type: discountType,
-        discount_value: Number(discountValue),
-        max_uses: maxUses ? Number(maxUses) : null,
-      }),
-    });
-    const d = await res.json();
-    setCreating(false);
-    if (res.ok && d.coupon) {
-      setCoupons((prev) => [d.coupon, ...prev]);
-      setCode("");
-      setShowForm(false);
-      flash(`Coupon ${d.coupon.code} created!`);
-    } else {
-      flash(d.error || "Could not create coupon.");
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: cleanCode,
+          discount_type: discountType,
+          discount_value: val,
+          max_uses: maxUses.trim() ? Math.max(1, Math.round(Number(maxUses))) : null,
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.coupon) {
+        setCoupons((prev) => [d.coupon, ...prev]);
+        setCode("");
+        setMaxUses("");
+        showNotice("ok", `Coupon "${d.coupon.code}" is ready! Students can use it right now.`);
+      } else {
+        showNotice("err", d.error || "Could not create coupon code.");
+      }
+    } catch {
+      showNotice("err", "Network error while creating coupon.");
+    } finally {
+      setCreating(false);
     }
   };
 
   const toggleActive = async (coupon: CouponRow) => {
     const nextActive = !coupon.active;
-    const res = await fetch("/api/admin/coupons", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ couponId: coupon.id, active: nextActive }),
-    });
-    if (res.ok) {
-      setCoupons((prev) =>
-        prev.map((c) => (c.id === coupon.id ? { ...c, active: nextActive } : c))
-      );
-      flash(`Coupon ${coupon.code} ${nextActive ? "enabled" : "disabled"}.`);
+    setTogglingId(coupon.id);
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ couponId: coupon.id, active: nextActive }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setCoupons((prev) =>
+          prev.map((c) => (c.id === coupon.id ? { ...c, active: nextActive } : c))
+        );
+        showNotice(
+          "ok",
+          nextActive
+            ? `Coupon "${coupon.code}" is now turned ON.`
+            : `Coupon "${coupon.code}" is now turned OFF.`
+        );
+      } else {
+        showNotice("err", d.error || "Could not update coupon.");
+      }
+    } catch {
+      showNotice("err", "Network error while updating coupon.");
+    } finally {
+      setTogglingId(null);
     }
   };
 
-  const deleteCoupon = async (coupon: CouponRow) => {
-    if (!window.confirm(`Delete coupon ${coupon.code} permanently?`)) return;
-    const res = await fetch(`/api/admin/coupons?id=${encodeURIComponent(coupon.id)}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      setCoupons((prev) => prev.filter((c) => c.id !== coupon.id));
-      flash(`Coupon ${coupon.code} deleted.`);
+  const confirmDelete = async (coupon: CouponRow) => {
+    setDeletingId(coupon.id);
+    try {
+      const res = await fetch(`/api/admin/coupons?id=${encodeURIComponent(coupon.id)}`, {
+        method: "DELETE",
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setCoupons((prev) => prev.filter((c) => c.id !== coupon.id));
+        setConfirmDeleteId(null);
+        showNotice("ok", `Coupon "${coupon.code}" has been deleted.`);
+      } else {
+        showNotice("err", d.error || "Could not delete coupon.");
+      }
+    } catch {
+      showNotice("err", "Network error while deleting coupon.");
+    } finally {
+      setDeletingId(null);
     }
   };
+
+  // Live plain-English preview of final student price
+  const currentPriceNum = Math.max(1, Number(priceInr) || 499);
+  const previewDiscountVal = Math.max(0, Number(discountValue) || 0);
+  const previewDiscountInr =
+    discountType === "percent"
+      ? Math.floor((currentPriceNum * Math.min(99, previewDiscountVal)) / 100)
+      : previewDiscountVal;
+  const previewFinalInr = Math.max(1, currentPriceNum - previewDiscountInr);
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
-          Coupons &amp; Course Pricing
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white">
+          Course Price &amp; Discount Codes
         </h1>
-        <p className="text-sm text-muted">
-          Manage live course selling price and discount coupon codes stored in Supabase.
+        <p className="text-sm text-slate-500 mt-1">
+          Change your course price or create simple coupon codes for students.
         </p>
       </div>
 
-      {toast && (
-        <Card className="p-3.5 bg-emerald-500/10 border-emerald-500/30 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4" /> {toast}
-        </Card>
+      {notice && (
+        <div
+          className={`rounded-2xl border p-4 text-sm font-semibold flex items-center gap-2.5 ${
+            notice.type === "ok"
+              ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
+              : "bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
+          }`}
+        >
+          {notice.type === "ok" ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          )}
+          <span>{notice.text}</span>
+        </div>
       )}
 
       {!configured && (
-        <Card className="p-4 border-gold bg-gold/15 text-xs text-forest">
-          Supabase is not connected yet. Connect <code>.env.local</code> to manage live coupons.
+        <Card className="p-4 border-amber-300 bg-amber-50 text-xs text-amber-900">
+          Database is not connected yet. Connect Supabase in <code>.env.local</code> to save coupons.
         </Card>
       )}
 
-      {/* Course Price Quick Editor */}
+      {/* 1. SIMPLE COURSE PRICE BOX */}
       <Card className="p-6 space-y-4">
         <div>
-          <h2 className="font-serif text-lg font-bold text-forest">Live Course Selling Price</h2>
-          <p className="text-xs text-muted">
-            Updates the active selling price across the Home Page and Razorpay Checkout.
+          <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+            1. Course Price
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            This is the price students see on your website and pay during checkout.
           </p>
         </div>
-        <form onSubmit={handleSavePrice} className="flex flex-col sm:flex-row gap-3 items-start sm:items-end">
+
+        <form
+          onSubmit={handleSavePrice}
+          className="flex flex-col sm:flex-row gap-3 items-start sm:items-end"
+        >
           <div>
-            <label className="block text-xs font-semibold text-muted mb-1">
-              Price in INR (₹)
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+              Selling Price (in Rupees ₹)
             </label>
             <input
               type="number"
               min={1}
               value={priceInr}
               onChange={(e) => setPriceInr(e.target.value)}
-              className="h-10 w-44 px-3 rounded-xl border border-forest/20 bg-cream text-sm font-bold text-forest"
+              className="h-11 w-44 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-base font-bold text-[#141B5E] dark:text-white"
             />
           </div>
           <Button type="submit" variant="primary" size="md" isLoading={savingPrice}>
-            <Save className="h-4 w-4" /> Save Live Price
+            <Save className="h-4 w-4" /> Save Price
           </Button>
         </form>
       </Card>
 
-      {/* Coupons Manager */}
+      {/* 2. SIMPLE CREATE NEW COUPON BOX (ALWAYS VISIBLE) */}
       <Card className="p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-lg font-bold text-forest">Discount Coupons</h2>
-            <p className="text-xs text-muted">{coupons.length} coupon codes in database</p>
+            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+              2. Make a New Discount Code
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Pick a quick offer or type your own code name below.
+            </p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setShowForm((v) => !v)}>
-            <Plus className="h-4 w-4" /> {showForm ? "Close Form" : "New Coupon"}
-          </Button>
+
+          {/* 1-Click Presets */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { label: "₹50 Off", type: "flat" as const, val: "50", sample: "SAVE50" },
+              { label: "₹100 Off", type: "flat" as const, val: "100", sample: "SAVE100" },
+              { label: "20% Off", type: "percent" as const, val: "20", sample: "OFF20" },
+              { label: "50% Off", type: "percent" as const, val: "50", sample: "HALF50" },
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  setDiscountType(preset.type);
+                  setDiscountValue(preset.val);
+                  if (!code.trim()) setCode(preset.sample);
+                }}
+                className="rounded-full bg-[#F2F3F7] dark:bg-white/10 hover:bg-[#141B5E] hover:text-white px-3 py-1 text-xs font-bold text-[#141B5E] dark:text-slate-200 transition-colors cursor-pointer"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {showForm && (
-          <form
-            onSubmit={handleCreateCoupon}
-            className="rounded-2xl border border-forest/20 bg-cream p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
-          >
+        <form onSubmit={handleCreateCoupon} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Code Name */}
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">Code</label>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                Code Name
+              </label>
               <input
                 type="text"
                 required
-                placeholder="NEWYEAR50"
+                placeholder="Example: SAVE50"
                 value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                className="w-full h-9 px-3 rounded-lg border border-forest/20 bg-cream-2 text-xs font-mono font-bold text-forest uppercase"
+                onChange={(e) => setCode(e.target.value.replace(/\s+/g, "").toUpperCase())}
+                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-sm font-mono font-bold text-[#141B5E] dark:text-white uppercase"
               />
+              <p className="text-[11px] text-slate-400 mt-1">No spaces (letters &amp; numbers)</p>
             </div>
+
+            {/* Discount Type Toggle */}
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">Type</label>
-              <select
-                value={discountType}
-                onChange={(e) => setDiscountType(e.target.value as "flat" | "percent")}
-                className="w-full h-9 px-2.5 rounded-lg border border-forest/20 bg-cream-2 text-xs font-semibold text-forest"
-              >
-                <option value="flat">Flat (₹ off)</option>
-                <option value="percent">Percent (% off)</option>
-              </select>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                Discount Type
+              </label>
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F2F3F7] dark:bg-white/10 h-11">
+                <button
+                  type="button"
+                  onClick={() => setDiscountType("flat")}
+                  className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    discountType === "flat"
+                      ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  ₹ Rupees
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDiscountType("percent")}
+                  className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    discountType === "percent"
+                      ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  % Percent
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1">
+                {discountType === "flat" ? "Fixed rupees off" : "Percentage off"}
+              </p>
             </div>
+
+            {/* Discount Amount */}
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">Value</label>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                {discountType === "flat" ? "Rupees Off (₹)" : "Percent Off (%)"}
+              </label>
               <input
                 type="number"
                 min={1}
+                max={discountType === "percent" ? 99 : undefined}
                 required
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-forest/20 bg-cream-2 text-xs font-bold text-forest"
+                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-sm font-bold text-[#141B5E] dark:text-white"
               />
+              <p className="text-[11px] text-slate-400 mt-1">
+                {discountType === "flat" ? "Example: 50 means ₹50 off" : "Example: 20 means 20% off"}
+              </p>
             </div>
+
+            {/* Usage Limit */}
             <div>
-              <label className="block text-[11px] font-semibold text-muted mb-1">Max Uses</label>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                How Many Students?
+              </label>
               <input
                 type="number"
                 min={1}
                 placeholder="Unlimited"
                 value={maxUses}
                 onChange={(e) => setMaxUses(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-forest/20 bg-cream-2 text-xs text-forest"
+                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-sm text-[#141B5E] dark:text-white"
               />
+              <p className="text-[11px] text-slate-400 mt-1">Leave empty for unlimited</p>
             </div>
-            <Button type="submit" variant="primary" size="sm" isLoading={creating}>
-              Create Code
+          </div>
+
+          {/* Live Plain-English Price Preview + Submit */}
+          <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-4 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              Preview: With code{" "}
+              <strong className="font-mono text-[#141B5E] dark:text-white">
+                {code || "YOURCODE"}
+              </strong>
+              , students pay{" "}
+              <strong className="text-emerald-600 dark:text-emerald-400 text-base">
+                ₹{previewFinalInr}
+              </strong>{" "}
+              instead of ₹{currentPriceNum}.
+            </p>
+
+            <Button type="submit" variant="primary" size="md" isLoading={creating}>
+              <Plus className="h-4 w-4" /> Create Coupon Code
             </Button>
-          </form>
-        )}
+          </div>
+        </form>
+      </Card>
+
+      {/* 3. YOUR SAVED COUPONS LIST */}
+      <Card className="p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+              3. Your Coupon Codes ({coupons.length})
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Copy a code to share with students, turn it off anytime, or delete it permanently.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={loadData}>
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </Button>
+        </div>
 
         {loading ? (
-          <p className="text-sm text-muted py-4 text-center">Loading coupons from Supabase...</p>
+          <p className="text-sm text-slate-400 py-6 text-center">Loading your coupon codes...</p>
         ) : coupons.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-forest/20 p-8 text-center space-y-2">
-            <Tag className="h-7 w-7 text-muted mx-auto" />
-            <p className="text-sm font-semibold text-forest">No coupons created yet</p>
-            <p className="text-xs text-muted">Click &quot;New Coupon&quot; above to add a launch or festival discount code.</p>
+          <div className="rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-8 text-center space-y-2">
+            <Tag className="h-7 w-7 text-slate-400 mx-auto" />
+            <p className="text-sm font-bold text-[#141B5E] dark:text-white">
+              No coupon codes yet
+            </p>
+            <p className="text-xs text-slate-500">
+              Use the simple form above to create your first discount code.
+            </p>
           </div>
         ) : (
           <div className="space-y-3">
-            {coupons.map((c) => (
-              <div
-                key={c.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-forest/15 bg-cream p-4"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-terracotta/10 flex items-center justify-center shrink-0">
-                    <Tag className="h-5 w-5 text-terracotta" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-mono font-bold text-sm text-forest">{c.code}</p>
-                      <Badge variant={c.active ? "success" : "default"}>
-                        {c.active ? "Active" : "Paused"}
-                      </Badge>
+            {coupons.map((c) => {
+              const isConfirming = confirmDeleteId === c.id;
+              return (
+                <div
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] p-4"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                        c.active
+                          ? "bg-emerald-500/15 text-emerald-600"
+                          : "bg-slate-200 dark:bg-white/10 text-slate-500"
+                      }`}
+                    >
+                      <Tag className="h-5 w-5" />
                     </div>
-                    <p className="text-xs text-muted mt-0.5">
-                      {c.discount_type === "flat"
-                        ? `₹${c.discount_value} flat discount`
-                        : `${c.discount_value}% off`}{" "}
-                      • {c.used_count || 0} / {c.max_uses ?? "∞"} uses
-                    </p>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-mono font-bold text-base text-[#141B5E] dark:text-white">
+                          {c.code}
+                        </p>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            c.active
+                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                              : "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          {c.active ? "Working" : "Turned Off"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        <strong>
+                          {c.discount_type === "flat"
+                            ? `₹${c.discount_value} off`
+                            : `${c.discount_value}% off`}
+                        </strong>{" "}
+                        • Used {c.used_count || 0} {c.max_uses ? `of ${c.max_uses} times` : "times (Unlimited)"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Simple Action Buttons */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(c.code).catch(() => {});
+                        setCopiedId(c.id);
+                        setTimeout(() => setCopiedId(null), 1600);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white hover:border-[#2563EB] cursor-pointer transition-colors"
+                    >
+                      {copiedId === c.id ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" /> Copy
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={togglingId === c.id}
+                      onClick={() => toggleActive(c)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white hover:border-[#2563EB] cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      <Power className="h-3.5 w-3.5" />
+                      {c.active ? "Turn Off" : "Turn On"}
+                    </button>
+
+                    {isConfirming ? (
+                      <div className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/30 p-1">
+                        <button
+                          type="button"
+                          disabled={deletingId === c.id}
+                          onClick={() => confirmDelete(c)}
+                          className="rounded-lg bg-rose-600 text-white px-2.5 py-1 text-xs font-bold hover:bg-rose-700 cursor-pointer disabled:opacity-50"
+                        >
+                          {deletingId === c.id ? "Deleting..." : "Yes, Delete"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-lg px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(c.id)}
+                        className="inline-flex items-center gap-1 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Delete
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => toggleActive(c)}>
-                    <Power className="h-3.5 w-3.5" />
-                    {c.active ? "Pause" : "Activate"}
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => deleteCoupon(c)}
-                    className="p-2 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                    title="Delete coupon"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Card>

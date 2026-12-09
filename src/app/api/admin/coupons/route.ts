@@ -5,9 +5,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured, fetchLiveCourse } from "@/lib/queries/course";
 
 const CreateCouponSchema = z.object({
-  code: z.string().trim().min(3).max(24),
+  code: z
+    .string()
+    .trim()
+    .min(2, "Coupon code must be at least 2 characters.")
+    .max(24, "Coupon code must be 24 characters or less."),
   discount_type: z.enum(["percent", "flat"]),
-  discount_value: z.number().int().min(1),
+  discount_value: z.number().int().min(1, "Discount amount must be at least 1."),
   max_uses: z.number().int().min(1).nullable().optional(),
 });
 
@@ -32,10 +36,17 @@ export async function GET() {
   }
 
   const admin = createAdminClient();
-  const [{ data: coupons }, { course }] = await Promise.all([
-    admin.from("coupons").select("*").order("created_at", { ascending: false }),
+  const [{ data: coupons, error: couponsErr }, { course }] = await Promise.all([
+    admin.from("coupons").select("*").order("code", { ascending: true }),
     fetchLiveCourse(),
   ]);
+
+  if (couponsErr) {
+    return NextResponse.json(
+      { error: `Could not load coupons: ${couponsErr.message}` },
+      { status: 500 }
+    );
+  }
 
   return NextResponse.json({
     configured: true,
@@ -51,10 +62,13 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => ({}));
   const parsed = PatchCouponSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid request payload" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Please enter a valid number and try again." },
+      { status: 400 }
+    );
   }
 
   const admin = createAdminClient();
@@ -64,7 +78,12 @@ export async function PATCH(req: NextRequest) {
       .from("coupons")
       .update({ active: parsed.data.active })
       .eq("id", parsed.data.couponId);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      return NextResponse.json(
+        { error: "Could not update coupon status. Please try again." },
+        { status: 500 }
+      );
+    }
 
     await logAdminAction({
       adminId: auth.adminId,
@@ -104,17 +123,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => ({}));
   const parsed = CreateCouponSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid coupon payload" }, { status: 400 });
+    const firstIssue = parsed.error.issues[0]?.message || "Please fill all required fields.";
+    return NextResponse.json({ error: firstIssue }, { status: 400 });
+  }
+
+  const cleanCode = parsed.data.code.replace(/\s+/g, "").toUpperCase();
+  if (cleanCode.length < 2) {
+    return NextResponse.json(
+      { error: "Coupon code must have at least 2 letters or numbers (no spaces)." },
+      { status: 400 }
+    );
+  }
+
+  if (parsed.data.discount_type === "percent" && parsed.data.discount_value > 99) {
+    return NextResponse.json(
+      { error: "Percent discount must be between 1% and 99%." },
+      { status: 400 }
+    );
   }
 
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("coupons")
     .insert({
-      code: parsed.data.code.toUpperCase(),
+      code: cleanCode,
       discount_type: parsed.data.discount_type,
       discount_value: parsed.data.discount_value,
       max_uses: parsed.data.max_uses ?? null,
@@ -124,7 +159,17 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (error || !data) {
-    return NextResponse.json({ error: error?.message || "Failed to create coupon" }, { status: 500 });
+    const isDuplicate =
+      error?.code === "23505" ||
+      (error?.message || "").toLowerCase().includes("duplicate");
+    return NextResponse.json(
+      {
+        error: isDuplicate
+          ? `The code "${cleanCode}" already exists. Please choose a different name.`
+          : error?.message || "Could not create coupon. Please try again.",
+      },
+      { status: isDuplicate ? 409 : 500 }
+    );
   }
 
   await logAdminAction({
@@ -144,14 +189,26 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const couponId = req.nextUrl.searchParams.get("id");
+  let couponId = req.nextUrl.searchParams.get("id");
   if (!couponId) {
-    return NextResponse.json({ error: "Missing coupon id" }, { status: 400 });
+    const body = await req.json().catch(() => null);
+    if (body && typeof body.id === "string") {
+      couponId = body.id;
+    }
+  }
+
+  if (!couponId) {
+    return NextResponse.json({ error: "Missing coupon id." }, { status: 400 });
   }
 
   const admin = createAdminClient();
   const { error } = await admin.from("coupons").delete().eq("id", couponId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    return NextResponse.json(
+      { error: `Could not delete coupon: ${error.message}` },
+      { status: 500 }
+    );
+  }
 
   await logAdminAction({
     adminId: auth.adminId,
