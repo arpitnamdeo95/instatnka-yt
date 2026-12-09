@@ -11,6 +11,8 @@ import {
   Target,
   Zap,
   CheckCircle2,
+  Crown,
+  Timer,
 } from "lucide-react";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import { MagneticWrap } from "@/components/ui/MagneticWrap";
@@ -23,9 +25,19 @@ const EXAM_TARGETS = [
   { id: "psc", label: "State PSC", daysDefault: 95 },
 ];
 
+export interface TrialStatus {
+  active: boolean;
+  expired: boolean;
+  daysLeft: number;
+  hoursLeft: number;
+  endsAt: string | null;
+}
+
 interface DashboardHeroBannerProps {
   firstName: string;
   hasPurchased: boolean;
+  trial: TrialStatus;
+  expiresAt?: string | null;
   progressPct: number;
   completedCount: number;
   totalParts: number;
@@ -45,6 +57,8 @@ interface DashboardHeroBannerProps {
 export function DashboardHeroBanner({
   firstName,
   hasPurchased,
+  trial,
+  expiresAt,
   progressPct,
   completedCount,
   totalParts,
@@ -85,11 +99,19 @@ export function DashboardHeroBanner({
   const strokeDashoffset = circumference - (progressPct / 100) * circumference;
 
   return (
-    <div className="relative rounded-[32px] bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#1E3A8A] text-white p-6 sm:p-8 shadow-[0_24px_60px_-18px_rgba(20,27,94,0.48)] border border-white/15 overflow-hidden">
+    <div
+      className={`relative rounded-[32px] p-6 sm:p-8 text-white overflow-hidden ${
+        hasPurchased
+          ? "bg-gradient-to-br from-[#0F172A] via-[#141B5E] to-[#1E3A8A] border-2 border-amber-400/50 shadow-[0_24px_60px_-18px_rgba(245,176,65,0.28)]"
+          : "bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#1E3A8A] border border-white/15 shadow-[0_24px_60px_-18px_rgba(20,27,94,0.48)]"
+      }`}
+    >
       {/* Ambient Animated Studio Glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-[#2563EB]/40 blur-[90px] animate-orb-slow"
+        className={`pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full blur-[90px] animate-orb-slow ${
+          hasPurchased ? "bg-amber-400/25" : "bg-[#2563EB]/40"
+        }`}
       />
       <div
         aria-hidden="true"
@@ -104,13 +126,41 @@ export function DashboardHeroBanner({
         {/* Left Greeting + Circular Mastery Ring */}
         <div className="lg:col-span-7 space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-0.5 text-[11px] font-bold">
-              <Sparkles className="h-3 w-3" />
-              {hasPurchased ? "Enrolled Student Studio" : "Free Preview Workspace"}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-0.5 text-[11px] font-mono text-white/85">
-              2026 Year-End Edition
-            </span>
+            {hasPurchased ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 text-[#141B5E] px-3.5 py-1 text-[11px] font-extrabold shadow-md">
+                  <Crown className="h-3.5 w-3.5 fill-current" /> PREMIUM MEMBER
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-amber-300/35 px-3 py-1 text-[11px] font-semibold text-amber-200">
+                  Full 1-Year Access
+                  {expiresAt ? ` • Till ${new Date(expiresAt).toLocaleDateString("en-IN")}` : ""}
+                </span>
+              </>
+            ) : (
+              <>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-extrabold ${
+                    trial.expired
+                      ? "bg-rose-500 text-white"
+                      : "bg-[#C9F269] text-[#141B5E]"
+                  }`}
+                >
+                  <Timer className="h-3.5 w-3.5" />
+                  {trial.expired
+                    ? "3-Day Free Trial Ended"
+                    : `3-Day Free Trial • ${trial.daysLeft} ${
+                        trial.daysLeft === 1 ? "Day" : "Days"
+                      } Left`}
+                </span>
+                <button
+                  type="button"
+                  onClick={onUnlockClick}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-white hover:to-white text-[#141B5E] px-3.5 py-1 text-[11px] font-extrabold shadow-md transition-all cursor-pointer"
+                >
+                  <Crown className="h-3.5 w-3.5" /> Buy Premium — ₹{priceInr}
+                </button>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-5">
@@ -130,7 +180,7 @@ export function DashboardHeroBanner({
                   cy="46"
                   r={radius}
                   fill="none"
-                  stroke="#C9F269"
+                  stroke={hasPurchased ? "#FBBF24" : "#C9F269"}
                   strokeWidth="7"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -142,20 +192,33 @@ export function DashboardHeroBanner({
                 <span className="font-mono text-base font-bold text-white leading-none">
                   {progressPct}%
                 </span>
-                <span className="text-[9px] uppercase tracking-wider text-[#C9F269] mt-0.5">
+                <span
+                  className={`text-[9px] uppercase tracking-wider mt-0.5 ${
+                    hasPurchased ? "text-amber-300" : "text-[#C9F269]"
+                  }`}
+                >
                   Done
                 </span>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
-                Welcome back, {firstName}
+              <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight leading-tight flex flex-wrap items-center gap-2">
+                <span>Welcome back, {firstName}</span>
+                {hasPurchased && (
+                  <Sparkles className="h-5 w-5 text-amber-300 inline shrink-0" />
+                )}
               </h1>
               <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
-                {progressPct === 100
-                  ? "Incredible work — you've mastered every 2026 lesson! Keep your recall razor-sharp with Daily 5-MCQ drills and your Cram Sheet."
-                  : `You've completed ${completedCount} of ${totalParts} crisp video sprints. One 15-minute session today moves your mastery forward.`}
+                {hasPurchased
+                  ? progressPct === 100
+                    ? "Premium Scholar — you have mastered every 2026 lesson! Keep your recall sharp with Daily 5-MCQ drills and your Cram Sheet."
+                    : `Your Premium Pass is active! You have completed ${completedCount} of ${totalParts} lessons. Continue your 15-minute sprint below.`
+                  : trial.expired
+                  ? "Your 3-day free trial has ended. Upgrade to Premium once to unlock all 2026 HD lessons, Slide E-Books, and 1 full year of access."
+                  : `You are on your 3-day free trial (${trial.daysLeft} ${
+                      trial.daysLeft === 1 ? "day" : "days"
+                    } left). Upgrade to Premium anytime for unlimited 1-year access to all videos & Slide E-Books.`}
               </p>
             </div>
           </div>
@@ -240,13 +303,17 @@ export function DashboardHeroBanner({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  {hasPurchased || resumePart.isFreePreview ? (
+                  {hasPurchased || (!trial.expired && resumePart.isFreePreview) ? (
                     <MagneticWrap strength={0.18} className="flex-1">
                       <Link href={`/course/${resumePart.id}`} className="block">
                         <Button
                           variant="secondary"
                           size="md"
-                          className="w-full bg-[#C9F269] text-[#141B5E] hover:bg-white border-none font-bold"
+                          className={`w-full border-none font-bold ${
+                            hasPurchased
+                              ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] hover:from-white hover:to-white"
+                              : "bg-[#C9F269] text-[#141B5E] hover:bg-white"
+                          }`}
                         >
                           <Play className="h-4 w-4 fill-current" />
                           {resumeWatchedPct > 0 ? "Resume Lesson" : "Start Lesson"}
@@ -260,9 +327,10 @@ export function DashboardHeroBanner({
                         variant="secondary"
                         size="md"
                         onClick={onUnlockClick}
-                        className="w-full bg-[#C9F269] text-[#141B5E] hover:bg-white border-none font-bold"
+                        className="w-full bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] hover:from-white hover:to-white border-none font-bold"
                       >
-                        Unlock Full Course — ₹{priceInr}
+                        <Crown className="h-4 w-4" />
+                        Buy Premium — ₹{priceInr}
                         {originalPriceInr > priceInr && (
                           <span className="line-through text-xs opacity-70 ml-1">
                             ₹{originalPriceInr}

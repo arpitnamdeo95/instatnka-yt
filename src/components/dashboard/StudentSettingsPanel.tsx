@@ -13,10 +13,16 @@ import {
   CheckCircle2,
   Mail,
   Laptop,
+  Crown,
+  Sparkles,
+  ArrowRight,
+  Timer,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
+import type { TrialStatus } from "@/components/dashboard/DashboardHeroBanner";
 
 interface DeviceRow {
   id: string;
@@ -30,7 +36,9 @@ interface StudentSettingsPanelProps {
   initialPhone: string;
   displayRole: string;
   hasPurchased: boolean;
+  trial?: TrialStatus;
   coursePriceInr: number;
+  originalPriceInr?: number;
   purchase: {
     id: string;
     amountInr: number;
@@ -50,7 +58,9 @@ export function StudentSettingsPanel({
   initialPhone,
   displayRole,
   hasPurchased,
+  trial,
   coursePriceInr,
+  originalPriceInr,
   purchase,
   onUnlockClick,
   onProfileUpdated,
@@ -186,12 +196,134 @@ export function StudentSettingsPanel({
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-[#141B5E] dark:text-white">
-          Student Settings &amp; Account
+          {hasPurchased ? "Premium Member Profile & Settings" : "My Profile & Account"}
         </h2>
         <p className="text-sm text-slate-500">
-          Update your profile, study preferences, active devices, invoices, and privacy settings.
+          {hasPurchased
+            ? "Your VIP Premium membership details, study preferences, active devices, and GST invoice."
+            : "Manage your profile, check your 3-day free trial status, or upgrade to Premium anytime."}
         </p>
       </div>
+
+      {/* VIP PREMIUM MEMBERSHIP PASS (PAID) OR BUY PREMIUM COURSE CARD (FREE TRIAL) */}
+      {hasPurchased ? (
+        <Tilt3DCard
+          maxTilt={4}
+          className="rounded-[30px] bg-gradient-to-br from-[#0F172A] via-[#141B5E] to-[#1E3A8A] border-2 border-amber-400/60 p-6 sm:p-8 text-white shadow-[0_24px_60px_-16px_rgba(245,176,65,0.3)] relative overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-amber-400/25 blur-[80px]"
+          />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 text-[#141B5E] px-3.5 py-1 text-xs font-extrabold shadow-md">
+                  <Crown className="h-3.5 w-3.5 fill-current" /> PREMIUM VIP MEMBER
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-3 py-1 text-xs font-bold">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Full Course Unlocked
+                </span>
+              </div>
+
+              <div>
+                <h3 className="font-serif text-2xl sm:text-3xl font-bold flex items-center gap-2">
+                  {displayName} <Sparkles className="h-5 w-5 text-amber-300" />
+                </h3>
+                <p className="text-xs sm:text-sm text-white/75 mt-0.5">
+                  {displayEmail} • 2026 Current Affairs Year-End Course (Full Access)
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs text-amber-200/90 pt-1">
+                <span>
+                  Status: <strong className="text-white">Active Premium</strong>
+                </span>
+                {purchase?.purchasedAt && (
+                  <span>
+                    Member Since:{" "}
+                    <strong className="text-white">
+                      {new Date(purchase.purchasedAt).toLocaleDateString("en-IN")}
+                    </strong>
+                  </span>
+                )}
+                {purchase?.expiresAt && (
+                  <span>
+                    Valid Till:{" "}
+                    <strong className="text-amber-300">
+                      {new Date(purchase.expiresAt).toLocaleDateString("en-IN")}
+                    </strong>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              {purchase?.id && (
+                <a
+                  href={`/api/invoice/${purchase.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] px-5 py-2.5 text-xs font-extrabold hover:from-white hover:to-white transition-all shadow-lg"
+                >
+                  <Download className="h-4 w-4" /> Download GST Invoice
+                </a>
+              )}
+              <Link
+                href="/course"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white px-5 py-2.5 text-xs font-bold transition-colors"
+              >
+                Open My Course <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </Tilt3DCard>
+      ) : (
+        <div className="rounded-[30px] bg-gradient-to-br from-[#141B5E] via-[#1B2B7C] to-[#2563EB] p-6 sm:p-8 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+                  trial?.expired ? "bg-rose-500 text-white" : "bg-[#C9F269] text-[#141B5E]"
+                }`}
+              >
+                <Timer className="h-3.5 w-3.5" />
+                {trial?.expired
+                  ? "Your 3-Day Free Trial Has Ended"
+                  : `3-Day Free Trial • ${trial?.daysLeft ?? 3} ${
+                      (trial?.daysLeft ?? 3) === 1 ? "Day" : "Days"
+                    } Left`}
+              </span>
+              <span className="text-xs font-semibold text-white/80">
+                One-time payment • 1 full year access
+              </span>
+            </div>
+
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold">
+              Upgrade to Premium &amp; Unlock Your Full 2026 Course
+            </h3>
+            <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+              Get unlimited access to every HD video lesson, swipeable mobile Slide E-Book, 2-device login, VIP Premium Profile badge, and downloadable GST Tax Invoice.
+            </p>
+          </div>
+
+          <div className="shrink-0">
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={onUnlockClick}
+              className="bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] hover:from-white hover:to-white border-none font-extrabold shadow-xl"
+            >
+              <Crown className="h-4 w-4" />
+              Buy Premium — ₹{coursePriceInr}
+              {originalPriceInr && originalPriceInr > coursePriceInr && (
+                <span className="line-through text-xs opacity-70 ml-1">₹{originalPriceInr}</span>
+              )}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* CARD 1: EDIT PROFILE */}

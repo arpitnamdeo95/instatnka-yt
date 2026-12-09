@@ -35,6 +35,19 @@ export async function GET() {
     ctaLabel: string;
     ctaHref: string;
   } | null = null;
+  let trial: {
+    active: boolean;
+    expired: boolean;
+    daysLeft: number;
+    hoursLeft: number;
+    endsAt: string | null;
+  } = {
+    active: false,
+    expired: false,
+    daysLeft: 3,
+    hoursLeft: 72,
+    endsAt: null,
+  };
 
   if (configured && course) {
     try {
@@ -126,6 +139,18 @@ export async function GET() {
           hasPurchased = true;
         }
 
+        // 3-Day Free Trial calculation from Supabase user.created_at
+        const createdMs = user.created_at ? new Date(user.created_at).getTime() : Date.now();
+        const trialEndsMs = createdMs + 3 * 24 * 60 * 60 * 1000;
+        const remainingMs = Math.max(0, trialEndsMs - Date.now());
+        trial = {
+          active: !hasPurchased && remainingMs > 0,
+          expired: !hasPurchased && remainingMs <= 0,
+          daysLeft: Math.ceil(remainingMs / (24 * 60 * 60 * 1000)),
+          hoursLeft: Math.ceil(remainingMs / (60 * 60 * 1000)),
+          endsAt: new Date(trialEndsMs).toISOString(),
+        };
+
         progressMap = Object.fromEntries(
           (progRows || []).map((r) => [
             r.part_id,
@@ -165,5 +190,6 @@ export async function GET() {
     notesMap,
     userProfile,
     activeAnnouncement,
+    trial,
   });
 }

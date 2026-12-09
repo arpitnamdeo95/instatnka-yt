@@ -32,6 +32,8 @@ import {
   Megaphone,
   Flame,
   Zap,
+  Crown,
+  Timer,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
@@ -48,7 +50,10 @@ import { DailyCheckInWidget } from "@/components/dashboard/DailyCheckInWidget";
 import { CramSheetWidget } from "@/components/dashboard/CramSheetWidget";
 import { CourseIncludesCard } from "@/components/dashboard/CourseIncludesCard";
 import { StudentSettingsPanel } from "@/components/dashboard/StudentSettingsPanel";
-import { DashboardHeroBanner } from "@/components/dashboard/DashboardHeroBanner";
+import {
+  DashboardHeroBanner,
+  type TrialStatus,
+} from "@/components/dashboard/DashboardHeroBanner";
 import { FocusSprintTimer } from "@/components/dashboard/FocusSprintTimer";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
@@ -120,6 +125,13 @@ export default function DashboardPage() {
   );
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
   const [announcement, setAnnouncement] = useState<AnnouncementBanner | null>(null);
+  const [trial, setTrial] = useState<TrialStatus>({
+    active: true,
+    expired: false,
+    daysLeft: 3,
+    hoursLeft: 72,
+    endsAt: null,
+  });
   const [dismissedBanner, setDismissedBanner] = useState(false);
   const [refCopied, setRefCopied] = useState(false);
 
@@ -169,6 +181,7 @@ export default function DashboardPage() {
         setNotesMap(d.notesMap || {});
         setProfile(d.userProfile || null);
         setAnnouncement(d.activeAnnouncement || null);
+        if (d.trial) setTrial(d.trial);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -406,6 +419,23 @@ export default function DashboardPage() {
               </button>
             );
           })}
+
+          {/* Always-visible Buy Premium Button in Dock (auto-removed once purchased) */}
+          {!loading && !hasPurchased && course && (
+            <button
+              type="button"
+              onClick={() => setCheckoutOpen(true)}
+              title="Buy Premium Course"
+              className="mt-1 flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
+            >
+              <span className="h-11 w-11 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-[#141B5E] flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(245,158,11,0.65)] group-hover:scale-110 transition-transform">
+                <Crown className="h-5 w-5 fill-current" />
+              </span>
+              <span className="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">
+                Premium
+              </span>
+            </button>
+          )}
         </nav>
 
         {/* Bottom Levitating 3D Cobalt AI Copilot Reactor Orb */}
@@ -470,15 +500,18 @@ export default function DashboardPage() {
               {/* Live 15-Minute Pomodoro Focus Sprint Timer */}
               <FocusSprintTimer />
 
-              {/* Enrollment Status Pill */}
-              <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-slate-200 shadow-xs">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    hasPurchased ? "bg-emerald-500 animate-pulse" : "bg-amber-400"
-                  }`}
-                />
-                {hasPurchased ? "Full Access" : "Free Preview"}
-              </span>
+              {/* Always-Visible Buy Premium CTA (disappears automatically after purchase) */}
+              {!loading && !hasPurchased && course && (
+                <button
+                  type="button"
+                  onClick={() => setCheckoutOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white px-3.5 py-1.5 text-xs font-extrabold shadow-[0_6px_18px_-4px_rgba(245,158,11,0.6)] transition-all cursor-pointer"
+                >
+                  <Crown className="h-3.5 w-3.5 fill-current" />
+                  <span>Buy Premium</span>
+                  <span className="hidden sm:inline font-mono">₹{course.priceInr}</span>
+                </button>
+              )}
 
               {/* Quick Resume Pill */}
               {resumePart && (
@@ -508,14 +541,33 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("account")}
-                    className="hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 hover:border-[#2563EB]/40 transition-all cursor-pointer shadow-xs"
+                    className={`hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full transition-all cursor-pointer ${
+                      hasPurchased
+                        ? "bg-gradient-to-r from-[#141B5E] via-[#1E3A8A] to-[#2563EB] border border-amber-400/70 text-white shadow-[0_6px_18px_-4px_rgba(245,158,11,0.45)]"
+                        : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 hover:border-[#2563EB]/40 shadow-xs"
+                    }`}
                   >
-                    <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white text-[10px] font-bold flex items-center justify-center">
-                      {displayInitials}
+                    <span
+                      className={`h-6 w-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                        hasPurchased
+                          ? "bg-gradient-to-br from-amber-300 to-yellow-500 text-[#141B5E] ring-2 ring-amber-300/60"
+                          : "bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white"
+                      }`}
+                    >
+                      {hasPurchased ? <Crown className="h-3.5 w-3.5 fill-current" /> : displayInitials}
                     </span>
-                    <span className="text-xs font-bold text-[#141B5E] dark:text-white">
+                    <span
+                      className={`text-xs font-bold ${
+                        hasPurchased ? "text-white" : "text-[#141B5E] dark:text-white"
+                      }`}
+                    >
                       {displayFirstName}
                     </span>
+                    {hasPurchased && (
+                      <span className="rounded-full bg-amber-300 text-[#141B5E] px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider">
+                        PRO
+                      </span>
+                    )}
                   </button>
                   <button
                     type="button"
@@ -628,10 +680,57 @@ export default function DashboardPage() {
               {/* TAB 1: STUDIO OVERVIEW */}
               {activeTab === "overview" && (
                 <div className="space-y-6 animate-fade-slide-up">
+                  {/* 3-DAY FREE TRIAL BANNER (AUTO-REMOVED ONCE PREMIUM PURCHASED) */}
+                  {!hasPurchased && (
+                    <div
+                      className={`rounded-[24px] p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 border ${
+                        trial.expired
+                          ? "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-500/30 text-rose-950 dark:text-rose-100"
+                          : "bg-gradient-to-r from-amber-50 via-yellow-50 to-blue-50 dark:from-amber-500/10 dark:to-blue-500/10 border-amber-300/70 dark:border-amber-400/25 text-[#141B5E] dark:text-white"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <span
+                          className={`h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                            trial.expired
+                              ? "bg-rose-500 text-white"
+                              : "bg-gradient-to-br from-amber-400 to-yellow-500 text-[#141B5E]"
+                          }`}
+                        >
+                          <Timer className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm">
+                            {trial.expired
+                              ? "Your 3-Day Free Trial Has Ended"
+                              : `3-Day Free Trial Active — ${trial.daysLeft} ${
+                                  trial.daysLeft === 1 ? "Day" : "Days"
+                                } Remaining`}
+                          </p>
+                          <p className="text-xs opacity-80">
+                            {trial.expired
+                              ? "Upgrade to Premium now to unlock all 2026 HD lessons, mobile Slide E-Books, and 1 full year of access."
+                              : "Enjoy exploring InstantKA! Buy Premium once to unlock every locked lesson, Slide E-Book, VIP Profile badge & GST Invoice."}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCheckoutOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white px-5 py-2.5 text-xs font-extrabold shadow-md transition-colors cursor-pointer shrink-0"
+                      >
+                        <Crown className="h-3.5 w-3.5 text-amber-300 fill-amber-300" />
+                        Buy Premium — ₹{course.priceInr}
+                      </button>
+                    </div>
+                  )}
+
                   {/* CINEMATIC 3D WELCOME & UP-NEXT SPRINT HERO */}
                   <DashboardHeroBanner
                     firstName={displayFirstName}
                     hasPurchased={hasPurchased}
+                    trial={trial}
+                    expiresAt={purchase?.expiresAt}
                     progressPct={progressPct}
                     completedCount={completedCount}
                     totalParts={totalParts}
@@ -1156,43 +1255,73 @@ export default function DashboardPage() {
                       )}
                     </div>
 
-                    {/* BOTTOM-RIGHT (4 COLS): CHAPTER MASTERY & QUICK ACTIONS */}
+                    {/* BOTTOM-RIGHT (4 COLS): DEDICATED COURSES & BENEFITS COLUMN */}
                     <SpotlightCard
                       maxTilt={4}
-                      className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6"
+                      className={`lg:col-span-4 rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${
+                        hasPurchased
+                          ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#121A2B] dark:to-[#121A2B] border-amber-400/50"
+                          : "bg-white dark:bg-[#121A2B] border-black/[0.05] dark:border-white/[0.08]"
+                      }`}
                     >
                       <div className="h-full flex flex-col justify-between gap-5">
                         <div className="space-y-4">
-                          <div>
-                            <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
-                              Module Mastery
-                            </h2>
-                            <p className="text-xs text-slate-400">
-                              Your live completion across syllabus blocks
-                            </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                                  hasPurchased
+                                    ? "bg-amber-300 text-[#141B5E]"
+                                    : "bg-[#C9F269] text-[#141B5E]"
+                                }`}
+                              >
+                                <Crown className="h-3 w-3" />
+                                {hasPurchased ? "Your Premium Course" : "Courses & Benefits"}
+                              </span>
+                              <h2 className="text-lg font-bold tracking-tight text-[#141B5E] dark:text-white mt-1.5 leading-snug">
+                                {course.title}
+                              </h2>
+                            </div>
                           </div>
 
-                          <div className="space-y-3.5">
-                            {masteryRows.map((row) => (
-                              <div key={row.id} className="space-y-1.5">
-                                <div className="flex items-center justify-between gap-2 text-xs">
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span
-                                      className={`h-6 w-6 rounded-lg bg-gradient-to-br ${row.grad} text-white text-[10px] font-mono font-bold flex items-center justify-center shrink-0`}
-                                    >
-                                      {row.initials}
-                                    </span>
-                                    <span className="font-bold text-[#141B5E] dark:text-slate-200 truncate">
-                                      {row.name}
-                                    </span>
-                                  </div>
-                                  <span className="font-mono font-bold text-[#2563EB] shrink-0">
+                          <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] p-3.5 space-y-2">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              {hasPurchased
+                                ? "All Benefits Active On Your Account"
+                                : "What You Get After Buying"}
+                            </p>
+                            <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                              {[
+                                `All ${totalParts} HD 15–20 min video lessons`,
+                                `${totalSlides || 60}+ mobile swipeable Slide E-Books`,
+                                "Daily 5-MCQ drills & Exam-Eve Cram Sheet",
+                                "1 full year access on Phone + Laptop",
+                                "VIP Premium Profile badge & GST Invoice",
+                                "All new 2026 updates included free",
+                              ].map((benefit) => (
+                                <li key={benefit} className="flex items-start gap-2">
+                                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                                  <span>{benefit}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          {/* Compact Module Progress Preview */}
+                          <div className="space-y-2">
+                            {masteryRows.slice(0, 2).map((row) => (
+                              <div key={row.id} className="space-y-1">
+                                <div className="flex items-center justify-between text-[11px]">
+                                  <span className="font-semibold text-slate-600 dark:text-slate-300 truncate">
+                                    {row.name}
+                                  </span>
+                                  <span className="font-mono font-bold text-[#2563EB]">
                                     {row.pct}%
                                   </span>
                                 </div>
-                                <div className="h-2 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
+                                <div className="h-1.5 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
                                   <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#141B5E] via-[#2563EB] to-[#38BDF8] transition-all duration-500"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB]"
                                     style={{ width: `${Math.max(row.pct > 0 ? 10 : 5, row.pct)}%` }}
                                   />
                                 </div>
@@ -1201,34 +1330,49 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
-                        <div className="space-y-3 pt-4 border-t border-black/[0.05] dark:border-white/[0.07]">
-                          <div className="grid grid-cols-2 gap-2.5">
+                        <div className="space-y-2.5 pt-3 border-t border-black/[0.05] dark:border-white/[0.07]">
+                          {hasPurchased ? (
+                            <div className="grid grid-cols-2 gap-2">
+                              <Link
+                                href="/course"
+                                className="h-10 rounded-2xl bg-[#141B5E] dark:bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-1 hover:bg-[#2563EB] transition-colors"
+                              >
+                                Open Course <ArrowRight className="h-3.5 w-3.5" />
+                              </Link>
+                              {purchase?.id ? (
+                                <a
+                                  href={`/api/invoice/${purchase.id}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="h-10 rounded-2xl bg-amber-300/30 hover:bg-amber-300 text-[#141B5E] dark:text-amber-200 dark:hover:text-[#141B5E] text-xs font-bold flex items-center justify-center gap-1 transition-all"
+                                >
+                                  <Download className="h-3.5 w-3.5" /> Invoice
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab("progress")}
+                                  className="h-10 rounded-2xl bg-[#F2F3F7] dark:bg-white/10 text-xs font-bold text-[#141B5E] dark:text-white cursor-pointer"
+                                >
+                                  Star Ladder
+                                </button>
+                              )}
+                            </div>
+                          ) : (
                             <button
                               type="button"
-                              onClick={() => setActiveTab("progress")}
-                              className="h-10 rounded-2xl bg-[#F2F3F7] dark:bg-white/10 hover:bg-[#141B5E] hover:text-white dark:hover:bg-[#2563EB] text-xs font-bold text-[#141B5E] dark:text-white transition-all cursor-pointer"
+                              onClick={() => setCheckoutOpen(true)}
+                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
                             >
-                              Star Ladder
+                              <Crown className="h-4 w-4 fill-current" />
+                              Buy Premium — ₹{course.priceInr}
+                              {course.originalPriceInr > course.priceInr && (
+                                <span className="line-through opacity-70 font-normal">
+                                  ₹{course.originalPriceInr}
+                                </span>
+                              )}
                             </button>
-                            {purchase?.id ? (
-                              <a
-                                href={`/api/invoice/${purchase.id}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="h-10 rounded-2xl bg-[#2563EB]/10 hover:bg-[#2563EB] text-[#2563EB] hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-                              >
-                                <Download className="h-3.5 w-3.5" /> GST Invoice
-                              </a>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setCheckoutOpen(true)}
-                                className="h-10 rounded-2xl bg-[#141B5E] dark:bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center hover:bg-[#2563EB] transition-all cursor-pointer"
-                              >
-                                Unlock ₹{course.priceInr}
-                              </button>
-                            )}
-                          </div>
+                          )}
                         </div>
                       </div>
                     </SpotlightCard>
@@ -1688,7 +1832,9 @@ export default function DashboardPage() {
                     initialPhone={profile?.phone || ""}
                     displayRole={displayRole}
                     hasPurchased={hasPurchased}
+                    trial={trial}
                     coursePriceInr={course.priceInr}
+                    originalPriceInr={course.originalPriceInr}
                     purchase={purchase}
                     onUnlockClick={() => setCheckoutOpen(true)}
                     onProfileUpdated={(newName, newPhone) => {
