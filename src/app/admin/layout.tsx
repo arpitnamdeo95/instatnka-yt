@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutGrid,
   BookOpen,
@@ -15,33 +15,58 @@ import {
   Activity,
   Landmark,
   Megaphone,
-  ArrowLeft,
   ExternalLink,
   LogOut,
+  GraduationCap,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
-const adminLinks = [
-  { href: "/admin", label: "Overview", short: "Home", icon: LayoutGrid },
-  { href: "/admin/course", label: "Course & E-Book", short: "Course", icon: BookOpen },
-  { href: "/admin/students", label: "Students & Access", short: "Students", icon: Users },
-  { href: "/admin/leads", label: "Leads (CSV)", short: "Leads", icon: UserPlus },
-  { href: "/admin/payments", label: "Payments", short: "Payments", icon: CreditCard },
-  { href: "/admin/coupons", label: "Coupons & Price", short: "Coupons", icon: Tag },
-  { href: "/admin/broadcast", label: "Broadcast & Notice", short: "Notice", icon: Megaphone },
-  { href: "/admin/analytics", label: "UTM Attribution", short: "UTM", icon: BarChart3 },
-  { href: "/admin/ledger", label: "Partner Ledger", short: "Ledger", icon: Landmark },
-  { href: "/admin/security", label: "Security Log", short: "Security", icon: ShieldAlert },
-  { href: "/admin/health", label: "Health & Email", short: "Health", icon: Activity },
+interface AdminNavItem {
+  href: string;
+  label: string;
+  short: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const ADMIN_GROUPS: { title: string; items: AdminNavItem[] }[] = [
+  {
+    title: "Daily Work",
+    items: [
+      { href: "/admin", label: "Admin Home", short: "Home", icon: LayoutGrid },
+      { href: "/admin/course", label: "Course & Videos", short: "Course", icon: BookOpen },
+      { href: "/admin/students", label: "Students & Access", short: "Students", icon: Users },
+      { href: "/admin/payments", label: "Payments & Refunds", short: "Payments", icon: CreditCard },
+      { href: "/admin/coupons", label: "Price & Coupons", short: "Coupons", icon: Tag },
+      { href: "/admin/broadcast", label: "Send Announcement", short: "Notice", icon: Megaphone },
+    ],
+  },
+  {
+    title: "Sales & Reports",
+    items: [
+      { href: "/admin/leads", label: "Interested Leads", short: "Leads", icon: UserPlus },
+      { href: "/admin/analytics", label: "Ad Traffic (UTM)", short: "Traffic", icon: BarChart3 },
+      { href: "/admin/ledger", label: "Partner Earnings", short: "Partners", icon: Landmark },
+    ],
+  },
+  {
+    title: "System & Safety",
+    items: [
+      { href: "/admin/security", label: "Security Alerts", short: "Security", icon: ShieldAlert },
+      { href: "/admin/health", label: "Email & System Check", short: "System", icon: Activity },
+    ],
+  },
 ];
+
+const ALL_ADMIN_LINKS = ADMIN_GROUPS.flatMap((g) => g.items);
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
 
-  const currentItem = adminLinks.find((l) => l.href === pathname) || adminLinks[0];
+  const currentItem = ALL_ADMIN_LINKS.find((l) => l.href === pathname) || ALL_ADMIN_LINKS[0];
   const initials = (user?.name || "AD")
     .split(" ")
     .map((w) => w[0])
@@ -51,86 +76,77 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen bg-[#F4F2FA] dark:bg-[#0E0B1A] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
-      {/* Slim Architectural Violet-Identity Icon Rail (Desktop) */}
-      <aside className="hidden md:flex md:w-[92px] flex-col items-center justify-between py-5 bg-[#F4F2FA] dark:bg-[#0E0B1A] border-r border-violet-950/[0.07] dark:border-white/[0.07] sticky top-0 h-screen shrink-0 z-30">
-        {/* Top-Left Corner Brand Emblem */}
-        <Link href="/admin" className="flex flex-col items-center gap-1 group">
-          <BrandLogo
-            variant="icon"
-            className="h-11 w-11 rounded-2xl shadow-[0_8px_20px_-4px_rgba(109,40,217,0.4)] group-hover:scale-105 transition-transform"
-          />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
-            Admin
-          </span>
-        </Link>
-
-        {/* Scrollable Center Navigation Icons with Labels */}
-        <nav className="flex flex-col items-center gap-1.5 overflow-y-auto py-2 px-1 w-full no-scrollbar">
-          {adminLinks.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                title={item.label}
-                className="flex flex-col items-center gap-0.5 group w-full"
-              >
-                <span
-                  className={`h-9 w-9 rounded-2xl flex items-center justify-center transition-all duration-200 ${
-                    active
-                      ? "bg-[#6D28D9] text-white shadow-[0_8px_18px_-4px_rgba(109,40,217,0.55)] scale-105"
-                      : "text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-white/10 group-hover:text-violet-700 dark:group-hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-[17px] w-[17px]" />
-                </span>
-                <span
-                  className={`text-[9px] font-semibold ${
-                    active
-                      ? "text-violet-700 dark:text-violet-300 font-bold"
-                      : "text-slate-500 dark:text-slate-400"
-                  }`}
-                >
-                  {item.short}
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Bottom-Left Corner: Glowing 3D Violet Student App Switcher Orb */}
-        <Link
-          href="/dashboard"
-          title="Switch to Student Dashboard"
-          className="flex flex-col items-center gap-1 group"
-        >
-          <span className="relative h-11 w-11 rounded-full flex items-center justify-center">
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet-600 via-fuchsia-500 to-indigo-400 blur-md opacity-70 group-hover:opacity-100 transition-opacity"
+      {/* Clear Readable Grouped Sidebar (Desktop) */}
+      <aside className="hidden md:flex md:w-[244px] flex-col justify-between py-5 px-3.5 bg-white/95 dark:bg-[#141026] border-r border-violet-950/[0.08] dark:border-white/[0.08] sticky top-0 h-screen shrink-0 z-30">
+        {/* Top Brand */}
+        <div className="space-y-5 overflow-y-auto pr-0.5">
+          <Link href="/admin" className="flex items-center gap-3 px-2 group">
+            <BrandLogo
+              variant="icon"
+              className="h-10 w-10 rounded-2xl shadow-[0_8px_20px_-4px_rgba(109,40,217,0.4)] group-hover:scale-105 transition-transform shrink-0"
             />
-            <span className="relative h-10 w-10 rounded-full bg-gradient-to-br from-[#6D28D9] to-[#A855F7] text-white font-bold text-[11px] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <ArrowLeft className="h-4 w-4" />
-            </span>
-          </span>
-          <span className="text-[10px] font-bold text-violet-700 dark:text-violet-300">App</span>
-        </Link>
+            <div>
+              <p className="font-bold text-sm text-[#181A1F] dark:text-white leading-tight">
+                InstantKA
+              </p>
+              <p className="text-[11px] font-semibold text-violet-700 dark:text-violet-300">
+                Admin Panel
+              </p>
+            </div>
+          </Link>
+
+          {/* Grouped Navigation */}
+          <nav className="space-y-5" aria-label="Admin Navigation">
+            {ADMIN_GROUPS.map((group) => (
+              <div key={group.title} className="space-y-1">
+                <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {group.title}
+                </p>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all ${
+                        active
+                          ? "bg-[#6D28D9] text-white shadow-[0_8px_18px_-6px_rgba(109,40,217,0.65)]"
+                          : "text-slate-600 dark:text-slate-300 hover:bg-[#F4F2FA] dark:hover:bg-white/10 hover:text-violet-700 dark:hover:text-white"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        {/* Bottom Switch to Student Dashboard */}
+        <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] space-y-1.5">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2.5 rounded-xl bg-violet-600/10 hover:bg-violet-600 text-violet-700 dark:text-violet-300 hover:text-white px-3 py-2.5 text-xs font-bold transition-colors"
+          >
+            <GraduationCap className="h-4 w-4 shrink-0" />
+            <span>Open Student View</span>
+          </Link>
+        </div>
       </aside>
 
-      {/* Main Bento Shell */}
+      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
         <header className="sticky top-0 z-20 bg-[#F4F2FA]/90 dark:bg-[#0E0B1A]/90 backdrop-blur-xl border-b border-violet-950/[0.06] dark:border-white/[0.06]">
           <div className="h-16 px-4 sm:px-8 flex items-center justify-between gap-4 max-w-[1440px] mx-auto w-full">
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <h2 className="text-lg font-bold tracking-tight text-[#181A1F] dark:text-white truncate">
                 {currentItem.label}
               </h2>
-              <span className="hidden sm:inline-flex items-center rounded-full bg-violet-600/10 text-violet-700 dark:text-violet-300 px-2.5 py-0.5 text-[11px] font-semibold">
-                Executive Console
-              </span>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -138,14 +154,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 href="/"
                 className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#161229] border border-violet-950/10 dark:border-white/10 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-violet-500 transition-colors shadow-xs"
               >
-                Live Site <ExternalLink className="h-3 w-3" />
-              </Link>
-
-              <Link
-                href="/dashboard"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-violet-600 text-white px-3.5 py-1.5 text-xs font-semibold hover:bg-violet-700 transition-colors shadow-xs"
-              >
-                Student View
+                View Website <ExternalLink className="h-3 w-3" />
               </Link>
 
               <ThemeToggle />
@@ -165,19 +174,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 type="button"
                 onClick={async () => {
                   await logout();
-                  window.location.assign("/login");
+                  router.push("/login");
                 }}
                 title="Sign Out"
-                className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-white dark:bg-[#161229] border border-violet-950/10 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white dark:bg-[#161229] border border-violet-950/10 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer shadow-xs"
               >
                 <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           </div>
 
           {/* Mobile Horizontal Pills */}
           <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-3">
-            {adminLinks.map((item) => {
+            {ALL_ADMIN_LINKS.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
               return (

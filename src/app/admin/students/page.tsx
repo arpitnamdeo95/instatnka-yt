@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, Search, CalendarPlus, RefreshCw, ShieldAlert } from "lucide-react";
+import {
+  Download,
+  Search,
+  CalendarPlus,
+  RefreshCw,
+  XCircle,
+  CheckCircle2,
+  AlertCircle,
+  Info,
+} from "lucide-react";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -24,7 +33,14 @@ export default function AdminStudentsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [toast, setToast] = useState("");
+  const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
+
+  const showNotice = (type: "ok" | "err", text: string) => {
+    setNotice({ type, text });
+    setTimeout(() => setNotice(null), 3500);
+  };
 
   const loadStudents = () => {
     setLoading(true);
@@ -43,51 +59,72 @@ export default function AdminStudentsPage() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const flash = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(""), 3000);
-  };
-
-  const extendAccess = async (studentId: string, extraDays: number) => {
-    const res = await fetch("/api/admin/students", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "extend_access", studentId, extraDays }),
-    });
-    if (res.ok) {
-      flash(`Granted/extended +${extraDays} days of course access!`);
-      loadStudents();
-    } else {
-      flash("Could not update access.");
+  const extendAccess = async (student: StudentRow, extraDays: number) => {
+    setBusyId(student.id);
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "extend_access", studentId: student.id, extraDays }),
+      });
+      if (res.ok) {
+        const label = extraDays === 365 ? "1 full year" : `${extraDays} days`;
+        showNotice("ok", `Added ${label} of course access for ${student.name}.`);
+        loadStudents();
+      } else {
+        showNotice("err", "Could not update course access. Please try again.");
+      }
+    } catch {
+      showNotice("err", "Network error while updating access.");
+    } finally {
+      setBusyId(null);
     }
   };
 
-  const revokeAccess = async (studentId: string) => {
-    if (!window.confirm("Revoke active course access for this user?")) return;
-    const res = await fetch("/api/admin/students", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "revoke_access", studentId }),
-    });
-    if (res.ok) {
-      flash("Course access revoked.");
-      loadStudents();
+  const revokeAccess = async (student: StudentRow) => {
+    setBusyId(student.id);
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revoke_access", studentId: student.id }),
+      });
+      if (res.ok) {
+        setConfirmRevokeId(null);
+        showNotice("ok", `Course access removed for ${student.name}.`);
+        loadStudents();
+      } else {
+        showNotice("err", "Could not remove course access.");
+      }
+    } catch {
+      showNotice("err", "Network error while removing access.");
+    } finally {
+      setBusyId(null);
     }
   };
 
-  const updateRole = async (studentId: string, role: string) => {
-    const res = await fetch("/api/admin/students", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "set_role", studentId, role }),
-    });
-    if (res.ok) {
-      setStudents((prev) =>
-        prev.map((s) =>
-          s.id === studentId ? { ...s, role: role as StudentRow["role"] } : s
-        )
-      );
-      flash(`Role updated to ${role}.`);
+  const updateRole = async (student: StudentRow, role: string) => {
+    setBusyId(student.id);
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "set_role", studentId: student.id, role }),
+      });
+      if (res.ok) {
+        setStudents((prev) =>
+          prev.map((s) =>
+            s.id === student.id ? { ...s, role: role as StudentRow["role"] } : s
+          )
+        );
+        showNotice("ok", `${student.name} is now set as ${role}.`);
+      } else {
+        showNotice("err", "Could not change user role.");
+      }
+    } catch {
+      showNotice("err", "Network error while changing role.");
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -126,11 +163,11 @@ export default function AdminStudentsPage() {
     <div className="space-y-6 max-w-7xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white">
             Students &amp; Course Access
           </h1>
-          <p className="text-sm text-muted">
-            Live registered accounts from Supabase Auth &amp; Profiles. Grant, extend, or revoke course access.
+          <p className="text-sm text-slate-500 mt-1">
+            See everyone who signed up, check their progress, and give or remove course access.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -138,75 +175,98 @@ export default function AdminStudentsPage() {
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </Button>
           <Button variant="outline" size="sm" onClick={exportCsv} disabled={filtered.length === 0}>
-            <Download className="h-4 w-4" /> Export CSV
+            <Download className="h-4 w-4" /> Download Excel (CSV)
           </Button>
         </div>
       </div>
 
-      {toast && (
-        <Card className="p-3 bg-peacock/10 border-peacock/30 text-xs font-semibold text-peacock">
-          {toast}
-        </Card>
+      {notice && (
+        <div
+          className={`rounded-2xl border p-4 text-sm font-semibold flex items-center gap-2.5 ${
+            notice.type === "ok"
+              ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
+              : "bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
+          }`}
+        >
+          {notice.type === "ok" ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          )}
+          <span>{notice.text}</span>
+        </div>
       )}
 
       {!configured && (
-        <Card className="p-4 border-gold bg-gold/15 text-xs text-forest">
-          Supabase is not connected yet. Connect <code>.env.local</code> to manage live students.
+        <Card className="p-4 border-amber-300 bg-amber-50 text-xs text-amber-900">
+          Database is not connected yet. Connect Supabase in <code>.env.local</code> to manage students.
         </Card>
       )}
 
       {/* Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="p-4">
-          <p className="text-xs text-muted">Total Accounts</p>
-          <p className="font-serif text-2xl font-bold text-forest mt-1">{students.length}</p>
+          <p className="text-xs text-slate-500">Total Signed Up</p>
+          <p className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1">
+            {students.length}
+          </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-muted">Enrolled (Active)</p>
+          <p className="text-xs text-slate-500">Have Full Course</p>
           <p className="font-serif text-2xl font-bold text-emerald-600 mt-1">{enrolledCount}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-muted">Free Preview</p>
-          <p className="font-serif text-2xl font-bold text-forest mt-1">
+          <p className="text-xs text-slate-500">Free Users Only</p>
+          <p className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1">
             {students.length - enrolledCount}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs text-muted">Admins / Partners</p>
-          <p className="font-serif text-2xl font-bold text-peacock mt-1">
+          <p className="text-xs text-slate-500">Admins &amp; Partners</p>
+          <p className="font-serif text-2xl font-bold text-violet-600 mt-1">
             {students.filter((s) => s.role !== "student").length}
           </p>
         </Card>
       </div>
 
+      {/* Plain-English Guide Tip */}
+      <div className="rounded-2xl bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/20 px-4 py-3 text-xs text-violet-900 dark:text-violet-200 flex items-start gap-2.5">
+        <Info className="h-4 w-4 text-violet-600 dark:text-violet-300 shrink-0 mt-0.5" />
+        <p className="leading-relaxed">
+          <strong>How buttons work:</strong> Click <strong>+30 Days</strong> to add 1 extra month,{" "}
+          <strong>Give 1 Year</strong> to unlock the full course for free (or for direct UPI payments), and{" "}
+          <strong>Remove Access</strong> to turn off a student&apos;s access anytime.
+        </p>
+      </div>
+
       {/* Search & Filters */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="h-4 w-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, or phone..."
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-forest/20 bg-cream-2 text-sm text-ink focus:outline-none focus:border-forest"
+            placeholder="Search student by name, email, or phone..."
+            className="w-full h-10 pl-10 pr-4 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#161229] text-sm text-[#181A1F] dark:text-white focus:outline-none focus:border-violet-500"
           />
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
           {[
-            { id: "all", label: "All" },
-            { id: "enrolled", label: "Enrolled" },
-            { id: "free", label: "Free Preview" },
+            { id: "all", label: "All Users" },
+            { id: "enrolled", label: "Paid Students" },
+            { id: "free", label: "Free Users" },
             { id: "admin", label: "Admins" },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                 statusFilter === tab.id
-                  ? "bg-forest text-white"
-                  : "bg-cream-2 text-forest/80 border border-forest/15"
+                  ? "bg-[#6D28D9] text-white"
+                  : "bg-white dark:bg-[#161229] text-slate-600 dark:text-slate-300 border border-black/10 dark:border-white/10"
               }`}
             >
               {tab.label}
@@ -219,99 +279,133 @@ export default function AdminStudentsPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-sand/60 border-b border-forest/15 text-xs uppercase text-muted font-mono">
+            <thead className="bg-[#F6F5FB] dark:bg-white/5 border-b border-black/[0.06] dark:border-white/10 text-xs uppercase text-slate-500 font-bold">
               <tr>
                 <th className="px-5 py-3.5">Student</th>
-                <th className="px-5 py-3.5">Role</th>
-                <th className="px-5 py-3.5">Access</th>
+                <th className="px-5 py-3.5">Account Type</th>
+                <th className="px-5 py-3.5">Course Access</th>
                 <th className="px-5 py-3.5">Progress</th>
-                <th className="px-5 py-3.5">Expiry</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+                <th className="px-5 py-3.5">Valid Until</th>
+                <th className="px-5 py-3.5 text-right">Give / Remove Access</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-forest/10">
+            <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-muted">
-                    Loading live student accounts...
+                  <td colSpan={6} className="px-5 py-8 text-center text-slate-400">
+                    Loading student accounts...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-muted">
-                    No matching students found.
+                  <td colSpan={6} className="px-5 py-8 text-center text-slate-400">
+                    No students match your search.
                   </td>
                 </tr>
               ) : (
-                filtered.map((s) => (
-                  <tr key={s.id} className="hover:bg-cream">
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-forest">{s.name}</p>
-                      <p className="text-xs text-muted">{s.email}</p>
-                      {s.phone !== "—" && (
-                        <p className="text-[11px] font-mono text-muted">{s.phone}</p>
-                      )}
-                    </td>
-                    <td className="px-5 py-4">
-                      <select
-                        value={s.role}
-                        onChange={(e) => updateRole(s.id, e.target.value)}
-                        className="rounded-lg border border-forest/20 bg-cream px-2 py-1 text-xs font-semibold text-forest"
-                      >
-                        <option value="student">student</option>
-                        <option value="partner">partner</option>
-                        <option value="admin">admin</option>
-                      </select>
-                    </td>
-                    <td className="px-5 py-4">
-                      <Badge
-                        variant={
-                          s.accessStatus === "Enrolled"
-                            ? "success"
+                filtered.map((s) => {
+                  const isBusy = busyId === s.id;
+                  const isConfirming = confirmRevokeId === s.id;
+                  return (
+                    <tr
+                      key={s.id}
+                      className="hover:bg-[#FAF9FE] dark:hover:bg-white/[0.02] transition-colors"
+                    >
+                      <td className="px-5 py-4">
+                        <p className="font-bold text-[#141B5E] dark:text-white">{s.name}</p>
+                        <p className="text-xs text-slate-500">{s.email}</p>
+                        {s.phone !== "—" && (
+                          <p className="text-[11px] font-mono text-slate-400">{s.phone}</p>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        <select
+                          value={s.role}
+                          disabled={isBusy}
+                          onChange={(e) => updateRole(s, e.target.value)}
+                          className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0E0B1A] px-2.5 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white"
+                        >
+                          <option value="student">Student</option>
+                          <option value="partner">Partner</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Badge
+                          variant={
+                            s.accessStatus === "Enrolled"
+                              ? "success"
+                              : s.accessStatus === "Refunded"
+                              ? "danger"
+                              : "amber"
+                          }
+                        >
+                          {s.accessStatus === "Enrolled"
+                            ? "Full Access"
                             : s.accessStatus === "Refunded"
-                            ? "danger"
-                            : "amber"
-                        }
-                      >
-                        {s.accessStatus}
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-4 text-xs font-mono text-forest">
-                      {s.completedParts} parts done
-                    </td>
-                    <td className="px-5 py-4 text-xs text-muted">
-                      {s.expiresAt ? new Date(s.expiresAt).toLocaleDateString("en-IN") : "—"}
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => extendAccess(s.id, 30)}
-                        >
-                          <CalendarPlus className="h-3.5 w-3.5" /> +30d
-                        </Button>
-                        <Button
-                          variant="teal"
-                          size="sm"
-                          onClick={() => extendAccess(s.id, 365)}
-                        >
-                          +1 Yr
-                        </Button>
-                        {s.accessStatus === "Enrolled" && (
+                            ? "Refunded"
+                            : "Free Only"}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-4 text-xs font-mono text-slate-600 dark:text-slate-300">
+                        {s.completedParts} lessons done
+                      </td>
+                      <td className="px-5 py-4 text-xs text-slate-500">
+                        {s.expiresAt ? new Date(s.expiresAt).toLocaleDateString("en-IN") : "—"}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            onClick={() => revokeAccess(s.id)}
-                            className="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                            title="Revoke access"
+                            disabled={isBusy}
+                            onClick={() => extendAccess(s, 30)}
+                            className="inline-flex items-center gap-1 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 hover:border-violet-500 px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white transition-colors cursor-pointer disabled:opacity-50"
                           >
-                            <ShieldAlert className="h-4 w-4" />
+                            <CalendarPlus className="h-3.5 w-3.5 text-violet-600" /> +30 Days
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => extendAccess(s, 365)}
+                            className="inline-flex items-center gap-1 rounded-xl bg-[#6D28D9] hover:bg-violet-700 text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            Give 1 Year
+                          </button>
+
+                          {s.accessStatus === "Enrolled" &&
+                            (isConfirming ? (
+                              <div className="inline-flex items-center gap-1 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/30 p-1">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => revokeAccess(s)}
+                                  className="rounded-lg bg-rose-600 text-white px-2.5 py-1 text-xs font-bold hover:bg-rose-700 cursor-pointer disabled:opacity-50"
+                                >
+                                  Yes, Remove
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRevokeId(null)}
+                                  className="rounded-lg px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRevokeId(s.id)}
+                                className="inline-flex items-center gap-1 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                              >
+                                <XCircle className="h-3.5 w-3.5" /> Remove Access
+                              </button>
+                            ))}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

@@ -9,11 +9,10 @@ import {
   IndianRupee,
   ArrowRight,
   RefreshCw,
-  ShieldAlert,
   Tag,
   CheckCircle2,
   BookOpen,
-  Landmark,
+  Megaphone,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -86,31 +85,31 @@ export default function AdminOverviewPage() {
 
   const stats = [
     {
-      label: "Active Revenue",
+      label: "Total Sales",
       value: `₹${counts.revenueInr.toLocaleString("en-IN")}`,
       sub: `${counts.purchases} paid • ${counts.refunded} refunded`,
       icon: IndianRupee,
       grad: "from-violet-600 to-indigo-600",
     },
     {
-      label: "Registered Students",
+      label: "Total Students",
       value: String(counts.students),
-      sub: `${counts.completedParts} lessons completed`,
+      sub: `${counts.completedParts} lessons finished`,
       icon: Users,
       grad: "from-fuchsia-600 to-violet-600",
     },
     {
-      label: "Checkout Leads",
+      label: "Interested Leads",
       value: String(counts.leads),
-      sub: `${conversionRate}% lead-to-sale rate`,
+      sub: `${conversionRate}% bought the course`,
       icon: UserPlus,
       grad: "from-emerald-600 to-teal-500",
     },
     {
-      label: "Security & Coupons",
-      value: `${counts.securityEvents} / ${counts.coupons}`,
-      sub: "Tamper logs / Active codes",
-      icon: ShieldAlert,
+      label: "Active Coupons",
+      value: String(counts.coupons),
+      sub: `${counts.securityEvents} security alerts`,
+      icon: Tag,
       grad: "from-amber-500 to-orange-500",
     },
   ];
@@ -121,10 +120,10 @@ export default function AdminOverviewPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#181A1F] dark:text-white">
-            Executive Overview
+            Admin Home
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Live business telemetry from Supabase — revenue, enrollments, leads, and audit trail.
+            See your total sales, students, and jump to common tasks in one click.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -182,10 +181,10 @@ export default function AdminOverviewPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
             <div>
               <h2 className="text-xl font-bold text-[#181A1F] dark:text-white">
-                Live Conversion &amp; Engagement Funnel
+                Sales &amp; Student Summary
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Real-time ratio across leads, paid enrollments, and lessons finished
+                How many people checked out, paid, and finished lessons
               </p>
             </div>
             <span className="rounded-full bg-violet-600/12 text-violet-700 dark:text-violet-300 px-3 py-1 text-xs font-bold">
@@ -249,8 +248,8 @@ export default function AdminOverviewPage() {
         {/* 3D Quick Command Hubs (4 cols, Violet identity) */}
         <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#161229] border border-violet-950/[0.05] dark:border-white/[0.08] p-6 shadow-sm flex flex-col justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[#181A1F] dark:text-white">Command Hubs</h2>
-            <p className="text-[11px] text-slate-400">One-click operations</p>
+            <h2 className="text-xl font-bold text-[#181A1F] dark:text-white">Quick Tasks</h2>
+            <p className="text-[11px] text-slate-400">Most used admin actions</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Link href="/admin/course">
@@ -268,7 +267,7 @@ export default function AdminOverviewPage() {
                 className="h-28 rounded-[20px] p-3.5 flex flex-col justify-between bg-gradient-to-br from-[#0F766E] to-[#0D9488] text-white shadow-sm"
               >
                 <Users className="h-4 w-4 text-white/90" />
-                <p className="text-xs font-bold leading-tight">Grant Student Access</p>
+                <p className="text-xs font-bold leading-tight">Give or Remove Access</p>
               </Tilt3DCard>
             </Link>
             <Link href="/admin/coupons">
@@ -277,16 +276,16 @@ export default function AdminOverviewPage() {
                 className="h-28 rounded-[20px] p-3.5 flex flex-col justify-between bg-gradient-to-br from-[#9333EA] to-[#DB2777] text-white shadow-sm"
               >
                 <Tag className="h-4 w-4 text-white/90" />
-                <p className="text-xs font-bold leading-tight">Coupons &amp; Live Price</p>
+                <p className="text-xs font-bold leading-tight">Price &amp; Discount Codes</p>
               </Tilt3DCard>
             </Link>
-            <Link href="/admin/ledger">
+            <Link href="/admin/broadcast">
               <Tilt3DCard
                 maxTilt={10}
                 className="h-28 rounded-[20px] p-3.5 flex flex-col justify-between bg-gradient-to-br from-[#181A1F] to-[#4F46E5] text-white shadow-sm"
               >
-                <Landmark className="h-4 w-4 text-white/90" />
-                <p className="text-xs font-bold leading-tight">Partner Ledger</p>
+                <Megaphone className="h-4 w-4 text-white/90" />
+                <p className="text-xs font-bold leading-tight">Send Student Notice</p>
               </Tilt3DCard>
             </Link>
           </div>
