@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Eye, Save, Plus, Trash2, CheckCircle2, Film } from "lucide-react";
 import type { SingleCourseData, CoursePart } from "@/lib/course-data";
-import { PdfToWebpUploader } from "@/components/admin/PdfToWebpUploader";
+import { MultiContentUploader } from "@/components/admin/MultiContentUploader";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -168,11 +168,11 @@ export default function AdminCoursePage() {
     <div className="space-y-6 max-w-6xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
-            Course, Chapters, Videos &amp; E-Book
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white">
+            Course, Videos &amp; Multi-Format Content
           </h1>
-          <p className="text-sm text-muted">
-            Edit live course pricing, countdown date, Bunny Stream video IDs, and upload WebP slide e-books.
+          <p className="text-sm text-slate-500 mt-1">
+            Add chapters &amp; lessons, paste YouTube/Vimeo/Drive links, upload MP4/Audio files, PDFs, or Canva slide images.
           </p>
         </div>
         <Link href="/course">
@@ -396,7 +396,7 @@ export default function AdminCoursePage() {
                               </div>
                               <div>
                                 <label className="block text-[11px] text-muted mb-1">
-                                  Bunny Video ID
+                                  Video Link (YouTube / Drive / MP4 / Bunny ID)
                                 </label>
                                 <input
                                   type="text"
@@ -487,7 +487,14 @@ export default function AdminCoursePage() {
                             </div>
                           </div>
                         )}
-                        <PdfToWebpUploader partId={pt.id} />
+                        <MultiContentUploader
+                          partId={pt.id}
+                          currentVideoId={pt.videoId}
+                          currentDurationSeconds={pt.durationSeconds}
+                          currentTitle={pt.title}
+                          isFreePreview={pt.isFreePreview}
+                          onContentSaved={loadCourse}
+                        />
                       </div>
                     );
                   })}

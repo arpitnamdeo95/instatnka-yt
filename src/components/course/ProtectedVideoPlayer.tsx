@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Maximize2, Minimize2, AlertTriangle, ShieldAlert } from "lucide-react";
+import { Maximize2, Minimize2, AlertTriangle, ShieldAlert, Headphones } from "lucide-react";
 
 interface ProtectedVideoPlayerProps {
   partId: string;
@@ -109,28 +109,67 @@ export function ProtectedVideoPlayer({
     }
   };
 
+  const isIframeEmbed =
+    playbackUrl.includes("youtube-nocookie.com/embed/") ||
+    playbackUrl.includes("youtube.com/embed/") ||
+    playbackUrl.includes("player.vimeo.com/video/") ||
+    playbackUrl.includes("drive.google.com/file/d/");
+
+  const isAudioOnly = /\.(mp3|wav|m4a|ogg|aac)(\?|$)/i.test(playbackUrl);
+
   return (
     <div
       ref={containerRef}
       onContextMenu={(e) => e.preventDefault()}
       className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black select-none border-2 border-forest/20 shadow-xl"
     >
-      <video
-        ref={videoRef}
-        src={playbackUrl}
-        controls
-        controlsList="nodownload nofullscreen"
-        disablePictureInPicture
-        playsInline
-        onTimeUpdate={(e) => {
-          const v = e.currentTarget;
-          if (v.duration > 0 && onProgress) {
-            onProgress(Math.floor(v.currentTime), Math.round((v.currentTime / v.duration) * 100));
-          }
-        }}
-        onEnded={onEnded}
-        className="h-full w-full object-contain"
-      />
+      {isIframeEmbed ? (
+        <iframe
+          src={playbackUrl}
+          title="InstantKA Lesson Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="h-full w-full border-0"
+        />
+      ) : isAudioOnly ? (
+        <div className="h-full w-full bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#2563EB] flex flex-col items-center justify-center p-6 text-white gap-5">
+          <span className="h-16 w-16 rounded-2xl bg-[#C9F269] text-[#141B5E] flex items-center justify-center shadow-xl">
+            <Headphones className="h-8 w-8" />
+          </span>
+          <div className="text-center space-y-1">
+            <p className="text-xs font-mono uppercase tracking-wider text-[#C9F269] font-bold">
+              Audio Revision Lesson
+            </p>
+            <p className="text-sm text-white/80">
+              Listen clearly while swiping the Slide E-Book below
+            </p>
+          </div>
+          <audio
+            src={playbackUrl}
+            controls
+            controlsList="nodownload"
+            onEnded={onEnded}
+            className="w-full max-w-md"
+          />
+        </div>
+      ) : (
+        <video
+          ref={videoRef}
+          src={playbackUrl}
+          controls
+          controlsList="nodownload nofullscreen"
+          disablePictureInPicture
+          playsInline
+          onTimeUpdate={(e) => {
+            const v = e.currentTarget;
+            if (v.duration > 0 && onProgress) {
+              onProgress(Math.floor(v.currentTime), Math.round((v.currentTime / v.duration) * 100));
+            }
+          }}
+          onEnded={onEnded}
+          className="h-full w-full object-contain"
+        />
+      )}
 
       {/* Faint Repeating Tiled Watermark Layer */}
       <div
