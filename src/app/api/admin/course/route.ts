@@ -4,6 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchLiveCourse } from "@/lib/queries/course";
 
 export async function GET() {
+  const auth = await requireAdmin();
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
   const { configured, course } = await fetchLiveCourse();
   return NextResponse.json({ configured, course });
 }

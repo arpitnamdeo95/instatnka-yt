@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRazorpayClient } from "@/lib/razorpay";
 import { isSupabaseConfigured } from "@/lib/queries/course";
@@ -10,8 +11,12 @@ import { isSupabaseConfigured } from "@/lib/queries/course";
 export async function GET(req: NextRequest) {
   const authHeader = req.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const hasValidCron = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
+  if (!hasValidCron) {
+    const adminAuth = await requireAdmin();
+    if (!adminAuth.ok) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
   }
 
   if (!isSupabaseConfigured()) {

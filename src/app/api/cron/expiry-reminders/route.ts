@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/queries/course";
 import { getEmailProvider } from "@/lib/email/provider";
@@ -9,8 +10,14 @@ import { getEmailProvider } from "@/lib/email/provider";
  */
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && req.headers.get("authorization") !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const hasValidCron = Boolean(
+    cronSecret && req.headers.get("authorization") === `Bearer ${cronSecret}`
+  );
+  if (!hasValidCron) {
+    const adminAuth = await requireAdmin();
+    if (!adminAuth.ok) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
   }
 
   if (!isSupabaseConfigured()) {

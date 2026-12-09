@@ -40,6 +40,24 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Please select at least 1 slide image." }, { status: 400 });
       }
 
+      const ALLOWED_IMG_EXT = new Set(["jpg", "jpeg", "png", "webp"]);
+      const MAX_IMG_BYTES = 10 * 1024 * 1024; // 10MB per slide image
+      for (const file of files) {
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        if (!ALLOWED_IMG_EXT.has(ext)) {
+          return NextResponse.json(
+            { error: `Unsupported image type ".${ext}". Please upload JPG, PNG, or WebP images.` },
+            { status: 400 }
+          );
+        }
+        if (file.size > MAX_IMG_BYTES) {
+          return NextResponse.json(
+            { error: `Slide "${file.name}" is larger than 10MB. Please compress it first.` },
+            { status: 400 }
+          );
+        }
+      }
+
       await ensureBucket(admin, EBOOK_BUCKET, false);
 
       let uploadedCount = 0;
@@ -84,9 +102,27 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Please choose a video or audio file." }, { status: 400 });
     }
 
+    const ext = (file.name.split(".").pop() || (kind === "audio" ? "mp3" : "mp4")).toLowerCase();
+    const ALLOWED_MEDIA_EXT = new Set(["mp4", "webm", "mp3", "m4a", "wav", "ogg", "aac"]);
+    const MAX_MEDIA_BYTES = 50 * 1024 * 1024; // 50MB direct upload limit
+    if (!ALLOWED_MEDIA_EXT.has(ext)) {
+      return NextResponse.json(
+        { error: `Unsupported file type ".${ext}". Use MP4, WebM, MP3, M4A, or WAV.` },
+        { status: 400 }
+      );
+    }
+    if (file.size > MAX_MEDIA_BYTES) {
+      return NextResponse.json(
+        {
+          error:
+            "File is larger than 50MB. For large videos, upload to Unlisted YouTube or Google Drive and paste the link instead.",
+        },
+        { status: 400 }
+      );
+    }
+
     await ensureBucket(admin, MEDIA_BUCKET, true);
 
-    const ext = (file.name.split(".").pop() || (kind === "audio" ? "mp3" : "mp4")).toLowerCase();
     const safeName = `${Date.now()}.${ext}`;
     const storagePath = `${partId}/${safeName}`;
     const buffer = Buffer.from(await file.arrayBuffer());
