@@ -1,7 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = ["/course", "/account", "/admin", "/partner", "/dashboard"];
+const PROTECTED_ROUTES = [
+  "/course",
+  "/account",
+  "/admin",
+  "/partner",
+  "/dashboard",
+  "/word-rain",
+  "/flashcards",
+];
 
 const POSTPONED_QUIZ_MOCK_ROUTES = [
   "/daily",
@@ -30,13 +38,8 @@ export async function proxy(request: NextRequest) {
   }
 
   // Hide postponed routes behind feature flags (off by default)
-  const flashcardsEnabled = process.env.NEXT_PUBLIC_FEATURE_FLASHCARDS === "true";
   const quizzesMocksEnabled =
     process.env.NEXT_PUBLIC_FEATURE_QUIZZES_MOCKS === "true";
-
-  if (!flashcardsEnabled && pathname.startsWith("/flashcards")) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
 
   if (
     !quizzesMocksEnabled &&

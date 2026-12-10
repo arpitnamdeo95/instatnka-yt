@@ -24,16 +24,10 @@ export function Header() {
   if (isExamRunner || isAppWorkspace) return null;
 
   const navLinks = user
-    ? [
-        { href: "/dashboard", label: "Dashboard" },
-        { href: "/course", label: "My Course" },
-        { href: "/blog", label: "Blog" },
-        { href: "/word-rain", label: "Word Rain" },
-      ]
+    ? [{ href: "/dashboard", label: "Dashboard" }]
     : [
         { href: "/#curriculum", label: "Syllabus" },
         { href: "/blog", label: "Blog" },
-        { href: "/word-rain", label: "Word Rain" },
         { href: "/#buy", label: "Enroll" },
       ];
 

@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { RotateCw, Check, X, Bookmark } from "lucide-react";
+import Link from "next/link";
+import { RotateCw, Check, X, Bookmark, ArrowLeft } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleContext";
 import { DEMO_FLASHCARDS } from "@/lib/demo-data";
 import { scheduleLeitnerReview } from "@/lib/leitner";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { SpeakButton } from "@/components/ui/SpeakButton";
+import { PremiumFeatureGate } from "@/components/course/PremiumFeatureGate";
 
 export default function FlashcardsPage() {
   const { locale, t } = useLocale();
@@ -55,9 +57,19 @@ export default function FlashcardsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream bg-editorial-dots">
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
-        <div className="flex items-center justify-between">
+    <PremiumFeatureGate
+      featureName="3D Spaced-Repetition Flashcards"
+      description="Interactive 5-Box Leitner Flashcards are unlocked exclusively for Premium Course members. Buy Premium once to master all 2026 facts faster."
+    >
+      <div className="min-h-screen bg-cream bg-editorial-dots">
+        <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+          </Link>
+          <div className="flex items-center justify-between">
           <div>
             <h1 className="font-serif text-2xl sm:text-3xl text-forest">
               {t("common.flashcards")}
@@ -144,5 +156,6 @@ export default function FlashcardsPage() {
         </div>
       </div>
     </div>
+    </PremiumFeatureGate>
   );
 }

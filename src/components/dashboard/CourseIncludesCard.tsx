@@ -49,15 +49,15 @@ export function CourseIncludesCard({
     },
     {
       icon: Flame,
-      title: "Daily 5-MCQ Check-In & 3D Mastery Radar",
-      detail: "Build daily revision streaks and inspect mastery across exam topics.",
-      unlocked: true,
+      title: "Word Rain Arcade & 3D Flashcards",
+      detail: "Premium-only 60s revision game & spaced-repetition flashcards for instant recall.",
+      unlocked: hasPurchased,
     },
     {
       icon: FileText,
-      title: "Private Synced Notes & Exam-Eve Cram Sheet",
-      detail: "Save personal memory hooks and star high-yield dates for exam eve.",
-      unlocked: true,
+      title: "Daily 5-MCQ Drills & Exam-Eve Cram Sheet",
+      detail: "Build daily revision streaks and star high-yield dates for last-night revision.",
+      unlocked: hasPurchased,
     },
     {
       icon: Smartphone,

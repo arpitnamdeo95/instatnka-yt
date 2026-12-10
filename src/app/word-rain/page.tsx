@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CloudRain, RotateCcw, Sparkles, ArrowRight, Pause, Play } from "lucide-react";
+import { CloudRain, RotateCcw, Sparkles, ArrowRight, Pause, Play, Crown, ArrowLeft } from "lucide-react";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Mascot } from "@/components/ui/Mascot";
+import { PremiumFeatureGate } from "@/components/course/PremiumFeatureGate";
 
 interface RainQuestion {
   keyword: string;
@@ -72,15 +73,28 @@ export default function WordRainGamePage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream bg-editorial-dots">
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <Badge variant="violet" className="mb-1">
-              <CloudRain className="h-3.5 w-3.5" /> Free Mini-Game (No Signup)
-            </Badge>
-            <h1 className="font-serif text-3xl text-forest">Current Affairs Word Rain</h1>
-          </div>
+    <PremiumFeatureGate
+      featureName="Current Affairs Word Rain"
+      description="Word Rain is an exclusive 60-second revision arcade unlocked for Premium Course members. Upgrade once to play unlimited rounds."
+    >
+      <div className="min-h-screen bg-cream bg-editorial-dots">
+        <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+          </Link>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <Badge variant="amber" className="mb-1">
+                <Crown className="h-3.5 w-3.5" /> Premium Revision Arcade
+              </Badge>
+              <h1 className="font-serif text-3xl text-forest flex items-center gap-2">
+                <CloudRain className="h-7 w-7 text-[#2563EB]" /> Current Affairs Word Rain
+              </h1>
+            </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setCalmPace((c) => !c)}>
               {calmPace ? "Normal Pace" : "Calm Pace"}
@@ -152,5 +166,6 @@ export default function WordRainGamePage() {
         )}
       </div>
     </div>
+    </PremiumFeatureGate>
   );
 }

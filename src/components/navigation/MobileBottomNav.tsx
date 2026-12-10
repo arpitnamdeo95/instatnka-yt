@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, User, FileText, LogIn } from "lucide-react";
+import { Home, BookOpen, FileText, LogIn } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 export function MobileBottomNav() {
@@ -24,7 +24,6 @@ export function MobileBottomNav() {
     ? [
         { href: "/", label: "Home", icon: Home },
         { href: "/dashboard", label: "Dashboard", icon: BookOpen },
-        { href: "/course", label: "Course", icon: User },
       ]
     : [
         { href: "/", label: "Home", icon: Home },

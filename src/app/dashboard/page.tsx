@@ -1049,49 +1049,101 @@ export default function DashboardPage() {
                           </Tilt3DCard>
                         </Link>
 
-                        <Link href="/word-rain" className="block group">
-                          <Tilt3DCard
-                            maxTilt={11}
-                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)] cursor-pointer"
+                        {hasPurchased ? (
+                          <Link href="/word-rain" className="block group">
+                            <Tilt3DCard
+                              maxTilt={11}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)] cursor-pointer"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Gamepad2 className="h-4 w-4 text-[#C9F269]" />
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
+                              </div>
+                              <div>
+                                <p className="font-bold text-sm leading-tight">Word Rain</p>
+                                <p className="text-[11px] text-white/80 mt-0.5">
+                                  60s reflex arcade
+                                </p>
+                              </div>
+                            </Tilt3DCard>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setCheckoutOpen(true)}
+                            className="text-left block group cursor-pointer"
                           >
-                            <div className="flex items-center justify-between">
-                              <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
-                                <Gamepad2 className="h-4 w-4 text-[#C9F269]" />
-                              </span>
-                              <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
-                            </div>
-                            <div>
-                              <p className="font-bold text-sm leading-tight">Word Rain</p>
-                              <p className="text-[11px] text-white/80 mt-0.5">
-                                60s reflex arcade
-                              </p>
-                            </div>
-                          </Tilt3DCard>
-                        </Link>
+                            <Tilt3DCard
+                              maxTilt={11}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)]"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Gamepad2 className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-[#141B5E] px-2 py-0.5 text-[9px] font-extrabold">
+                                  <Lock className="h-2.5 w-2.5" /> PRO
+                                </span>
+                              </div>
+                              <div>
+                                <p className="font-bold text-sm leading-tight">Word Rain</p>
+                                <p className="text-[11px] text-amber-200 mt-0.5">
+                                  Premium only
+                                </p>
+                              </div>
+                            </Tilt3DCard>
+                          </button>
+                        )}
 
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab("notes")}
-                          className="text-left block group cursor-pointer"
-                        >
-                          <Tilt3DCard
-                            maxTilt={11}
-                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md"
+                        {hasPurchased ? (
+                          <Link href="/flashcards" className="block group">
+                            <Tilt3DCard
+                              maxTilt={11}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md cursor-pointer"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Sparkles className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
+                              </div>
+                              <div>
+                                <p className="font-bold text-sm leading-tight">3D Flashcards</p>
+                                <p className="text-[11px] text-white/75 mt-0.5">
+                                  Spaced memory deck
+                                </p>
+                              </div>
+                            </Tilt3DCard>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setCheckoutOpen(true)}
+                            className="text-left block group cursor-pointer"
                           >
-                            <div className="flex items-center justify-between">
-                              <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
-                                <FileText className="h-4 w-4 text-sky-300" />
-                              </span>
-                              <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
-                            </div>
-                            <div>
-                              <p className="font-bold text-sm leading-tight">Notes Vault</p>
-                              <p className="text-[11px] text-white/75 mt-0.5">
-                                {savedNotesCount} private notes
-                              </p>
-                            </div>
-                          </Tilt3DCard>
-                        </button>
+                            <Tilt3DCard
+                              maxTilt={11}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Sparkles className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-[#141B5E] px-2 py-0.5 text-[9px] font-extrabold">
+                                  <Lock className="h-2.5 w-2.5" /> PRO
+                                </span>
+                              </div>
+                              <div>
+                                <p className="font-bold text-sm leading-tight">3D Flashcards</p>
+                                <p className="text-[11px] text-amber-200 mt-0.5">
+                                  Premium only
+                                </p>
+                              </div>
+                            </Tilt3DCard>
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -1378,15 +1430,44 @@ export default function DashboardPage() {
                     </SpotlightCard>
                   </div>
 
-                  {/* DAILY 5-MCQ CHECK-IN + EXAM-EVE CRAM SHEET */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    <div className="lg:col-span-7">
-                      <DailyCheckInWidget userId={profile?.id || user?.id || "guest"} />
+                  {/* DAILY 5-MCQ CHECK-IN + EXAM-EVE CRAM SHEET (PREMIUM EXCLUSIVE) */}
+                  {hasPurchased ? (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                      <div className="lg:col-span-7">
+                        <DailyCheckInWidget userId={profile?.id || user?.id || "guest"} />
+                      </div>
+                      <div className="lg:col-span-5">
+                        <CramSheetWidget userId={profile?.id || user?.id || "guest"} />
+                      </div>
                     </div>
-                    <div className="lg:col-span-5">
-                      <CramSheetWidget userId={profile?.id || user?.id || "guest"} />
+                  ) : (
+                    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-amber-300/60 dark:border-amber-400/25 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+                      <div className="flex items-start gap-4">
+                        <span className="h-12 w-12 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-400 text-[#141B5E] flex items-center justify-center shrink-0 shadow-md">
+                          <Lock className="h-6 w-6" />
+                        </span>
+                        <div className="space-y-1">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+                            <Crown className="h-3 w-3" /> Premium Tools Locked
+                          </span>
+                          <h3 className="text-lg font-bold text-[#141B5E] dark:text-white">
+                            Word Rain, 3D Flashcards, Daily 5-MCQ &amp; Cram Sheet
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl">
+                            These active-recall tools are exclusively unlocked for Premium members. Upgrade once to access every game, flashcard deck, daily MCQ streak, and exam-eve cram vault.
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="primary"
+                        size="md"
+                        onClick={() => setCheckoutOpen(true)}
+                        className="shrink-0"
+                      >
+                        <Crown className="h-4 w-4" /> Buy Premium — ₹{course.priceInr}
+                      </Button>
                     </div>
-                  </div>
+                  )}
 
                   {/* COURSE ENTITLEMENTS & DELIVERABLES */}
                   <CourseIncludesCard
@@ -1984,14 +2065,28 @@ export default function DashboardPage() {
                 <span>Open my {savedNotesCount} saved revision notes</span>
                 <ArrowRight className="h-3.5 w-3.5 text-[#2563EB]" />
               </button>
-              <Link
-                href="/word-rain"
-                onClick={() => setAiOpen(false)}
-                className="w-full flex items-center justify-between rounded-2xl bg-[#F2F3F7] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold transition-colors"
-              >
-                <span>Play 60s Word Rain recall arcade</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#2563EB]" />
-              </Link>
+              {hasPurchased ? (
+                <Link
+                  href="/word-rain"
+                  onClick={() => setAiOpen(false)}
+                  className="w-full flex items-center justify-between rounded-2xl bg-[#F2F3F7] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold transition-colors"
+                >
+                  <span>Play 60s Word Rain recall arcade</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#2563EB]" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAiOpen(false);
+                    setCheckoutOpen(true);
+                  }}
+                  className="w-full flex items-center justify-between rounded-2xl bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 px-4 py-3 text-xs font-bold text-amber-800 dark:text-amber-300 transition-colors cursor-pointer"
+                >
+                  <span>Unlock Word Rain &amp; Flashcards (Premium)</span>
+                  <Crown className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
         </div>

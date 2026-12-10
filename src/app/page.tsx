@@ -790,25 +790,24 @@ export default function SalesLandingPage() {
             >
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-bold">
-                  <Gamepad2 className="h-3.5 w-3.5" /> Free Revision Arcade
+                  <Gamepad2 className="h-3.5 w-3.5" /> Premium Revision Arcade
                 </span>
                 <h2 className="font-serif text-3xl font-bold leading-tight">
                   Play Word Rain — 60-Second GK &amp; Vocab Sprint
                 </h2>
                 <p className="text-sm text-white/80 leading-relaxed">
-                  Test your exam reflexes for free before enrolling. Catch the right answers before they hit the ground.
+                  Included exclusively for Premium members inside your Student Dashboard. Catch the right answers before they hit the ground.
                 </p>
               </div>
               <div>
-                <Link href="/word-rain">
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    className="bg-white text-[#141B5E] hover:bg-[#C9F269]"
-                  >
-                    Play Word Rain Free <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={openCheckout}
+                  className="bg-white text-[#141B5E] hover:bg-[#C9F269]"
+                >
+                  Unlock Word Rain with Premium <ArrowRight className="h-4 w-4" />
+                </Button>
               </div>
             </Tilt3DCard>
 
