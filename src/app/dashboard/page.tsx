@@ -34,6 +34,8 @@ import {
   Zap,
   Crown,
   Timer,
+  Bookmark,
+  MessageSquare,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
@@ -55,10 +57,12 @@ import {
   type TrialStatus,
 } from "@/components/dashboard/DashboardHeroBanner";
 import { FocusSprintTimer } from "@/components/dashboard/FocusSprintTimer";
+import { StudentDoubtsPanel } from "@/components/dashboard/StudentDoubtsPanel";
+import { WeeklyReportCard } from "@/components/dashboard/WeeklyReportCard";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
-type DashboardTab = "overview" | "curriculum" | "notes" | "progress" | "account";
-type LessonFilter = "all" | "active" | "done";
+type DashboardTab = "overview" | "curriculum" | "notes" | "doubts" | "progress" | "account";
+type LessonFilter = "all" | "active" | "saved" | "done";
 
 interface ProgressEntry {
   watchedSeconds: number;
@@ -138,6 +142,36 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [aiOpen, setAiOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [watchLaterIds, setWatchLaterIds] = useState<string[]>([]);
+
+  const watchLaterKey = `instantka_watch_later_${profile?.id || user?.id || "guest"}`;
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      try {
+        const raw = localStorage.getItem(watchLaterKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setWatchLaterIds(parsed);
+        }
+      } catch {
+        // ignore storage errors
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [watchLaterKey]);
+
+  const toggleWatchLater = (partId: string) => {
+    setWatchLaterIds((prev) => {
+      const next = prev.includes(partId) ? prev.filter((id) => id !== partId) : [...prev, partId];
+      try {
+        localStorage.setItem(watchLaterKey, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   // Auto-open Razorpay Checkout if redirected from /login?next=/dashboard?buy=1
   useEffect(() => {
@@ -262,9 +296,11 @@ export default function DashboardPage() {
       list = list.filter((p) => progressMap[p.id]?.completed);
     } else if (lessonFilter === "active") {
       list = list.filter((p) => !progressMap[p.id]?.completed);
+    } else if (lessonFilter === "saved") {
+      list = list.filter((p) => watchLaterIds.includes(p.id));
     }
     return list;
-  }, [allParts, notesMap, searchQuery, lessonFilter, progressMap]);
+  }, [allParts, notesMap, searchQuery, lessonFilter, progressMap, watchLaterIds]);
 
   const masteryRows = useMemo(() => {
     if (!course) return [];
@@ -351,7 +387,8 @@ export default function DashboardPage() {
       badge: savedNotesCount || undefined,
       icon: FileText,
     },
-    { id: "progress", label: "Mastery & Ladder", short: "Mastery", icon: Trophy },
+    { id: "doubts", label: "Ask a Doubt", short: "Doubts", icon: MessageSquare },
+    { id: "progress", label: "Mastery & Report", short: "Mastery", icon: Trophy },
     { id: "account", label: "Settings & Profile", short: "Settings", icon: User },
   ];
 
@@ -1166,6 +1203,7 @@ export default function DashboardPage() {
                             [
                               { id: "all", label: "All" },
                               { id: "active", label: "Up Next" },
+                              { id: "saved", label: `★ Saved (${watchLaterIds.length})` },
                               { id: "done", label: "Completed" },
                             ] as { id: LessonFilter; label: string }[]
                           ).map((f) => (
@@ -1256,7 +1294,28 @@ export default function DashboardPage() {
                                   </div>
                                 </div>
 
-                                <div className="shrink-0">
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleWatchLater(pt.id)}
+                                    title={
+                                      watchLaterIds.includes(pt.id)
+                                        ? "Remove from Watch Later Queue"
+                                        : "Save to Watch Later Queue"
+                                    }
+                                    className={`h-8 w-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                                      watchLaterIds.includes(pt.id)
+                                        ? "bg-amber-400/20 border-amber-400 text-amber-600 dark:text-amber-300"
+                                        : "bg-white dark:bg-white/5 border-black/10 dark:border-white/10 text-slate-400 hover:text-[#2563EB]"
+                                    }`}
+                                  >
+                                    <Bookmark
+                                      className={`h-3.5 w-3.5 ${
+                                        watchLaterIds.includes(pt.id) ? "fill-current" : ""
+                                      }`}
+                                    />
+                                  </button>
+
                                   {isLocked ? (
                                     <button
                                       type="button"
@@ -1824,9 +1883,33 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              {/* TAB 4: STAR LADDER & MASTERY MILESTONES */}
+              {/* TAB 4: ASK A DOUBT (PREMIUM MENTOR SUPPORT) */}
+              {activeTab === "doubts" && (
+                <div className="animate-fade-slide-up">
+                  <StudentDoubtsPanel
+                    hasPurchased={hasPurchased}
+                    priceInr={course.priceInr}
+                    lessonTitles={allParts.map((p) => p.title)}
+                    onUnlockClick={() => setCheckoutOpen(true)}
+                  />
+                </div>
+              )}
+
+              {/* TAB 5: STAR LADDER, WEEKLY REPORT CARD & MASTERY MILESTONES */}
               {activeTab === "progress" && (
                 <div className="space-y-6 animate-fade-slide-up">
+                  {/* #27 SHAREABLE WEEKLY PROGRESS REPORT CARD */}
+                  <WeeklyReportCard
+                    studentName={displayName}
+                    hasPurchased={hasPurchased}
+                    completedCount={completedCount}
+                    totalParts={totalParts}
+                    progressPct={progressPct}
+                    savedNotesCount={savedNotesCount}
+                    watchLaterCount={watchLaterIds.length}
+                    referralCode={profile?.referralCode || "IKA-2026"}
+                  />
+
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     <div className="lg:col-span-7">
                       <StarLadder

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Megaphone, Send, Trash2, CheckCircle2, Mail, Sparkles } from "lucide-react";
+import { Megaphone, Send, Trash2, CheckCircle2, Mail, Sparkles, Timer } from "lucide-react";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -36,6 +36,32 @@ export default function AdminBroadcastPage() {
   const [ctaHref, setCtaHref] = useState("/course");
   const [sendEmailBlast, setSendEmailBlast] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
+  const [trialCoupon, setTrialCoupon] = useState("");
+  const [sendingTrials, setSendingTrials] = useState(false);
+
+  const handleSendTrialReminders = async () => {
+    setSendingTrials(true);
+    setStatusMsg("");
+    try {
+      const res = await fetch("/api/cron/trial-reminders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ couponCode: trialCoupon.trim() || undefined }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStatusMsg(
+          `Trial reminders complete! Sent ${d.day2Sent || 0} Day-2 emails and ${d.day3Sent || 0} Day-3 emails.`
+        );
+      } else {
+        setStatusMsg(d.error || "Could not send trial reminder emails.");
+      }
+    } catch {
+      setStatusMsg("Network error while sending trial reminders.");
+    } finally {
+      setSendingTrials(false);
+    }
+  };
 
   const load = () => {
     setLoading(true);
@@ -232,6 +258,42 @@ export default function AdminBroadcastPage() {
             {sendEmailBlast ? "Publish Banner & Send Email Blast" : "Publish Dashboard Banner"}
           </Button>
         </form>
+      </Card>
+
+      {/* #12 AUTOMATED DAY 2 & DAY 3 FREE TRIAL REMINDER EMAILS */}
+      <Card className="p-6 space-y-4 border-amber-300/60 dark:border-amber-400/20">
+        <div className="flex items-start gap-3">
+          <span className="h-10 w-10 rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
+            <Timer className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="text-base font-bold text-[#181A1F] dark:text-white">
+              3-Day Free Trial Reminder Emails (Day 2 &amp; Day 3)
+            </h2>
+            <p className="text-xs text-muted mt-0.5">
+              Automatically emails unpaid trial users on Day 2 (&ldquo;1 day left&rdquo;) and Day 3 (&ldquo;Trial ended&rdquo;). Each student is emailed at most once per stage.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <input
+            type="text"
+            value={trialCoupon}
+            onChange={(e) => setTrialCoupon(e.target.value.replace(/\s+/g, "").toUpperCase())}
+            placeholder="Optional coupon code (e.g. SAVE50)"
+            className="h-10 sm:w-64 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-cream text-xs font-mono font-bold text-ink uppercase"
+          />
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            isLoading={sendingTrials}
+            onClick={handleSendTrialReminders}
+          >
+            <Mail className="h-4 w-4" /> Send Trial Reminders Now
+          </Button>
+        </div>
       </Card>
 
       {/* Past Broadcasts */}

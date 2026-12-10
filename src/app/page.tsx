@@ -162,7 +162,7 @@ export default function SalesLandingPage() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -253,11 +253,10 @@ export default function SalesLandingPage() {
 
       {/* FLOATING QUICK-JUMP GLASS PILL DOCK (DESKTOP) */}
       <div
-        className={`hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-full bg-[#141B5E]/90 dark:bg-[#121A2B]/95 backdrop-blur-xl border border-white/15 px-3 py-1.5 shadow-[0_18px_45px_rgba(20,27,94,0.45)] text-white transition-all duration-500 ${
-          showFloatingDock
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8 pointer-events-none"
-        }`}
+        className={`hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-full bg-[#141B5E]/90 dark:bg-[#121A2B]/95 backdrop-blur-xl border border-white/15 px-3 py-1.5 shadow-[0_18px_45px_rgba(20,27,94,0.45)] text-white transition-all duration-500 ${showFloatingDock
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-8 pointer-events-none"
+          }`}
       >
         <span className="inline-flex items-center gap-1 px-2.5 text-[11px] font-mono text-[#C9F269] font-bold">
           <Compass className="h-3.5 w-3.5" /> Explore
@@ -727,9 +726,8 @@ export default function SalesLandingPage() {
                       </p>
                     </div>
                     <ChevronDown
-                      className={`h-5 w-5 text-slate-500 transition-transform duration-300 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
+                      className={`h-5 w-5 text-slate-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
 
@@ -1057,9 +1055,8 @@ export default function SalesLandingPage() {
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 text-slate-400 transition-transform duration-300 shrink-0 ${
-                        open ? "rotate-180" : ""
-                      }`}
+                      className={`h-4 w-4 text-slate-400 transition-transform duration-300 shrink-0 ${open ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
                   {open && (

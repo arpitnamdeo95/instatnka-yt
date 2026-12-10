@@ -264,11 +264,10 @@ function LoginFormInner() {
                 setStatusMsg("");
                 setIsError(false);
               }}
-              className={`rounded-lg py-2 transition-all cursor-pointer ${
-                active
-                  ? "bg-[#181A1F] dark:bg-[#2563EB] text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white"
-              }`}
+              className={`rounded-lg py-2 transition-all cursor-pointer ${active
+                ? "bg-[#181A1F] dark:bg-[#2563EB] text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white"
+                }`}
             >
               {tab.label}
             </button>
@@ -328,19 +327,18 @@ function LoginFormInner() {
           {mode === "magic"
             ? "Send Magic Login Link"
             : mode === "signup"
-            ? "Create Account & Continue"
-            : "Sign In"}
+              ? "Create Account & Continue"
+              : "Sign In"}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </form>
 
       {statusMsg && (
         <p
-          className={`rounded-xl p-3 text-xs font-medium ${
-            isError
-              ? "bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300"
-              : "bg-blue-500/10 border border-blue-500/25 text-blue-800 dark:text-blue-200"
-          }`}
+          className={`rounded-xl p-3 text-xs font-medium ${isError
+            ? "bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300"
+            : "bg-blue-500/10 border border-blue-500/25 text-blue-800 dark:text-blue-200"
+            }`}
         >
           {statusMsg}
         </p>

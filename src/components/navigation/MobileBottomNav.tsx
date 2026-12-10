@@ -22,14 +22,14 @@ export function MobileBottomNav() {
 
   const items = user
     ? [
-        { href: "/", label: "Home", icon: Home },
-        { href: "/dashboard", label: "Dashboard", icon: BookOpen },
-      ]
+      { href: "/", label: "Home", icon: Home },
+      { href: "/dashboard", label: "Dashboard", icon: BookOpen },
+    ]
     : [
-        { href: "/", label: "Home", icon: Home },
-        { href: "/blog", label: "Blog", icon: FileText },
-        { href: "/login", label: "Sign In", icon: LogIn },
-      ];
+      { href: "/", label: "Home", icon: Home },
+      { href: "/blog", label: "Blog", icon: FileText },
+      { href: "/login", label: "Sign In", icon: LogIn },
+    ];
 
   return (
     <nav
@@ -46,11 +46,10 @@ export function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 rounded-xl transition-colors ${
-                active
-                  ? "text-[#2563EB] font-semibold"
-                  : "text-slate-500 hover:text-[#181A1F] dark:hover:text-white"
-              }`}
+              className={`flex flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 rounded-xl transition-colors ${active
+                ? "text-[#2563EB] font-semibold"
+                : "text-slate-500 hover:text-[#181A1F] dark:hover:text-white"
+                }`}
             >
               <Icon className={`h-5 w-5 ${active ? "stroke-[2.5]" : ""}`} />
               <span className="text-[11px] leading-none">{item.label}</span>
