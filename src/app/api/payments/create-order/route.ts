@@ -6,6 +6,7 @@ import { getRazorpayClient } from "@/lib/razorpay";
 import { DEMO_SINGLE_COURSE } from "@/lib/course-data";
 
 const CreateOrderSchema = z.object({
+  courseId: z.string().uuid().optional(),
   couponCode: z.string().trim().max(32).optional(),
   guest: z
     .object({
@@ -62,12 +63,10 @@ export async function POST(req: NextRequest) {
     }
 
     const admin = createAdminClient();
-    const { data: course } = await admin
-      .from("courses")
-      .select("*")
-      .eq("published", true)
-      .limit(1)
-      .single();
+    const courseQuery = parsed.data.courseId
+      ? admin.from("courses").select("*").eq("id", parsed.data.courseId).single()
+      : admin.from("courses").select("*").eq("published", true).limit(1).single();
+    const { data: course } = await courseQuery;
 
     const basePricePaise = course
       ? course.countdown_end_at && new Date(course.countdown_end_at).getTime() < Date.now()

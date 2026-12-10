@@ -19,6 +19,9 @@ import {
   ExternalLink,
   LogOut,
   GraduationCap,
+  HelpCircle,
+  ClipboardCheck,
+  FileSpreadsheet,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -36,7 +39,10 @@ const ADMIN_GROUPS: { title: string; items: AdminNavItem[] }[] = [
     title: "Daily Work",
     items: [
       { href: "/admin", label: "Admin Home", short: "Home", icon: LayoutGrid },
-      { href: "/admin/course", label: "Course & Videos", short: "Course", icon: BookOpen },
+      { href: "/admin/course", label: "Courses & Content", short: "Courses", icon: BookOpen },
+      { href: "/admin/questions", label: "Quizzes & MCQs", short: "Quizzes", icon: HelpCircle },
+      { href: "/admin/mock-tests", label: "Full Mock Tests", short: "Mocks", icon: ClipboardCheck },
+      { href: "/admin/uploads", label: "Bulk CSV Upload", short: "Bulk CSV", icon: FileSpreadsheet },
       { href: "/admin/students", label: "Students & Access", short: "Students", icon: Users },
       { href: "/admin/payments", label: "Payments & Refunds", short: "Payments", icon: CreditCard },
       { href: "/admin/coupons", label: "Price & Coupons", short: "Coupons", icon: Tag },

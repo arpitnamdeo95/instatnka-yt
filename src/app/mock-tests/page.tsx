@@ -2,9 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { Clock, Award, AlertCircle, ArrowRight } from "lucide-react";
+import { Clock, Award, AlertCircle, ArrowRight, ArrowLeft } from "lucide-react";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { PremiumFeatureGate } from "@/components/course/PremiumFeatureGate";
 
 export default function MockTestsPage() {
   const mocks = [
@@ -29,9 +30,19 @@ export default function MockTestsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-cream bg-editorial-dots">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <PremiumFeatureGate
+      featureName="Full-Length Timed Mock Tests"
+      description="Attempt SSC, Railway & UPSC pattern timed mock tests with negative marking, section-wise scores, answer review, and result history."
+    >
+      <div className="min-h-screen bg-cream bg-editorial-dots">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+          </Link>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge variant="violet" className="mb-2">TCS iON Exam Interface</Badge>
             <h1 className="font-serif text-2xl sm:text-4xl text-forest">
@@ -116,5 +127,6 @@ export default function MockTestsPage() {
         </div>
       </div>
     </div>
+    </PremiumFeatureGate>
   );
 }

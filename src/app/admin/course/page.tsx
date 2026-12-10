@@ -8,12 +8,34 @@ import { MultiContentUploader } from "@/components/admin/MultiContentUploader";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
+interface CourseSummary {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  priceInr: number;
+  originalPriceInr: number;
+  published: boolean;
+}
+
 export default function AdminCoursePage() {
+  const [courses, setCourses] = useState<CourseSummary[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
   const [course, setCourse] = useState<SingleCourseData | null>(null);
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [savedMsg, setSavedMsg] = useState("");
   const [savingCourse, setSavingCourse] = useState(false);
+
+  // Launch New Course modal/panel state
+  const [showNewCourse, setShowNewCourse] = useState(false);
+  const [creatingCourse, setCreatingCourse] = useState(false);
+  const [newCourseForm, setNewCourseForm] = useState({
+    title: "",
+    subtitle: "",
+    priceInr: 499,
+    originalPriceInr: 999,
+  });
 
   // Add Chapter state
   const [newChapterTitle, setNewChapterTitle] = useState("");
@@ -35,22 +57,61 @@ export default function AdminCoursePage() {
     isFreePreview: false,
   });
 
-  const loadCourse = () => {
+  const loadCourse = (targetCourseId?: string) => {
     setLoading(true);
-    fetch("/api/admin/course")
+    const idToFetch = targetCourseId ?? selectedCourseId;
+    const url = idToFetch
+      ? `/api/admin/course?courseId=${encodeURIComponent(idToFetch)}`
+      : "/api/admin/course";
+    fetch(url)
       .then((r) => r.json())
       .then((d) => {
         setConfigured(d.configured !== false);
+        if (Array.isArray(d.courses)) setCourses(d.courses);
         setCourse(d.course || null);
+        if (d.course?.id && !idToFetch) {
+          setSelectedCourseId(d.course.id);
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   };
 
   useEffect(() => {
-    const raf = requestAnimationFrame(loadCourse);
+    const raf = requestAnimationFrame(() => loadCourse());
     return () => cancelAnimationFrame(raf);
   }, []);
+
+  const handleCreateCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCourseForm.title.trim()) return;
+    setCreatingCourse(true);
+    try {
+      const res = await fetch("/api/admin/course", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "course",
+          title: newCourseForm.title.trim(),
+          subtitle: newCourseForm.subtitle.trim(),
+          priceInr: newCourseForm.priceInr,
+          originalPriceInr: newCourseForm.originalPriceInr,
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.course?.id) {
+        setShowNewCourse(false);
+        setNewCourseForm({ title: "", subtitle: "", priceInr: 499, originalPriceInr: 999 });
+        setSelectedCourseId(d.course.id);
+        flashMsg(`New course "${d.course.title_en}" launched and ready for content & payments!`);
+        loadCourse(d.course.id);
+      } else {
+        flashMsg(d.error || "Could not create course.");
+      }
+    } finally {
+      setCreatingCourse(false);
+    }
+  };
 
   const flashMsg = (msg: string) => {
     setSavedMsg(msg);
@@ -175,12 +236,117 @@ export default function AdminCoursePage() {
             Add chapters &amp; lessons, paste YouTube/Vimeo/Drive links, upload MP4/Audio files, PDFs, or Canva slide images.
           </p>
         </div>
-        <Link href="/course">
-          <Button variant="outline" size="sm">
-            <Eye className="h-4 w-4" /> Preview as Student
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setShowNewCourse((v) => !v)}
+          >
+            <Plus className="h-4 w-4" /> {showNewCourse ? "Close Form" : "Launch New Course"}
           </Button>
-        </Link>
+          <Link href="/course">
+            <Button variant="outline" size="sm">
+              <Eye className="h-4 w-4" /> Preview as Student
+            </Button>
+          </Link>
+        </div>
       </div>
+
+      {/* MULTI-COURSE SWITCHER & LAUNCH NEW COURSE PANEL */}
+      {courses.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-slate-500 mr-1">Your Courses:</span>
+          {courses.map((c) => {
+            const active = course?.id === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => {
+                  setSelectedCourseId(c.id);
+                  loadCourse(c.id);
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
+                  active
+                    ? "bg-[#6D28D9] text-white border-transparent shadow-sm"
+                    : "bg-white dark:bg-[#161229] text-[#141B5E] dark:text-slate-200 border-black/10 dark:border-white/10 hover:border-violet-400"
+                }`}
+              >
+                {c.title} • ₹{c.priceInr}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {showNewCourse && (
+        <Card className="p-6 border-2 border-violet-400/50 space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+              Launch a New Paid Course
+            </h2>
+            <p className="text-xs text-slate-500">
+              Creates a brand-new course with Razorpay checkout, automatic Module 1, and full video/notes/MCQ/flashcard support.
+            </p>
+          </div>
+          <form onSubmit={handleCreateCourse} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Course Title</label>
+                <input
+                  type="text"
+                  required
+                  value={newCourseForm.title}
+                  onChange={(e) => setNewCourseForm({ ...newCourseForm, title: e.target.value })}
+                  placeholder="e.g., Static GK 2026 Super Booster"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 bg-white dark:bg-[#0E0B1A] text-sm font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Short Subtitle</label>
+                <input
+                  type="text"
+                  value={newCourseForm.subtitle}
+                  onChange={(e) => setNewCourseForm({ ...newCourseForm, subtitle: e.target.value })}
+                  placeholder="e.g., Crisp 15-min classes + notes + MCQs"
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 bg-white dark:bg-[#0E0B1A] text-sm"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 items-end">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Selling Price (₹)</label>
+                <input
+                  type="number"
+                  min={1}
+                  required
+                  value={newCourseForm.priceInr}
+                  onChange={(e) =>
+                    setNewCourseForm({ ...newCourseForm, priceInr: Number(e.target.value) })
+                  }
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 bg-white dark:bg-[#0E0B1A] text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Original Price (₹)</label>
+                <input
+                  type="number"
+                  min={1}
+                  required
+                  value={newCourseForm.originalPriceInr}
+                  onChange={(e) =>
+                    setNewCourseForm({ ...newCourseForm, originalPriceInr: Number(e.target.value) })
+                  }
+                  className="w-full h-10 px-3.5 rounded-xl border border-black/15 bg-white dark:bg-[#0E0B1A] text-sm font-bold"
+                />
+              </div>
+              <Button type="submit" variant="primary" size="md" isLoading={creatingCourse}>
+                <Plus className="h-4 w-4" /> Create &amp; Launch Course
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
 
       {savedMsg && (
         <Card className="p-3.5 bg-emerald-500/10 border-emerald-500/30 text-emerald-800 text-xs font-semibold flex items-center gap-2">

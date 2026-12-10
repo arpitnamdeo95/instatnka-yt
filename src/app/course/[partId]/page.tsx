@@ -19,6 +19,7 @@ import {
   SlideEbookViewer,
   type EbookPageItem,
 } from "@/components/course/SlideEbookViewer";
+import { LessonExtrasSection } from "@/components/course/LessonExtrasSection";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
@@ -270,6 +271,9 @@ function CoursePartPlayerInner() {
                 </Card>
               )
             )}
+
+            {/* Watermarked PDF Notes, Written Paragraphs, Lesson MCQs, Flashcards & Links */}
+            <LessonExtrasSection partId={part.id} canAccess={!accessError} />
 
             {/* Private Student Notes */}
             <Card className="p-5 space-y-3">

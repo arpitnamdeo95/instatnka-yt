@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, ArrowRight, CheckCircle2, XCircle, RotateCcw, Download } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, ArrowRight, ArrowLeft, CheckCircle2, XCircle, RotateCcw, Download } from "lucide-react";
 import { DEMO_QUESTIONS } from "@/lib/demo-data";
 import { useLocale } from "@/i18n/LocaleContext";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { PremiumFeatureGate } from "@/components/course/PremiumFeatureGate";
 
 export default function WeakTopicsPage() {
   const { locale } = useLocale();
@@ -52,9 +54,19 @@ export default function WeakTopicsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream bg-editorial-dots">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <PremiumFeatureGate
+      featureName="Weak Topic Diagnostics"
+      description="See exactly which Current Affairs topics you make the most mistakes on and run 1-Click Fix Quizzes."
+    >
+      <div className="min-h-screen bg-cream bg-editorial-dots">
+        <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-xl bg-terracotta/15 text-terracotta flex items-center justify-center">
               <AlertTriangle className="h-5 w-5" />
@@ -182,5 +194,6 @@ export default function WeakTopicsPage() {
         )}
       </div>
     </div>
+    </PremiumFeatureGate>
   );
 }

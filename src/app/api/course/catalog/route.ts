@@ -49,6 +49,17 @@ export async function GET() {
     endsAt: null,
   };
 
+  let allCourses: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    subtitle: string;
+    priceInr: number;
+    originalPriceInr: number;
+    partsCount: number;
+    owned: boolean;
+  }> = [];
+
   if (configured && course) {
     try {
       const admin = createAdminClient();
@@ -76,6 +87,32 @@ export async function GET() {
           ctaHref: String(latestAnn.details.ctaHref || "/course"),
         };
       }
+
+      // Load all published courses for Multi-Course Catalog
+      const [{ data: publishedCourses }, { data: allPartRows }] = await Promise.all([
+        admin
+          .from("courses")
+          .select("id, slug, title_en, description_en, price_paise, original_price_paise")
+          .eq("published", true)
+          .order("created_at", { ascending: true }),
+        admin.from("parts").select("id, course_id"),
+      ]);
+
+      const partsByCourse = new Map<string, number>();
+      for (const p of allPartRows || []) {
+        partsByCourse.set(p.course_id, (partsByCourse.get(p.course_id) || 0) + 1);
+      }
+
+      allCourses = (publishedCourses || []).map((c) => ({
+        id: c.id,
+        slug: c.slug,
+        title: c.title_en,
+        subtitle: c.description_en || "",
+        priceInr: Math.round((c.price_paise || 0) / 100),
+        originalPriceInr: Math.round((c.original_price_paise || 0) / 100),
+        partsCount: partsByCourse.get(c.id) || 0,
+        owned: false,
+      }));
 
       const supabase = await createClient();
       const {
@@ -139,6 +176,22 @@ export async function GET() {
           hasPurchased = true;
         }
 
+        // Mark all owned courses across multi-course catalog
+        const { data: allUserPurchases } = await admin
+          .from("course_purchases")
+          .select("course_id, expires_at")
+          .eq("user_id", user.id)
+          .eq("status", "active");
+        const ownedCourseIds = new Set(
+          (allUserPurchases || [])
+            .filter((p) => !p.expires_at || new Date(p.expires_at).getTime() > Date.now())
+            .map((p) => p.course_id)
+        );
+        allCourses = allCourses.map((c) => ({
+          ...c,
+          owned: userProfile?.role === "admin" || ownedCourseIds.has(c.id),
+        }));
+
         // 3-Day Free Trial calculation from Supabase user.created_at
         const createdMs = user.created_at ? new Date(user.created_at).getTime() : Date.now();
         const trialEndsMs = createdMs + 3 * 24 * 60 * 60 * 1000;
@@ -191,5 +244,6 @@ export async function GET() {
     userProfile,
     activeAnnouncement,
     trial,
+    allCourses,
   });
 }

@@ -23,6 +23,8 @@ interface CheckoutModalProps {
   onClose: () => void;
   priceInr: number;
   originalPriceInr: number;
+  courseId?: string;
+  courseTitle?: string;
 }
 
 declare global {
@@ -47,6 +49,8 @@ export function CheckoutModal({
   onClose,
   priceInr,
   originalPriceInr,
+  courseId,
+  courseTitle,
 }: CheckoutModalProps) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -146,6 +150,7 @@ export function CheckoutModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          courseId,
           couponCode: discountInr > 0 ? coupon.trim().toUpperCase() : undefined,
           guest: { name: name.trim(), phone: phone.trim(), email: userEmail },
           utm,
@@ -239,7 +244,7 @@ export function CheckoutModal({
               {brandConfig.name} • Secure Razorpay Checkout
             </p>
             <h2 id="checkout-modal-title" className="font-serif text-xl font-bold mt-0.5">
-              {brandConfig.course.titleEn}
+              {courseTitle || brandConfig.course.titleEn}
             </h2>
           </div>
           <button

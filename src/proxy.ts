@@ -9,16 +9,17 @@ const PROTECTED_ROUTES = [
   "/dashboard",
   "/word-rain",
   "/flashcards",
+  "/mock-tests",
+  "/weak-topics",
+  "/daily",
+  "/results",
+  "/practice",
+  "/rapid-fire",
 ];
 
 const POSTPONED_QUIZ_MOCK_ROUTES = [
-  "/daily",
-  "/mock-tests",
-  "/weak-topics",
-  "/results",
   "/leaderboard",
   "/maps",
-  "/rapid-fire",
   "/challenge",
   "/saved",
   "/pricing",

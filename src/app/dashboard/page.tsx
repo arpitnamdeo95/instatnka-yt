@@ -36,6 +36,9 @@ import {
   Timer,
   Bookmark,
   MessageSquare,
+  ClipboardCheck,
+  AlertTriangle,
+  HelpCircle,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
@@ -140,6 +143,29 @@ export default function DashboardPage() {
   const [refCopied, setRefCopied] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [monthFilter, setMonthFilter] = useState("");
+  const [topicFilter, setTopicFilter] = useState("");
+  const [lessonTagsMap, setLessonTagsMap] = useState<
+    Record<string, { monthTag: string; topicTag: string; mcqCount: number; flashcardCount: number }>
+  >({});
+  const [allCourses, setAllCourses] = useState<
+    Array<{
+      id: string;
+      slug: string;
+      title: string;
+      subtitle: string;
+      priceInr: number;
+      originalPriceInr: number;
+      partsCount: number;
+      owned: boolean;
+    }>
+  >([]);
+  const [checkoutTarget, setCheckoutTarget] = useState<{
+    courseId?: string;
+    title?: string;
+    priceInr: number;
+    originalPriceInr: number;
+  } | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [watchLaterIds, setWatchLaterIds] = useState<string[]>([]);
@@ -216,9 +242,17 @@ export default function DashboardPage() {
         setProfile(d.userProfile || null);
         setAnnouncement(d.activeAnnouncement || null);
         if (d.trial) setTrial(d.trial);
+        if (Array.isArray(d.allCourses)) setAllCourses(d.allCourses);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
+
+    fetch("/api/course/lesson-content?allTags=1")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.tagsMap) setLessonTagsMap(d.tagsMap);
+      })
+      .catch(() => {});
   }, []);
 
   const allParts = useMemo(
@@ -292,6 +326,20 @@ export default function DashboardPage() {
           (notesMap[p.id]?.noteText || "").toLowerCase().includes(q)
       );
     }
+    if (monthFilter) {
+      const mLower = monthFilter.toLowerCase();
+      list = list.filter((p) => {
+        const tag = (lessonTagsMap[p.id]?.monthTag || "").toLowerCase();
+        return tag === mLower || p.title.toLowerCase().includes(mLower.split(" ")[0]);
+      });
+    }
+    if (topicFilter) {
+      const tLower = topicFilter.toLowerCase();
+      list = list.filter((p) => {
+        const tag = (lessonTagsMap[p.id]?.topicTag || "").toLowerCase();
+        return tag === tLower || p.title.toLowerCase().includes(tLower.split(" ")[0]);
+      });
+    }
     if (lessonFilter === "done") {
       list = list.filter((p) => progressMap[p.id]?.completed);
     } else if (lessonFilter === "active") {
@@ -300,7 +348,17 @@ export default function DashboardPage() {
       list = list.filter((p) => watchLaterIds.includes(p.id));
     }
     return list;
-  }, [allParts, notesMap, searchQuery, lessonFilter, progressMap, watchLaterIds]);
+  }, [
+    allParts,
+    notesMap,
+    searchQuery,
+    monthFilter,
+    topicFilter,
+    lessonTagsMap,
+    lessonFilter,
+    progressMap,
+    watchLaterIds,
+  ]);
 
   const masteryRows = useMemo(() => {
     if (!course) return [];
@@ -1223,6 +1281,149 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
+                      {/* #3, #11, #15 PREMIUM PRACTICE, MOCK TESTS & WEAK TOPICS QUICK BAR */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {[
+                          {
+                            href: "/mock-tests",
+                            label: "Full Mock Tests",
+                            sub: "Timed SSC / Railway",
+                            icon: ClipboardCheck,
+                            color: "text-[#2563EB] bg-blue-600/10",
+                          },
+                          {
+                            href: "/practice",
+                            label: "Topic Quizzes",
+                            sub: "Timed MCQ Drills",
+                            icon: HelpCircle,
+                            color: "text-emerald-600 bg-emerald-500/12",
+                          },
+                          {
+                            href: "/weak-topics",
+                            label: "Weak Topics",
+                            sub: "Mistake Diagnostics",
+                            icon: AlertTriangle,
+                            color: "text-amber-600 bg-amber-500/15",
+                          },
+                        ].map((tool) => {
+                          const Icon = tool.icon;
+                          if (hasPurchased) {
+                            return (
+                              <Link
+                                key={tool.href}
+                                href={tool.href}
+                                className="rounded-2xl border border-black/[0.06] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] hover:border-[#2563EB] p-3 flex items-center gap-3 transition-all group"
+                              >
+                                <span
+                                  className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tool.color}`}
+                                >
+                                  <Icon className="h-4 w-4" />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold text-[#141B5E] dark:text-white truncate">
+                                    {tool.label}
+                                  </p>
+                                  <p className="text-[10px] text-slate-500 truncate">{tool.sub}</p>
+                                </div>
+                              </Link>
+                            );
+                          }
+                          return (
+                            <button
+                              key={tool.href}
+                              type="button"
+                              onClick={() => setCheckoutOpen(true)}
+                              className="text-left rounded-2xl border border-amber-300/60 dark:border-amber-400/20 bg-amber-50/40 dark:bg-white/[0.03] p-3 flex items-center justify-between gap-2 transition-all cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${tool.color}`}
+                                >
+                                  <Icon className="h-4 w-4" />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold text-[#141B5E] dark:text-white truncate">
+                                    {tool.label}
+                                  </p>
+                                  <p className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
+                                    Premium Only
+                                  </p>
+                                </div>
+                              </div>
+                              <Lock className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* #13 MONTH & TOPIC FILTERS */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={monthFilter}
+                          onChange={(e) => setMonthFilter(e.target.value)}
+                          aria-label="Filter by month"
+                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs font-bold text-[#141B5E] dark:text-white"
+                        >
+                          <option value="">All Months (Jan–Dec)</option>
+                          {[
+                            "January 2026",
+                            "February 2026",
+                            "March 2026",
+                            "April 2026",
+                            "May 2026",
+                            "June 2026",
+                            "July 2026",
+                            "August 2026",
+                            "September 2026",
+                            "October 2026",
+                            "November 2026",
+                            "December 2026",
+                          ].map((m) => (
+                            <option key={m} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+
+                        <select
+                          value={topicFilter}
+                          onChange={(e) => setTopicFilter(e.target.value)}
+                          aria-label="Filter by topic"
+                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs font-bold text-[#141B5E] dark:text-white"
+                        >
+                          <option value="">All Topics</option>
+                          {[
+                            "Appointments",
+                            "Awards",
+                            "Sports",
+                            "Schemes",
+                            "Polity",
+                            "Economy & Budget",
+                            "ISRO & Sci-Tech",
+                            "Summits & Global",
+                            "Defence",
+                            "Environment",
+                          ].map((t) => (
+                            <option key={t} value={t}>
+                              {t}
+                            </option>
+                          ))}
+                        </select>
+
+                        {(monthFilter || topicFilter) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMonthFilter("");
+                              setTopicFilter("");
+                            }}
+                            className="text-xs font-bold text-[#2563EB] hover:underline px-2 cursor-pointer"
+                          >
+                            Clear Filters
+                          </button>
+                        )}
+                      </div>
+
                       <div className="space-y-2.5">
                         {filteredParts.length === 0 ? (
                           <div className="py-10 text-center space-y-2">
@@ -1525,6 +1726,77 @@ export default function DashboardPage() {
                       >
                         <Crown className="h-4 w-4" /> Buy Premium — ₹{course.priceInr}
                       </Button>
+                    </div>
+                  )}
+
+                  {/* MULTI-COURSE CATALOG (SHOWS ANY EXTRA COURSES LAUNCHED BY ADMIN) */}
+                  {allCourses.length > 1 && (
+                    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-7 space-y-4 shadow-sm">
+                      <div>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-0.5 text-[11px] font-extrabold">
+                          <Sparkles className="h-3 w-3" /> More Courses From InstantKA
+                        </span>
+                        <h3 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1.5">
+                          Explore All Available Courses
+                        </h3>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {allCourses.map((c) => (
+                          <div
+                            key={c.id}
+                            className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] p-5 flex flex-col justify-between gap-4"
+                          >
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-mono font-bold text-[#2563EB]">
+                                  {c.partsCount} Lessons
+                                </span>
+                                {c.owned ? (
+                                  <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-[10px] font-bold">
+                                    Owned
+                                  </span>
+                                ) : (
+                                  <span className="font-mono text-sm font-extrabold text-[#141B5E] dark:text-white">
+                                    ₹{c.priceInr}
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="font-bold text-base text-[#141B5E] dark:text-white">
+                                {c.title}
+                              </h4>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                                {c.subtitle}
+                              </p>
+                            </div>
+
+                            {c.owned ? (
+                              <Link
+                                href="/course"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#141B5E] text-white text-xs font-bold hover:bg-[#2563EB] transition-colors"
+                              >
+                                Open Course <ArrowRight className="h-3.5 w-3.5" />
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCheckoutTarget({
+                                    courseId: c.id,
+                                    title: c.title,
+                                    priceInr: c.priceInr,
+                                    originalPriceInr: c.originalPriceInr,
+                                  });
+                                  setCheckoutOpen(true);
+                                }}
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
+                              >
+                                <Crown className="h-3.5 w-3.5" /> Buy Course — ₹{c.priceInr}
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
 
@@ -2178,9 +2450,14 @@ export default function DashboardPage() {
       {course && (
         <CheckoutModal
           open={checkoutOpen}
-          onClose={() => setCheckoutOpen(false)}
-          priceInr={course.priceInr}
-          originalPriceInr={course.originalPriceInr}
+          onClose={() => {
+            setCheckoutOpen(false);
+            setCheckoutTarget(null);
+          }}
+          courseId={checkoutTarget?.courseId || course.id}
+          courseTitle={checkoutTarget?.title || course.title}
+          priceInr={checkoutTarget?.priceInr ?? course.priceInr}
+          originalPriceInr={checkoutTarget?.originalPriceInr ?? course.originalPriceInr}
         />
       )}
     </div>
