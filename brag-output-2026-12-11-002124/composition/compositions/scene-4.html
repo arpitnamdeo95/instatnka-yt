@@ -1,0 +1,237 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 48px 80px;
+      font-family: var(--font-sans);
+    }
+    .s4-cap {
+      width: 1760px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .s4-step {
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: #141b5e;
+      color: #c9f269;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .s4-title {
+      font-family: var(--font-display);
+      font-size: 46px;
+      color: #141b5e;
+    }
+    .s4-grid {
+      width: 1760px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 32px;
+    }
+    .s4-card {
+      background: #ffffff;
+      border-radius: 32px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 30px 70px -26px rgba(20, 27, 94, 0.18);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .s4-stage {
+      position: relative;
+      height: 440px;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .s4-video,
+    .s4-audio {
+      position: absolute;
+      inset: 0;
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .s4-video {
+      background: linear-gradient(135deg, #0f172a 0%, #141b5e 65%, #1d4ed8 100%);
+    }
+    .s4-audio {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%);
+    }
+    .s4-vtitle {
+      font-family: var(--font-display);
+      font-size: 50px;
+      line-height: 1.1;
+    }
+    .s4-pill {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #c9f269;
+      color: #141b5e;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .s4-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+    .s4-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: #c9f269;
+      transform-origin: left center;
+    }
+    .s4-controls {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .s4-ctrl {
+      padding: 12px 22px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      color: #141b5e;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .s4-deck {
+      position: relative;
+      height: 420px;
+    }
+    .s4-slide {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #s4-sl2 {
+      background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #93c5fd;
+      color: #141b5e;
+    }
+    #s4-sl1 {
+      background: linear-gradient(160deg, #141b5e 0%, #1e3a8a 100%);
+      color: #ffffff;
+      box-shadow: 0 26px 56px -20px rgba(20, 27, 94, 0.45);
+    }
+    .s4-stitle {
+      font-family: var(--font-display);
+      font-size: 46px;
+      line-height: 1.1;
+    }
+    .s4-sbody {
+      font-size: 28px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    .s4-pdf {
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-4" data-width="1920" data-height="1080">
+    <div class="s4-cap">
+      <span class="s4-step" data-layout-ignore>04 • COMBINED LESSON PLAYER</span>
+      <h2 class="s4-title">Watch, Listen, Swipe &amp; Download</h2>
+    </div>
+
+    <div class="s4-grid">
+      <div class="s4-card" id="s4-left">
+        <div class="s4-stage" data-layout-allow-overlap>
+          <div class="s4-video" id="s4-video">
+            <div data-layout-ignore><span class="s4-pill">PART 1 • 16 MINS HD VIDEO</span></div>
+            <div class="s4-vtitle">Aditya-L1 &amp; Gaganyaan Key Facts</div>
+            <div data-layout-ignore>
+              <div class="s4-track"><div class="s4-fill" id="s4-fill"></div></div>
+              <div style="display: flex; justify-content: space-between; font-size: 18px; margin-top: 8px; color: #e2e8f0">
+                <span>Auto-resume from 04:12</span><span>16:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="s4-audio" id="s4-audio">
+            <div data-layout-ignore><span class="s4-pill">🎧 AUDIO REVISION MODE</span></div>
+            <div class="s4-vtitle">Listen on Your Commute</div>
+            <div style="font-size: 22px; color: #d1fae5; font-weight: 700" data-layout-ignore>
+              Same lesson as MP3 audio • Screen-off friendly
+            </div>
+          </div>
+        </div>
+        <div class="s4-controls" data-layout-ignore>
+          <span class="s4-ctrl">▶ Video</span>
+          <span class="s4-ctrl" id="s4-audio-btn">🎧 Audio Mode</span>
+          <span class="s4-ctrl">📝 Private Notes</span>
+          <span class="s4-ctrl">✓ Mark Complete</span>
+        </div>
+      </div>
+
+      <div class="s4-card" id="s4-right">
+        <div style="display: flex; justify-content: space-between; align-items: center" data-layout-ignore>
+          <span style="font-size: 26px; font-weight: 800; color: #141b5e">Mobile Slide E-Book</span>
+          <span style="padding: 8px 16px; border-radius: 999px; background: #f1f5f9; color: #141b5e; font-size: 18px; font-weight: 800">Swipe →</span>
+        </div>
+        <div class="s4-deck" data-layout-allow-overlap data-layout-allow-occlusion>
+          <div class="s4-slide" id="s4-sl2" data-layout-allow-overlap data-layout-allow-occlusion>
+            <span class="s4-pill" style="align-self: flex-start; background: #2563eb; color: #ffffff" data-layout-ignore>SLIDE 2</span>
+            <div class="s4-stitle">Gaganyaan 2026</div>
+            <div class="s4-sbody" style="color: #1e3a8a">Crewed flight to 400 km Low Earth Orbit.</div>
+          </div>
+          <div class="s4-slide" id="s4-sl1" data-layout-allow-overlap data-layout-allow-occlusion>
+            <span class="s4-pill" style="align-self: flex-start" data-layout-ignore>SLIDE 1</span>
+            <div class="s4-stitle">Aditya-L1 Observatory</div>
+            <div class="s4-sbody">Studies the Sun from Lagrange Point L1.</div>
+          </div>
+        </div>
+        <div class="s4-pdf" data-layout-ignore>⬇ PDF Notes — watermarked with your phone number</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s4-audio", { autoAlpha: 0 }, { autoAlpha: 0, duration: 0.01 }, 0);
+    tl.fromTo("#s4-sl2", { scale: 0.95, y: 18 }, { scale: 0.95, y: 18, duration: 0.01 }, 0);
+
+    tl.fromTo("#s4-left", { opacity: 0, x: -44 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 0);
+    tl.fromTo("#s4-right", { opacity: 0, x: 44 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 0.12);
+
+    // Video progress
+    tl.fromTo("#s4-fill", { scaleX: 0.26 }, { scaleX: 0.7, duration: 5.0, ease: "none" }, 0.3);
+
+    // Slide swipe at local 4.2s (global 28.2s)
+    tl.fromTo("#s4-sl1", { x: 0, y: 0, rotation: 0, opacity: 1 }, { x: -360, y: -40, rotation: -9, opacity: 0, duration: 0.5, ease: "power3.inOut" }, 4.2);
+    tl.fromTo("#s4-sl2", { scale: 0.95, y: 18 }, { scale: 1, y: 0, duration: 0.45, ease: "power3.out" }, 4.26);
+
+    // Audio mode toggle at local 6.0s
+    tl.fromTo("#s4-audio-btn", { backgroundColor: "#f1f5f9", color: "#141b5e" }, { backgroundColor: "#059669", color: "#ffffff", duration: 0.2 }, 6.0);
+    tl.fromTo("#s4-video", { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3 }, 6.05);
+    tl.fromTo("#s4-audio", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 6.05);
+
+    tl.to({}, { duration: 0.01 }, 8.99);
+    window.__timelines["scene-4"] = tl;
+  </script>
+</template>

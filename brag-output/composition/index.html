@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>InstantKA — 2026 Current Affairs Launch Video</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --canvas: #f2f3f7;
+        --surface: #ffffff;
+        --indigo: #141b5e;
+        --ink: #181a1f;
+        --slate: #334155;
+        --blue: #2563eb;
+        --blue-deep: #1d4ed8;
+        --volt: #c9f269;
+        --gold: #f5b041;
+        --emerald: #059669;
+        --emerald-soft: #ecfdf5;
+        --border: #e2e8f0;
+        --font-display: "DM Serif Display", Georgia, serif;
+        --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background-color: var(--canvas);
+        background-image: radial-gradient(rgba(20, 27, 94, 0.085) 1.5px, transparent 1.5px);
+        background-size: 28px 28px;
+      }
+
+      /* Subtle ambient studio orbs (audio-reactive pulse targets) */
+      .ambient-orb-blue {
+        position: absolute;
+        top: -180px;
+        left: 220px;
+        width: 720px;
+        height: 720px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0) 70%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .ambient-orb-volt {
+        position: absolute;
+        bottom: -220px;
+        right: 160px;
+        width: 680px;
+        height: 680px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(201, 242, 105, 0.28) 0%, rgba(201, 242, 105, 0) 70%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 72px 96px;
+        z-index: 2;
+      }
+
+      /* ---------------- SCENE 1: PROBLEM HOOK ---------------- */
+      #scene-1 {
+        flex-direction: column;
+        gap: 32px;
+        text-align: center;
+      }
+
+      .hook-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+      }
+
+      .hook-line-wrap {
+        position: relative;
+        display: inline-block;
+        padding: 6px 24px;
+      }
+
+      .hook-line {
+        font-family: var(--font-display);
+        font-size: 92px;
+        line-height: 1.08;
+        color: var(--indigo);
+        letter-spacing: -0.02em;
+      }
+
+      .strike-bar {
+        position: absolute;
+        left: 0;
+        top: 52%;
+        width: 100%;
+        height: 10px;
+        background: var(--blue);
+        border-radius: 999px;
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+
+      .hook-pill {
+        margin-top: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 22px 44px;
+        border-radius: 999px;
+        background: var(--volt);
+        color: var(--indigo);
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        box-shadow: 0 24px 48px -16px rgba(20, 27, 94, 0.22);
+      }
+
+      /* ---------------- SCENE 2: KINETIC HERO REVEAL ---------------- */
+      #scene-2 {
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .hero-card {
+        width: 1620px;
+        background: var(--surface);
+        border-radius: 40px;
+        border: 1px solid var(--border);
+        box-shadow: 0 36px 84px -28px rgba(20, 27, 94, 0.18);
+        padding: 64px 80px;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+      }
+
+      .hero-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand-logo-light {
+        height: 60px;
+        width: auto;
+        display: block;
+      }
+
+      .edition-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 26px;
+        border-radius: 999px;
+        background: var(--volt);
+        color: var(--indigo);
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      .hero-headline {
+        font-family: var(--font-display);
+        font-size: 78px;
+        line-height: 1.12;
+        color: var(--indigo);
+        letter-spacing: -0.02em;
+      }
+
+      .flip-slot {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        vertical-align: middle;
+        width: 470px;
+        height: 98px;
+        margin: 0 12px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, var(--blue) 0%, var(--blue-deep) 100%);
+        box-shadow: 0 18px 36px -12px rgba(37, 99, 235, 0.55);
+        overflow: hidden;
+      }
+
+      .flip-word {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 64px;
+        white-space: nowrap;
+      }
+
+      .hero-sub {
+        font-size: 30px;
+        line-height: 1.48;
+        color: var(--slate);
+        max-width: 1320px;
+        font-weight: 500;
+      }
+
+      .hero-sub strong {
+        color: var(--indigo);
+        font-weight: 800;
+      }
+
+      .trust-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-top: 8px;
+      }
+
+      .trust-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 26px;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        color: var(--indigo);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .trust-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--emerald);
+      }
+
+      /* ---------------- SCENE 3: LESSON STUDIO & SLIDE E-BOOK ---------------- */
+      #scene-3 {
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .studio-header {
+        width: 1680px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .studio-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 24px;
+        border-radius: 999px;
+        background: var(--indigo);
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .studio-heading {
+        font-family: var(--font-display);
+        font-size: 52px;
+        color: var(--indigo);
+      }
+
+      .studio-grid {
+        width: 1680px;
+        display: grid;
+        grid-template-columns: 1.42fr 1fr;
+        gap: 36px;
+        align-items: stretch;
+      }
+
+      .player-card {
+        background: var(--surface);
+        border-radius: 34px;
+        border: 1px solid var(--border);
+        box-shadow: 0 32px 72px -24px rgba(20, 27, 94, 0.16);
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .video-stage {
+        position: relative;
+        height: 500px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #0f172a 0%, #141b5e 65%, #1d4ed8 100%);
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .video-top-badges {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .video-badge-live {
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: var(--volt);
+        color: var(--indigo);
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .video-badge-meta {
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .video-center-topic {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .video-chapter-label {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--volt);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .video-title {
+        font-family: var(--font-display);
+        font-size: 56px;
+        line-height: 1.08;
+        color: #ffffff;
+      }
+
+      .video-key-facts {
+        display: flex;
+        gap: 16px;
+        margin-top: 8px;
+      }
+
+      .video-fact-pill {
+        padding: 10px 20px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      .video-scrubber {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .scrub-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.22);
+        overflow: hidden;
+      }
+
+      .scrub-fill {
+        width: 18%;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--volt);
+      }
+
+      .scrub-times {
+        display: flex;
+        justify-content: space-between;
+        color: #e2e8f0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .player-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .player-meta-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--indigo);
+      }
+
+      .pdf-badge {
+        padding: 12px 24px;
+        border-radius: 16px;
+        background: #eff6ff;
+        border: 1.5px solid #bfdbfe;
+        color: #1d4ed8;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      /* Right: Swipeable Slide E-Book Deck */
+      .slide-panel {
+        background: var(--surface);
+        border-radius: 34px;
+        border: 1px solid var(--border);
+        box-shadow: 0 32px 72px -24px rgba(20, 27, 94, 0.16);
+        padding: 36px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .slide-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .slide-panel-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--indigo);
+      }
+
+      .slide-counter {
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: var(--indigo);
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .slide-deck {
+        position: relative;
+        flex: 1;
+        min-height: 490px;
+      }
+
+      .ebook-slide {
+        position: absolute;
+        inset: 0;
+        border-radius: 28px;
+        padding: 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      #slide-card-2 {
+        background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
+        border: 2px solid #93c5fd;
+        z-index: 1;
+      }
+
+      #slide-card-1 {
+        background: linear-gradient(160deg, #141b5e 0%, #1e3a8a 100%);
+        color: #ffffff;
+        box-shadow: 0 28px 60px -20px rgba(20, 27, 94, 0.45);
+        z-index: 2;
+      }
+
+      .slide-tag {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .slide-tag-dark {
+        background: var(--volt);
+        color: var(--indigo);
+      }
+
+      .slide-tag-light {
+        background: var(--blue);
+        color: #ffffff;
+      }
+
+      .slide-big-title {
+        font-family: var(--font-display);
+        font-size: 48px;
+        line-height: 1.12;
+      }
+
+      .slide-bullet {
+        font-size: 24px;
+        line-height: 1.45;
+        font-weight: 600;
+      }
+
+      .slide-swipe-hint {
+        font-size: 18px;
+        font-weight: 700;
+        opacity: 0.85;
+      }
+
+      /* ---------------- SCENE 4: INTERACTIVE MCQ & ACTIVE RECALL ---------------- */
+      #scene-4 {
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .recall-grid {
+        width: 1680px;
+        display: grid;
+        grid-template-columns: 1.25fr 0.95fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .mcq-card {
+        position: relative;
+        background: var(--surface);
+        border-radius: 36px;
+        border: 1px solid var(--border);
+        box-shadow: 0 32px 72px -24px rgba(20, 27, 94, 0.16);
+        padding: 44px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .mcq-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .mcq-badge {
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .mcq-timer {
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        color: var(--indigo);
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .mcq-question {
+        font-family: var(--font-display);
+        font-size: 42px;
+        line-height: 1.2;
+        color: var(--indigo);
+      }
+
+      .mcq-options {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .mcq-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 28px;
+        border-radius: 20px;
+        border: 2px solid #cbd5e1;
+        background: #f8fafc;
+        color: var(--indigo);
+        font-size: 26px;
+        font-weight: 700;
+      }
+
+      .mcq-option-status {
+        font-size: 20px;
+        font-weight: 800;
+        opacity: 0;
+        color: #ffffff;
+      }
+
+      .mcq-explain {
+        padding: 20px 26px;
+        border-radius: 20px;
+        background: var(--emerald-soft);
+        border: 2px solid var(--emerald);
+        color: #065f46;
+        font-size: 22px;
+        font-weight: 700;
+        opacity: 0;
+      }
+
+      /* Simulated Pointer Cursor */
+      #sim-cursor {
+        position: absolute;
+        left: 640px;
+        top: 520px;
+        width: 44px;
+        height: 44px;
+        pointer-events: none;
+        z-index: 20;
+        opacity: 0;
+      }
+
+      .powerups-col {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .powerup-card {
+        background: var(--surface);
+        border-radius: 28px;
+        border: 1.5px solid var(--border);
+        box-shadow: 0 22px 50px -20px rgba(20, 27, 94, 0.14);
+        padding: 32px 36px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .powerup-tag {
+        align-self: flex-start;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 16px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .tag-volt {
+        background: var(--volt);
+        color: var(--indigo);
+      }
+
+      .tag-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .tag-gold {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .powerup-title {
+        font-family: var(--font-display);
+        font-size: 38px;
+        color: var(--indigo);
+      }
+
+      .powerup-desc {
+        font-size: 22px;
+        color: var(--slate);
+        font-weight: 600;
+      }
+
+      /* ---------------- SCENE 5: VIP OUTRO & LAUNCH CTA ---------------- */
+      #scene-5 {
+        flex-direction: column;
+      }
+
+      .outro-card {
+        position: relative;
+        width: 1640px;
+        height: 860px;
+        border-radius: 44px;
+        background: linear-gradient(135deg, #0f164a 0%, #141b5e 52%, #1d4ed8 100%);
+        box-shadow: 0 40px 100px -28px rgba(20, 27, 94, 0.48);
+        padding: 80px 96px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 36px;
+        overflow: hidden;
+      }
+
+      .outro-glow {
+        position: absolute;
+        width: 920px;
+        height: 920px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(201, 242, 105, 0.2) 0%, rgba(37, 99, 235, 0) 68%);
+        pointer-events: none;
+      }
+
+      .brand-logo-dark {
+        height: 92px;
+        width: auto;
+        display: block;
+        position: relative;
+        z-index: 2;
+      }
+
+      .outro-headline {
+        position: relative;
+        z-index: 2;
+        font-family: var(--font-display);
+        font-size: 82px;
+        line-height: 1.08;
+        color: #ffffff;
+        max-width: 1280px;
+      }
+
+      .outro-cta {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+        padding: 24px 52px;
+        border-radius: 999px;
+        background: var(--volt);
+        color: var(--indigo);
+        font-size: 34px;
+        font-weight: 800;
+        box-shadow: 0 24px 54px -14px rgba(0, 0, 0, 0.35);
+      }
+
+      .outro-footer {
+        position: relative;
+        z-index: 2;
+        font-size: 24px;
+        font-weight: 700;
+        color: #e2e8f0;
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Ambient Studio Glow Orbs -->
+      <div class="ambient-orb-blue" id="orb-blue"></div>
+      <div class="ambient-orb-volt" id="orb-volt"></div>
+
+      <!-- SCENE 1: THE PROBLEM HOOK (0.0s - 3.02s) -->
+      <section id="scene-1" class="clip scene" data-start="0" data-duration="3.02" data-track-index="0">
+        <div class="hook-stack">
+          <div class="hook-line-wrap" id="hook-wrap-1">
+            <div class="hook-line">3-hour marathons.</div>
+            <div class="strike-bar" id="strike-1"></div>
+          </div>
+          <div class="hook-line-wrap" id="hook-wrap-2">
+            <div class="hook-line">400-page PDFs.</div>
+            <div class="strike-bar" id="strike-2"></div>
+          </div>
+        </div>
+        <div class="hook-pill" id="hook-pill">
+          <span>Master 2026 faster.</span>
+        </div>
+      </section>
+
+      <!-- SCENE 2: KINETIC HERO REVEAL (3.02s - 7.02s) -->
+      <section id="scene-2" class="clip scene" data-start="3.02" data-duration="4.0" data-track-index="1">
+        <div class="hero-card" id="hero-card">
+          <div class="hero-top-row">
+            <img src="assets/brand/logo-light.png" alt="InstantKA" class="brand-logo-light" />
+            <div class="edition-pill" data-layout-ignore>2026 Year-End Edition</div>
+          </div>
+
+          <h1 class="hero-headline">
+            Master 2026
+            <span class="flip-slot" data-layout-allow-overlap>
+              <span class="flip-word" id="flip-1">Polity &amp; Bills</span>
+              <span class="flip-word" id="flip-2">ISRO &amp; Space</span>
+              <span class="flip-word" id="flip-3">Budget &amp; RBI</span>
+            </span>
+            in Crisp 15–20 Min Visual Sprints
+          </h1>
+
+          <p class="hero-sub">
+            Paired with <strong>Mobile Slide E-Books</strong>, Daily 5-MCQ Streaks, and an Exam-Eve Cram Sheet.
+          </p>
+
+          <div class="trust-row" data-layout-ignore>
+            <div class="trust-chip" id="trust-1">
+              <span class="trust-dot"></span>
+              UPSC • SSC • Banking • Railways • PSC
+            </div>
+            <div class="trust-chip" id="trust-2">
+              <span class="trust-dot"></span>
+              Slide E-Books Included
+            </div>
+            <div class="trust-chip" id="trust-3">
+              <span class="trust-dot"></span>
+              1-Year Full Access
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: WORKING STUDIO FLOW — VIDEO + SLIDE E-BOOK (7.02s - 11.52s) -->
+      <section id="scene-3" class="clip scene" data-start="7.02" data-duration="4.5" data-track-index="2">
+        <div class="studio-header">
+          <div class="studio-kicker" data-layout-ignore>Inside the InstantKA Student Studio</div>
+          <div class="studio-heading">Watch the Sprint. Swipe the Slides.</div>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Left: HD Video Sprint Player -->
+          <div class="player-card" id="player-card">
+            <div class="video-stage">
+              <div class="video-top-badges" data-layout-ignore>
+                <span class="video-badge-live">PART 1 • VISUAL SPRINT</span>
+                <span class="video-badge-meta">16 MINS • HD</span>
+              </div>
+              <div class="video-center-topic">
+                <div class="video-chapter-label" data-layout-ignore>ISRO &amp; Space Missions 2026</div>
+                <div class="video-title">Aditya-L1 &amp; Gaganyaan Key Facts</div>
+                <div class="video-key-facts" data-layout-ignore>
+                  <span class="video-fact-pill">Sun-Earth L1 Orbit</span>
+                  <span class="video-fact-pill">1.5 Million km</span>
+                  <span class="video-fact-pill">7 Payloads</span>
+                </div>
+              </div>
+              <div class="video-scrubber" data-layout-ignore>
+                <div class="scrub-track">
+                  <div class="scrub-fill" id="scrub-fill"></div>
+                </div>
+                <div class="scrub-times">
+                  <span>04:12</span>
+                  <span>16:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="player-footer">
+              <div class="player-meta-title" style="font-size: 28px">Zero Fluff. High-Yield Visual Recall.</div>
+              <div class="pdf-badge" data-layout-ignore>Watermarked PDF Notes</div>
+            </div>
+          </div>
+
+          <!-- Right: Swipeable Mobile Slide E-Book -->
+          <div class="slide-panel" id="slide-panel">
+            <div class="slide-panel-head">
+              <div class="slide-panel-title">Mobile Slide E-Book</div>
+              <div class="slide-counter" id="slide-counter" data-layout-ignore>Slide 1 / 8</div>
+            </div>
+
+            <div class="slide-deck" data-layout-allow-overlap data-layout-allow-occlusion>
+              <div class="ebook-slide" id="slide-card-2" data-layout-allow-overlap data-layout-allow-occlusion>
+                <span class="slide-tag slide-tag-light" data-layout-ignore>SLIDE 2 • SPACE TECH</span>
+                <div class="slide-big-title" style="color: #141b5e">
+                  Gaganyaan 2026
+                </div>
+                <div class="slide-bullet" style="color: #1e3a8a; font-size: 28px">
+                  Human spaceflight to 400 km Low Earth Orbit.
+                </div>
+                <div class="slide-swipe-hint" style="color: #1d4ed8" data-layout-ignore>
+                  Saved to Exam-Eve Cram Sheet
+                </div>
+              </div>
+
+              <div class="ebook-slide" id="slide-card-1" data-layout-allow-overlap data-layout-allow-occlusion>
+                <span class="slide-tag slide-tag-dark" data-layout-ignore>SLIDE 1 • ISRO</span>
+                <div class="slide-big-title">Aditya-L1 Observatory</div>
+                <div class="slide-bullet" style="font-size: 28px">
+                  Studies the Sun from Lagrange Point L1.
+                </div>
+                <div class="slide-swipe-hint" data-layout-ignore>Swipe card to revise →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: INTERACTIVE DAILY 5-MCQ & ACTIVE RECALL (11.52s - 16.02s) -->
+      <section id="scene-4" class="clip scene" data-start="11.52" data-duration="4.5" data-track-index="3">
+        <div class="studio-header">
+          <div class="studio-kicker" data-layout-ignore>Active Recall Built In</div>
+          <div class="studio-heading">Test. Remember. Lock Your Score.</div>
+        </div>
+
+        <div class="recall-grid">
+          <div class="mcq-card" id="mcq-card">
+            <div class="mcq-header" data-layout-ignore>
+              <span class="mcq-badge">Daily 5-MCQ Check-In</span>
+              <span class="mcq-timer">Q1 of 5 • 00:42</span>
+            </div>
+
+            <div class="mcq-question">
+              Which ISRO mission studies the Sun from L1?
+            </div>
+
+            <div class="mcq-options">
+              <div class="mcq-option" id="opt-a" style="font-size: 28px">
+                <span>A. Chandrayaan-3</span>
+              </div>
+              <div class="mcq-option" id="opt-b" style="font-size: 28px">
+                <span id="opt-b-label">B. Aditya-L1</span>
+                <span class="mcq-option-status" id="opt-b-check" data-layout-ignore>✓ Correct</span>
+              </div>
+              <div class="mcq-option" id="opt-c" style="font-size: 28px">
+                <span>C. Gaganyaan</span>
+              </div>
+            </div>
+
+            <div class="mcq-explain" id="mcq-explain" style="font-size: 28px">
+              Correct! Orbits Sun-Earth L1 point.
+            </div>
+
+            <!-- Simulated Pointer Cursor -->
+            <svg id="sim-cursor" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M7 4L29 18.5L18.5 21.5L14 32L7 4Z"
+                fill="#141B5E"
+                stroke="#FFFFFF"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div class="powerups-col">
+            <div class="powerup-card" id="pw-1">
+              <span class="powerup-tag tag-volt" data-layout-ignore>DAILY HABIT</span>
+              <div class="powerup-title">14-Day MCQ Streak</div>
+              <div class="powerup-desc" data-layout-ignore>5 crisp questions every morning.</div>
+            </div>
+
+            <div class="powerup-card" id="pw-2">
+              <span class="powerup-tag tag-blue" data-layout-ignore>MEMORY ENGINE</span>
+              <div class="powerup-title">Smart Flashcards</div>
+              <div class="powerup-desc" data-layout-ignore>Knew It &amp; Forgot spaced recall.</div>
+            </div>
+
+            <div class="powerup-card" id="pw-3">
+              <span class="powerup-tag tag-gold" data-layout-ignore>LAST-DAY REVISION</span>
+              <div class="powerup-title">Exam-Eve Cram Sheet</div>
+              <div class="powerup-desc" data-layout-ignore>Revise starred 2026 facts in 12 mins.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: VIP OUTRO & LAUNCH CTA (16.02s - 20.0s) -->
+      <section id="scene-5" class="clip scene" data-start="16.02" data-duration="3.98" data-track-index="4">
+        <div class="outro-card" id="outro-card">
+          <div class="outro-glow" id="outro-glow" data-layout-allow-overflow></div>
+          <img
+            src="assets/brand/logo-dark.png"
+            alt="InstantKA"
+            class="brand-logo-dark"
+            id="outro-logo"
+          />
+          <h2 class="outro-headline" id="outro-headline">
+            2026 Current Affairs.<br />Mastered in Minutes.
+          </h2>
+          <div class="outro-cta" id="outro-cta">
+            Start 3-Day Free Trial • instantka.com
+          </div>
+          <div class="outro-footer" id="outro-footer" style="font-size: 28px">
+            UPSC • SSC • Banking • Railways • State PSC
+          </div>
+        </div>
+      </section>
+
+      <!-- AUDIO TRACKS -->
+      <audio
+        id="bg-music"
+        data-start="0"
+        data-duration="20"
+        data-track-index="10"
+        data-volume="0.32"
+        src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"
+      ></audio>
+      <audio
+        id="sfx-hook-pill"
+        data-start="1.22"
+        data-duration="0.11"
+        data-track-index="11"
+        data-volume="0.68"
+        src="assets/sfx/interface/drop_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-hero-reveal"
+        data-start="3.02"
+        data-duration="0.19"
+        data-track-index="12"
+        data-volume="0.72"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-slide-swipe"
+        data-start="8.78"
+        data-duration="0.60"
+        data-track-index="13"
+        data-volume="0.65"
+        src="assets/sfx/casino/card-slide-1.ogg"
+      ></audio>
+      <audio
+        id="sfx-mcq-click"
+        data-start="12.88"
+        data-duration="0.01"
+        data-track-index="14"
+        data-volume="0.70"
+        src="assets/sfx/interface/click_003.ogg"
+      ></audio>
+      <audio
+        id="sfx-mcq-correct"
+        data-start="13.08"
+        data-duration="0.80"
+        data-track-index="15"
+        data-volume="0.52"
+        src="assets/sfx/impact/impactBell_heavy_000.ogg"
+      ></audio>
+      <audio
+        id="sfx-outro-land"
+        data-start="16.02"
+        data-duration="0.19"
+        data-track-index="16"
+        data-volume="0.72"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-outro-bell"
+        data-start="17.02"
+        data-duration="0.66"
+        data-track-index="17"
+        data-volume="0.60"
+        src="assets/sfx/impact/impactBell_heavy_003.ogg"
+      ></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Subtle 120.19 BPM audio-reactive glow breathing (0.5s per beat)
+      for (let t = 0; t < 20; t += 1.0) {
+        tl.to("#orb-blue", { scale: 1.08, opacity: 0.95, duration: 0.45, ease: "sine.inOut" }, t);
+        tl.to("#orb-blue", { scale: 1.0, opacity: 0.78, duration: 0.55, ease: "sine.inOut" }, t + 0.45);
+        tl.to("#outro-glow", { scale: 1.09, opacity: 1.0, duration: 0.45, ease: "sine.inOut" }, t);
+        tl.to("#outro-glow", { scale: 1.0, opacity: 0.75, duration: 0.55, ease: "sine.inOut" }, t + 0.45);
+      }
+
+      // ============================================================
+      // SCENE 1: THE PROBLEM HOOK (0.0s - 3.02s)
+      // ============================================================
+      tl.set("#hook-wrap-1", { opacity: 1, y: 0 }, 0);
+      tl.fromTo(
+        "#hook-wrap-2",
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" },
+        0.22
+      );
+      // Strike through the old painful study methods
+      tl.to("#strike-1", { scaleX: 1, duration: 0.3, ease: "power3.inOut" }, 0.95);
+      tl.to("#strike-2", { scaleX: 1, duration: 0.3, ease: "power3.inOut" }, 1.06);
+      tl.to(["#hook-wrap-1", "#hook-wrap-2"], { opacity: 0.42, duration: 0.25 }, 1.12);
+      // Volt-lime hook pill lands cleanly
+      tl.fromTo(
+        "#hook-pill",
+        { opacity: 0, y: 28, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.4)" },
+        1.22
+      );
+      // Clean exit before Scene 2
+      tl.to("#scene-1", { opacity: 0, y: -24, duration: 0.2, ease: "power2.in" }, 2.8);
+
+      // ============================================================
+      // SCENE 2: KINETIC HERO REVEAL (3.02s - 7.02s) // beat-locked: 3.02s
+      // ============================================================
+      tl.fromTo(
+        "#hero-card",
+        { opacity: 0, y: 42, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out" },
+        3.02
+      );
+      // Flip-word topic cycle inside electric blue pill
+      tl.set("#flip-1", { opacity: 1, y: 0 }, 3.02);
+      tl.set(["#flip-2", "#flip-3"], { opacity: 0, y: 64 }, 3.02);
+
+      // Flip 1 -> 2 at 4.53s (beat-aligned)
+      tl.to("#flip-1", { opacity: 0, y: -64, duration: 0.28, ease: "power2.in" }, 4.48);
+      tl.fromTo("#flip-2", { opacity: 0, y: 64 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 4.53);
+
+      // Flip 2 -> 3 at 5.53s (beat-aligned)
+      tl.to("#flip-2", { opacity: 0, y: -64, duration: 0.28, ease: "power2.in" }, 5.48);
+      tl.fromTo("#flip-3", { opacity: 0, y: 64 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 5.53);
+
+      // Trust chips stagger in
+      tl.fromTo(
+        ["#trust-1", "#trust-2", "#trust-3"],
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.32, stagger: 0.14, ease: "power2.out" },
+        3.45
+      );
+      tl.to("#scene-2", { opacity: 0, x: -40, duration: 0.2, ease: "power2.in" }, 6.8);
+
+      // ============================================================
+      // SCENE 3: LESSON STUDIO & SLIDE E-BOOK (7.02s - 11.52s) // beat-locked: 7.02s
+      // ============================================================
+      tl.fromTo(
+        "#player-card",
+        { opacity: 0, x: -48 },
+        { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" },
+        7.02
+      );
+      tl.fromTo(
+        "#slide-panel",
+        { opacity: 0, x: 48 },
+        { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" },
+        7.12
+      );
+      // Video progress bar glides smoothly
+      tl.to("#scrub-fill", { width: "68%", duration: 4.1, ease: "none" }, 7.2);
+
+      // Simulated Slide E-Book swipe at 8.80s
+      tl.set("#slide-card-2", { scale: 0.95, y: 18 }, 7.02);
+      tl.to(
+        "#slide-card-1",
+        { x: -340, y: -42, rotation: -9, opacity: 0, duration: 0.48, ease: "power3.inOut" },
+        8.8
+      );
+      tl.to(
+        "#slide-card-2",
+        { scale: 1, y: 0, duration: 0.44, ease: "power3.out" },
+        8.86
+      );
+      tl.call(
+        () => {
+          const c = document.getElementById("slide-counter");
+          if (c) c.textContent = "Slide 2 / 8";
+        },
+        null,
+        8.95
+      );
+      tl.to("#scene-3", { opacity: 0, y: -28, duration: 0.2, ease: "power2.in" }, 11.3);
+
+      // ============================================================
+      // SCENE 4: INTERACTIVE MCQ & ACTIVE RECALL (11.52s - 16.02s) // beat-locked: 11.52s
+      // ============================================================
+      tl.fromTo(
+        "#mcq-card",
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+        11.52
+      );
+      // Power-ups arrive on beat-grid: 13.51s, 14.02s, 14.52s
+      tl.set(["#pw-1", "#pw-2", "#pw-3"], { opacity: 0, x: 40 }, 11.52);
+
+      // Simulated cursor glides to Option B and clicks at 12.90s
+      tl.fromTo(
+        "#sim-cursor",
+        { opacity: 0, x: 160, y: 80 },
+        { opacity: 1, x: -160, y: -155, duration: 0.72, ease: "power2.inOut" },
+        12.15
+      );
+      tl.to("#sim-cursor", { scale: 0.82, duration: 0.08, ease: "power2.out" }, 12.9);
+      tl.to("#sim-cursor", { scale: 1, duration: 0.12, ease: "power2.out" }, 12.98);
+
+      // Option B turns emerald + explanation appears
+      tl.to(
+        "#opt-b",
+        {
+          backgroundColor: "#059669",
+          borderColor: "#059669",
+          color: "#ffffff",
+          duration: 0.22,
+          ease: "power2.out",
+        },
+        13.02
+      );
+      tl.to("#opt-b-check", { opacity: 1, duration: 0.2 }, 13.06);
+      tl.fromTo(
+        "#mcq-explain",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
+        13.12
+      );
+      tl.to("#sim-cursor", { opacity: 0, duration: 0.2 }, 13.35);
+
+      // beat-grid: pw-1 at 13.51s, pw-2 at 14.02s, pw-3 at 14.52s
+      tl.to("#pw-1", { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 13.51);
+      tl.to("#pw-2", { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 14.02);
+      tl.to("#pw-3", { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 14.52);
+
+      tl.to("#scene-4", { opacity: 0, scale: 0.98, duration: 0.2, ease: "power2.in" }, 15.8);
+
+      // ============================================================
+      // SCENE 5: VIP OUTRO & LAUNCH CTA (16.02s - 20.0s) // beat-locked: 16.02s (strong_beat)
+      // ============================================================
+      tl.fromTo(
+        "#outro-card",
+        { opacity: 0, scale: 0.94 },
+        { opacity: 1, scale: 1, duration: 0.44, ease: "power3.out" },
+        16.02
+      );
+      tl.fromTo(
+        "#outro-logo",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" },
+        16.12
+      );
+      tl.fromTo(
+        "#outro-headline",
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        16.36
+      );
+      // beat-locked: 17.02s (strong_beat)
+      tl.fromTo(
+        "#outro-cta",
+        { opacity: 0, y: 24, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" },
+        17.02
+      );
+      tl.fromTo(
+        "#outro-footer",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" },
+        17.28
+      );
+
+      // Ensure full 20.0s timeline duration
+      tl.to({}, { duration: 0.01 }, 19.99);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
