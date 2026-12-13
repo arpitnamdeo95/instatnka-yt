@@ -19,7 +19,9 @@ import {
   ListChecks,
   Loader2,
   ExternalLink,
+  FileSpreadsheet,
 } from "lucide-react";
+import { BulkCsvPanel } from "@/components/admin/BulkCsvPanel";
 
 type MockTest = {
   id: string;
@@ -129,6 +131,7 @@ export default function AdminMockTestsPage() {
   const [questions, setQuestions] = useState<MockQuestion[]>([]);
   const [questionsLoading, setQuestionsLoading] = useState(false);
   const [qForm, setQForm] = useState<QuestionForm | null>(null);
+  const [bulkCsvOpen, setBulkCsvOpen] = useState(false);
   const [savingQuestion, setSavingQuestion] = useState(false);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [confirmDeleteTestId, setConfirmDeleteTestId] = useState<string | null>(null);
@@ -261,6 +264,7 @@ export default function AdminMockTestsPage() {
     setActiveTestId(testId);
     setQuestions([]);
     setQForm(null);
+    setBulkCsvOpen(false);
     setQuestionsLoading(true);
     loadQuestions(testId);
   };
@@ -455,11 +459,36 @@ export default function AdminMockTestsPage() {
                 <ExternalLink className="h-3.5 w-3.5" /> Preview
               </Link>
             )}
-            <button type="button" className={primaryBtn} onClick={() => setQForm(newQuestionForm())}>
+            <button
+              type="button"
+              className={outlineBtn}
+              onClick={() => {
+                setBulkCsvOpen((v) => !v);
+                setQForm(null);
+              }}
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" /> Bulk CSV Upload
+            </button>
+            <button type="button" className={primaryBtn} onClick={() => { setBulkCsvOpen(false); setQForm(newQuestionForm()); }}>
               <Plus className="h-4 w-4" /> Add Question
             </button>
           </div>
         </div>
+
+        {bulkCsvOpen && (
+          <BulkCsvPanel
+            mode="mcq"
+            mockTestId={activeTestId}
+            defaultSectionName={activeTest?.sections?.[0] || "General Awareness"}
+            title="Bulk Upload Questions to This Mock Test"
+            onClose={() => setBulkCsvOpen(false)}
+            onImported={async (count) => {
+              showNotice("ok", `Added ${count} questions from CSV!`);
+              setBulkCsvOpen(false);
+              await loadQuestions(activeTestId);
+            }}
+          />
+        )}
 
         {qForm && (
           <div className="rounded-3xl bg-white dark:bg-white/5 border-2 border-violet-300 dark:border-violet-500/40 p-5 sm:p-6 space-y-4">

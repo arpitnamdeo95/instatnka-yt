@@ -1,10 +1,11 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchLiveCourse, isSupabaseConfigured } from "@/lib/queries/course";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const requestedCourseId = req.nextUrl.searchParams.get("courseId") || undefined;
   let progressMap: Record<
     string,
     { watchedSeconds: number; watchedPercent: number; completed: boolean; lastEbookPage: number; updatedAt?: string }
@@ -86,7 +87,7 @@ export async function GET() {
     partsRes,
     authUserRes,
   ] = await Promise.all([
-    fetchLiveCourse(),
+    fetchLiveCourse(requestedCourseId),
     admin
       .from("audit_log")
       .select("id, action, details")

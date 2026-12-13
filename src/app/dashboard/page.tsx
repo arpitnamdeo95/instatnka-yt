@@ -39,6 +39,8 @@ import {
   ClipboardCheck,
   AlertTriangle,
   HelpCircle,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
@@ -64,7 +66,7 @@ import { StudentDoubtsPanel } from "@/components/dashboard/StudentDoubtsPanel";
 import { WeeklyReportCard } from "@/components/dashboard/WeeklyReportCard";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
-type DashboardTab = "overview" | "curriculum" | "notes" | "doubts" | "progress" | "account";
+type DashboardTab = "overview" | "courses" | "curriculum" | "notes" | "doubts" | "progress" | "account";
 type LessonFilter = "all" | "active" | "saved" | "done";
 
 interface ProgressEntry {
@@ -116,6 +118,8 @@ export default function DashboardPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const [selectedHubCourseId, setSelectedHubCourseId] = useState<string>("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [chartMode, setChartMode] = useState<"radar" | "bars">("radar");
   const [lessonFilter, setLessonFilter] = useState<LessonFilter>("all");
   const [notesOnlySaved, setNotesOnlySaved] = useState(false);
@@ -244,7 +248,7 @@ export default function DashboardPage() {
         if (d.trial) setTrial(d.trial);
         if (Array.isArray(d.allCourses)) setAllCourses(d.allCourses);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
 
     fetch("/api/course/lesson-content?allTags=1")
@@ -252,7 +256,7 @@ export default function DashboardPage() {
       .then((d) => {
         if (d?.tagsMap) setLessonTagsMap(d.tagsMap);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const allParts = useMemo(
@@ -306,8 +310,8 @@ export default function DashboardPage() {
       const pct = prog?.completed
         ? 100
         : prog?.watchedPercent
-        ? Math.max(24, prog.watchedPercent)
-        : Math.max(24, progressPct);
+          ? Math.max(24, prog.watchedPercent)
+          : Math.max(24, progressPct);
       return {
         label,
         value: pct,
@@ -430,24 +434,50 @@ export default function DashboardPage() {
     badge?: number;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: "overview", label: "Studio Overview", short: "Studio", icon: LayoutGrid },
-    {
-      id: "curriculum",
-      label: "Course Lessons",
-      short: "Lessons",
-      badge: totalParts || undefined,
-      icon: BookOpen,
-    },
-    {
-      id: "notes",
-      label: "Revision Notes",
-      short: "Notes",
-      badge: savedNotesCount || undefined,
-      icon: FileText,
-    },
-    { id: "doubts", label: "Ask a Doubt", short: "Doubts", icon: MessageSquare },
-    { id: "progress", label: "Mastery & Report", short: "Mastery", icon: Trophy },
-    { id: "account", label: "Settings & Profile", short: "Settings", icon: User },
+      { id: "overview", label: "Studio Overview", short: "Studio", icon: LayoutGrid },
+      {
+        id: "courses",
+        label: "All Courses",
+        short: "Courses",
+        badge: allCourses.length || undefined,
+        icon: Compass,
+      },
+      {
+        id: "curriculum",
+        label: "Course Lessons",
+        short: "Lessons",
+        badge: totalParts || undefined,
+        icon: BookOpen,
+      },
+      {
+        id: "notes",
+        label: "Revision Notes",
+        short: "Notes",
+        badge: savedNotesCount || undefined,
+        icon: FileText,
+      },
+      { id: "doubts", label: "Ask a Doubt", short: "Doubts", icon: MessageSquare },
+      { id: "progress", label: "Mastery & Report", short: "Mastery", icon: Trophy },
+      { id: "account", label: "Settings & Profile", short: "Settings", icon: User },
+    ];
+
+  const toggleFullscreen = () => {
+    if (typeof document === "undefined") return;
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => { });
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen?.().catch(() => { });
+      setIsFullscreen(false);
+    }
+  };
+
+  const practiceLinks = [
+    { href: "/mock-tests", label: "Full Mock Tests", desc: "Timed SSC & Railway tests with negative marking", icon: ClipboardCheck, tone: "bg-violet-500/12 text-violet-600" },
+    { href: "/daily", label: "Daily 5-MCQ Quiz", desc: "Quick daily revision & streak builder", icon: Flame, tone: "bg-amber-500/15 text-amber-600" },
+    { href: "/flashcards", label: "3D Flashcards", desc: "Flip cards with memory hooks", icon: Zap, tone: "bg-emerald-500/12 text-emerald-600" },
+    { href: "/word-rain", label: "Word Rain Arcade", desc: "60-second fast recall mini-game", icon: Gamepad2, tone: "bg-sky-500/12 text-sky-600" },
+    { href: "/weak-topics", label: "Weak Topics", desc: "Focus on your most-missed areas", icon: AlertTriangle, tone: "bg-rose-500/12 text-rose-600" },
   ];
 
   return (
@@ -470,7 +500,7 @@ export default function DashboardPage() {
         </Link>
 
         {/* Center Navigation Icons with Micro-Badges */}
-        <nav className="flex flex-col items-center gap-2.5" aria-label="Dashboard Navigation">
+        <nav className="flex flex-col items-center gap-2" aria-label="Dashboard Navigation">
           {railItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -483,31 +513,28 @@ export default function DashboardPage() {
                 className="relative flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
               >
                 <span
-                  className={`relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 ${
-                    active
+                  className={`relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 ${active
                       ? "bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white shadow-[0_10px_22px_-5px_rgba(37,99,235,0.55)] scale-105"
                       : "text-slate-500 dark:text-slate-400 bg-transparent group-hover:bg-[#F2F3F7] dark:group-hover:bg-white/10 group-hover:text-[#141B5E] dark:group-hover:text-white"
-                  }`}
+                    }`}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                   {typeof item.badge === "number" && item.badge > 0 && (
                     <span
-                      className={`absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9px] font-mono font-bold flex items-center justify-center ${
-                        active
+                      className={`absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9px] font-mono font-bold flex items-center justify-center ${active
                           ? "bg-[#C9F269] text-[#141B5E]"
                           : "bg-[#2563EB]/12 text-[#2563EB] dark:bg-white/15 dark:text-white"
-                      }`}
+                        }`}
                     >
                       {item.badge}
                     </span>
                   )}
                 </span>
                 <span
-                  className={`text-[10px] font-bold transition-colors ${
-                    active
+                  className={`text-[10px] font-bold transition-colors ${active
                       ? "text-[#141B5E] dark:text-white"
                       : "text-slate-400 group-hover:text-[#141B5E] dark:group-hover:text-white"
-                  }`}
+                    }`}
                 >
                   {item.short}
                 </span>
@@ -533,24 +560,40 @@ export default function DashboardPage() {
           )}
         </nav>
 
-        {/* Bottom Levitating 3D Cobalt AI Copilot Reactor Orb */}
-        <button
-          type="button"
-          onClick={() => setAiOpen(true)}
-          title="Open InstantKA Study Copilot"
-          className="flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
-        >
-          <span className="relative h-12 w-12 rounded-full flex items-center justify-center">
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#2563EB] via-sky-400 to-[#C9F269] blur-md opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
-            />
-            <span className="relative h-11 w-11 rounded-full bg-gradient-to-br from-[#141B5E] via-[#2563EB] to-[#38BDF8] text-white font-bold text-xs tracking-wider shadow-[inset_0_2px_6px_rgba(255,255,255,0.5),0_8px_20px_rgba(37,99,235,0.45)] flex items-center justify-center group-hover:scale-105 transition-transform">
-              AI
+        {/* Bottom Fullscreen + AI Copilot Reactor Orb */}
+        <div className="flex flex-col items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Mode"}
+            className="flex flex-col items-center gap-0.5 group cursor-pointer focus:outline-none"
+          >
+            <span className="h-9 w-9 rounded-xl bg-[#F2F3F7] dark:bg-white/10 text-slate-600 dark:text-slate-300 group-hover:bg-[#141B5E] group-hover:text-white flex items-center justify-center transition-colors">
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </span>
-          </span>
-          <span className="text-[10px] font-bold text-[#2563EB] dark:text-blue-400">Copilot</span>
-        </button>
+            <span className="text-[9px] font-bold text-slate-400 group-hover:text-[#141B5E] dark:group-hover:text-white">
+              {isFullscreen ? "Exit" : "Full"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAiOpen(true)}
+            title="Open InstantKA Study Copilot"
+            className="flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
+          >
+            <span className="relative h-12 w-12 rounded-full flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#2563EB] via-sky-400 to-[#C9F269] blur-md opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
+              />
+              <span className="relative h-11 w-11 rounded-full bg-gradient-to-br from-[#141B5E] via-[#2563EB] to-[#38BDF8] text-white font-bold text-xs tracking-wider shadow-[inset_0_2px_6px_rgba(255,255,255,0.5),0_8px_20px_rgba(37,99,235,0.45)] flex items-center justify-center group-hover:scale-105 transition-transform">
+                AI
+              </span>
+            </span>
+            <span className="text-[10px] font-bold text-[#2563EB] dark:text-blue-400">Copilot</span>
+          </button>
+        </div>
       </aside>
 
       {/* MAIN STUDIO CANVAS */}
@@ -636,25 +679,22 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("account")}
-                    className={`hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full transition-all cursor-pointer ${
-                      hasPurchased
+                    className={`hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full transition-all cursor-pointer ${hasPurchased
                         ? "bg-gradient-to-r from-[#141B5E] via-[#1E3A8A] to-[#2563EB] border border-amber-400/70 text-white shadow-[0_6px_18px_-4px_rgba(245,158,11,0.45)]"
                         : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 hover:border-[#2563EB]/40 shadow-xs"
-                    }`}
+                      }`}
                   >
                     <span
-                      className={`h-6 w-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                        hasPurchased
+                      className={`h-6 w-6 rounded-full text-[10px] font-bold flex items-center justify-center ${hasPurchased
                           ? "bg-gradient-to-br from-amber-300 to-yellow-500 text-[#141B5E] ring-2 ring-amber-300/60"
                           : "bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white"
-                      }`}
+                        }`}
                     >
                       {hasPurchased ? <Crown className="h-3.5 w-3.5 fill-current" /> : displayInitials}
                     </span>
                     <span
-                      className={`text-xs font-bold ${
-                        hasPurchased ? "text-white" : "text-[#141B5E] dark:text-white"
-                      }`}
+                      className={`text-xs font-bold ${hasPurchased ? "text-white" : "text-[#141B5E] dark:text-white"
+                        }`}
                     >
                       {displayFirstName}
                     </span>
@@ -696,11 +736,10 @@ export default function DashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                    active
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${active
                       ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-sm"
                       : "bg-white dark:bg-[#121A2B] text-slate-600 dark:text-slate-300 border border-black/[0.05]"
-                  }`}
+                    }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   {item.short}
@@ -778,19 +817,17 @@ export default function DashboardPage() {
                   {/* 3-DAY FREE TRIAL BANNER (AUTO-REMOVED ONCE PREMIUM PURCHASED) */}
                   {!hasPurchased && (
                     <div
-                      className={`rounded-[24px] p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 border ${
-                        trial.expired
+                      className={`rounded-[24px] p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 border ${trial.expired
                           ? "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-500/30 text-rose-950 dark:text-rose-100"
                           : "bg-gradient-to-r from-amber-50 via-yellow-50 to-blue-50 dark:from-amber-500/10 dark:to-blue-500/10 border-amber-300/70 dark:border-amber-400/25 text-[#141B5E] dark:text-white"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <span
-                          className={`h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                            trial.expired
+                          className={`h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 ${trial.expired
                               ? "bg-rose-500 text-white"
                               : "bg-gradient-to-br from-amber-400 to-yellow-500 text-[#141B5E]"
-                          }`}
+                            }`}
                         >
                           <Timer className="h-5 w-5" />
                         </span>
@@ -798,9 +835,8 @@ export default function DashboardPage() {
                           <p className="font-bold text-sm">
                             {trial.expired
                               ? "Your 3-Day Free Trial Has Ended"
-                              : `3-Day Free Trial Active — ${trial.daysLeft} ${
-                                  trial.daysLeft === 1 ? "Day" : "Days"
-                                } Remaining`}
+                              : `3-Day Free Trial Active — ${trial.daysLeft} ${trial.daysLeft === 1 ? "Day" : "Days"
+                              } Remaining`}
                           </p>
                           <p className="text-xs opacity-80">
                             {trial.expired
@@ -941,9 +977,8 @@ export default function DashboardPage() {
                         </p>
                         <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${
-                              hasPurchased ? "bg-emerald-500 w-full" : "bg-amber-400 w-1/3"
-                            }`}
+                            className={`h-full rounded-full ${hasPurchased ? "bg-emerald-500 w-full" : "bg-amber-400 w-1/3"
+                              }`}
                           />
                         </div>
                         <p className="text-[11px] text-slate-500 font-medium truncate">
@@ -977,22 +1012,20 @@ export default function DashboardPage() {
                             <button
                               type="button"
                               onClick={() => setChartMode("radar")}
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${
-                                chartMode === "radar"
+                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${chartMode === "radar"
                                   ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
                                   : "text-slate-500"
-                              }`}
+                                }`}
                             >
                               <Compass className="h-3 w-3" /> 3D Radar
                             </button>
                             <button
                               type="button"
                               onClick={() => setChartMode("bars")}
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${
-                                chartMode === "bars"
+                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${chartMode === "bars"
                                   ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
                                   : "text-slate-500"
-                              }`}
+                                }`}
                             >
                               <BarChart2 className="h-3 w-3" /> Skill Bars
                             </button>
@@ -1017,11 +1050,10 @@ export default function DashboardPage() {
                                   return (
                                     <div
                                       key={`${day}-${idx}`}
-                                      className={`h-9 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold transition-all ${
-                                        lit
+                                      className={`h-9 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold transition-all ${lit
                                           ? "bg-gradient-to-b from-[#2563EB] to-[#141B5E] text-white shadow-xs"
                                           : "bg-white dark:bg-white/5 text-slate-400 border border-black/[0.05] dark:border-white/10"
-                                      }`}
+                                        }`}
                                     >
                                       <span>{day}</span>
                                       {lit && (
@@ -1269,11 +1301,10 @@ export default function DashboardPage() {
                               key={f.id}
                               type="button"
                               onClick={() => setLessonFilter(f.id)}
-                              className={`rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
-                                lessonFilter === f.id
+                              className={`rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer ${lessonFilter === f.id
                                   ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
                                   : "bg-[#F2F3F7] dark:bg-white/10 text-slate-500 dark:text-slate-300"
-                              }`}
+                                }`}
                             >
                               {f.label}
                             </button>
@@ -1481,9 +1512,8 @@ export default function DashboardPage() {
                                           <div className="hidden sm:flex items-center gap-1.5 w-24">
                                             <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
                                               <div
-                                                className={`h-full rounded-full ${
-                                                  isDone ? "bg-emerald-500" : "bg-[#2563EB]"
-                                                }`}
+                                                className={`h-full rounded-full ${isDone ? "bg-emerald-500" : "bg-[#2563EB]"
+                                                  }`}
                                                 style={{ width: `${Math.max(pct > 0 ? 12 : 0, pct)}%` }}
                                               />
                                             </div>
@@ -1504,16 +1534,14 @@ export default function DashboardPage() {
                                         ? "Remove from Watch Later Queue"
                                         : "Save to Watch Later Queue"
                                     }
-                                    className={`h-8 w-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-                                      watchLaterIds.includes(pt.id)
+                                    className={`h-8 w-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${watchLaterIds.includes(pt.id)
                                         ? "bg-amber-400/20 border-amber-400 text-amber-600 dark:text-amber-300"
                                         : "bg-white dark:bg-white/5 border-black/10 dark:border-white/10 text-slate-400 hover:text-[#2563EB]"
-                                    }`}
+                                      }`}
                                   >
                                     <Bookmark
-                                      className={`h-3.5 w-3.5 ${
-                                        watchLaterIds.includes(pt.id) ? "fill-current" : ""
-                                      }`}
+                                      className={`h-3.5 w-3.5 ${watchLaterIds.includes(pt.id) ? "fill-current" : ""
+                                        }`}
                                     />
                                   </button>
 
@@ -1528,11 +1556,10 @@ export default function DashboardPage() {
                                   ) : (
                                     <Link
                                       href={`/course/${pt.id}`}
-                                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
-                                        isDone
+                                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all ${isDone
                                           ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white"
                                           : "bg-[#141B5E] dark:bg-[#2563EB] text-white hover:bg-[#2563EB] shadow-xs"
-                                      }`}
+                                        }`}
                                     >
                                       {isDone ? (
                                         <>
@@ -1570,22 +1597,20 @@ export default function DashboardPage() {
                     {/* BOTTOM-RIGHT (4 COLS): DEDICATED COURSES & BENEFITS COLUMN */}
                     <SpotlightCard
                       maxTilt={4}
-                      className={`lg:col-span-4 rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${
-                        hasPurchased
+                      className={`lg:col-span-4 rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${hasPurchased
                           ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#121A2B] dark:to-[#121A2B] border-amber-400/50"
                           : "bg-white dark:bg-[#121A2B] border-black/[0.05] dark:border-white/[0.08]"
-                      }`}
+                        }`}
                     >
                       <div className="h-full flex flex-col justify-between gap-5">
                         <div className="space-y-4">
                           <div className="flex items-center justify-between gap-2">
                             <div>
                               <span
-                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
-                                  hasPurchased
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${hasPurchased
                                     ? "bg-amber-300 text-[#141B5E]"
                                     : "bg-[#C9F269] text-[#141B5E]"
-                                }`}
+                                  }`}
                               >
                                 <Crown className="h-3 w-3" />
                                 {hasPurchased ? "Your Premium Course" : "Courses & Benefits"}
@@ -1772,7 +1797,7 @@ export default function DashboardPage() {
 
                             {c.owned ? (
                               <Link
-                                href="/course"
+                                href={`/course?courseId=${c.id}`}
                                 className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#141B5E] text-white text-xs font-bold hover:bg-[#2563EB] transition-colors"
                               >
                                 Open Course <ArrowRight className="h-3.5 w-3.5" />
@@ -1808,7 +1833,10 @@ export default function DashboardPage() {
                     totalSlides={totalSlides}
                     priceInr={course.priceInr}
                     originalPriceInr={course.originalPriceInr}
+                    purchaseId={purchase?.id}
                     onUnlockClick={() => setCheckoutOpen(true)}
+                    onGoLessons={() => setActiveTab("curriculum")}
+                    onGoAccount={() => setActiveTab("account")}
                   />
 
                   {/* 3D VIRAL STUDENT REFERRAL CARD */}
@@ -1835,10 +1863,9 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          const link = `${brandConfig.domain}/?ref=${
-                            profile?.referralCode || "IKA-2026"
-                          }`;
-                          navigator.clipboard?.writeText(link).catch(() => {});
+                          const link = `${brandConfig.domain}/?ref=${profile?.referralCode || "IKA-2026"
+                            }`;
+                          navigator.clipboard?.writeText(link).catch(() => { });
                           setRefCopied(true);
                           setTimeout(() => setRefCopied(false), 2000);
                         }}
@@ -1853,8 +1880,7 @@ export default function DashboardPage() {
                       </button>
                       <a
                         href={`https://wa.me/?text=${encodeURIComponent(
-                          `I am revising 2026 Current Affairs on InstantKA with crisp 15-min video lessons + Slide E-Books! Check it out here: ${brandConfig.domain}/?ref=${
-                            profile?.referralCode || "IKA-2026"
+                          `I am revising 2026 Current Affairs on InstantKA with crisp 15-min video lessons + Slide E-Books! Check it out here: ${brandConfig.domain}/?ref=${profile?.referralCode || "IKA-2026"
                           }`
                         )}`}
                         target="_blank"
@@ -1867,6 +1893,170 @@ export default function DashboardPage() {
                   </Tilt3DCard>
                 </div>
               )}
+
+              {/* TAB: ALL COURSES CATALOG + STUDY HUB */}
+              {activeTab === "courses" && (() => {
+                const ownedList = allCourses.filter((c) => c.owned);
+                const selectedCourse =
+                  allCourses.find((c) => c.id === selectedHubCourseId) ||
+                  ownedList[0] ||
+                  allCourses[0] ||
+                  null;
+
+                return (
+                  <div className="space-y-6 animate-fade-slide-up">
+                    <div>
+                      <Badge variant="amber">InstantKA Course Store</Badge>
+                      <h2 className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white mt-1.5">
+                        My Courses &amp; Study Hub ({allCourses.length})
+                      </h2>
+                      <p className="text-sm text-slate-500">
+                        Select any owned course to launch lessons, mock tests, flashcards, and drills — or buy a new course below.
+                      </p>
+                    </div>
+
+                    {/* Selected Course Study Hub ("What do you want to do?") */}
+                    {selectedCourse && selectedCourse.owned && (
+                      <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-emerald-500/25 p-6 space-y-5 shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/10">
+                          <div>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-0.5 text-[11px] font-bold">
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Active Course Selected
+                            </span>
+                            <h3 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1.5">
+                              {selectedCourse.title}
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              Choose what you want to practice or study in this course:
+                            </p>
+                          </div>
+                          <Link
+                            href={`/course?courseId=${selectedCourse.id}`}
+                            className="inline-flex items-center gap-2 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-bold transition-colors"
+                          >
+                            <PlayCircle className="h-4 w-4" /> Open Video Lessons ({selectedCourse.partsCount})
+                          </Link>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                          <Link
+                            href={`/course?courseId=${selectedCourse.id}`}
+                            className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start gap-3"
+                          >
+                            <span className="h-10 w-10 rounded-xl bg-blue-500/12 text-[#2563EB] flex items-center justify-center shrink-0">
+                              <BookOpen className="h-5 w-5" />
+                            </span>
+                            <div>
+                              <p className="text-sm font-bold text-[#141B5E] dark:text-white">Lessons &amp; Slide E-Books</p>
+                              <p className="text-xs text-slate-500 mt-0.5">Watch HD classes &amp; swipe slides</p>
+                            </div>
+                          </Link>
+                          {practiceLinks.map((pl) => {
+                            const Icon = pl.icon;
+                            return (
+                              <Link
+                                key={pl.href}
+                                href={pl.href}
+                                className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start gap-3"
+                              >
+                                <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${pl.tone}`}>
+                                  <Icon className="h-5 w-5" />
+                                </span>
+                                <div>
+                                  <p className="text-sm font-bold text-[#141B5E] dark:text-white">{pl.label}</p>
+                                  <p className="text-xs text-slate-500 mt-0.5">{pl.desc}</p>
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {allCourses.length === 0 ? (
+                      <div className="rounded-3xl bg-white dark:bg-[#121A2B] border border-black/[0.06] p-8 text-center text-sm text-slate-500">
+                        No published courses available yet.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {allCourses.map((c) => (
+                          <div
+                            key={c.id}
+                            className={`rounded-[26px] border p-6 flex flex-col justify-between gap-5 shadow-sm bg-white dark:bg-[#121A2B] ${selectedCourse?.id === c.id && c.owned
+                                ? "border-2 border-[#2563EB]"
+                                : "border-black/[0.07] dark:border-white/10"
+                              }`}
+                          >
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="rounded-full bg-[#2563EB]/10 text-[#2563EB] px-2.5 py-0.5 text-[11px] font-bold">
+                                  {c.partsCount} Lessons
+                                </span>
+                                {c.owned ? (
+                                  <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-[11px] font-bold">
+                                    Owned
+                                  </span>
+                                ) : (
+                                  <div className="flex items-baseline gap-1.5">
+                                    <span className="font-mono text-base font-extrabold text-[#141B5E] dark:text-white">
+                                      ₹{c.priceInr}
+                                    </span>
+                                    {c.originalPriceInr > c.priceInr && (
+                                      <span className="font-mono text-xs line-through text-slate-400">
+                                        ₹{c.originalPriceInr}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <h3 className="font-serif text-xl font-bold text-[#141B5E] dark:text-white">
+                                {c.title}
+                              </h3>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {c.subtitle || "Crisp video lessons, slide e-books, MCQs & flashcards."}
+                              </p>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                              <Link
+                                href={`/course?courseId=${c.id}`}
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl border border-black/10 dark:border-white/15 bg-[#F8F9FC] dark:bg-white/5 text-[#141B5E] dark:text-white text-xs font-bold hover:bg-slate-100 transition-colors"
+                              >
+                                View Syllabus <ArrowRight className="h-3.5 w-3.5" />
+                              </Link>
+                              {c.owned ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedHubCourseId(c.id)}
+                                  className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#141B5E] text-white text-xs font-bold hover:bg-[#2563EB] transition-colors cursor-pointer"
+                                >
+                                  {selectedCourse?.id === c.id ? "Selected Above ✓" : "Select & Study"}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCheckoutTarget({
+                                      courseId: c.id,
+                                      title: c.title,
+                                      priceInr: c.priceInr,
+                                      originalPriceInr: c.originalPriceInr,
+                                    });
+                                    setCheckoutOpen(true);
+                                  }}
+                                  className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
+                                >
+                                  <Crown className="h-3.5 w-3.5" /> Buy Course — ₹{c.priceInr}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* TAB 2: FULL CURRICULUM */}
               {activeTab === "curriculum" && (
@@ -2005,22 +2195,20 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => setNotesOnlySaved(false)}
-                        className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
-                          !notesOnlySaved
+                        className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${!notesOnlySaved
                             ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
                             : "text-slate-500"
-                        }`}
+                          }`}
                       >
                         All Lessons ({allParts.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setNotesOnlySaved(true)}
-                        className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
-                          notesOnlySaved
+                        className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${notesOnlySaved
                             ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
                             : "text-slate-500"
-                        }`}
+                          }`}
                       >
                         Saved Notes ({savedNotesCount})
                       </button>
@@ -2055,11 +2243,10 @@ export default function DashboardPage() {
                                     {pt.title}
                                   </Link>
                                   <span
-                                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold shrink-0 ${
-                                      existing
+                                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold shrink-0 ${existing
                                         ? "bg-[#C9F269] text-[#141B5E]"
                                         : "bg-slate-100 dark:bg-white/10 text-slate-500"
-                                    }`}
+                                      }`}
                                   >
                                     {existing ? "Synced" : "Empty"}
                                   </span>
@@ -2131,8 +2318,8 @@ export default function DashboardPage() {
                                   <span className="text-[11px] text-slate-400">
                                     {existing?.updatedAt
                                       ? `Updated ${new Date(existing.updatedAt).toLocaleDateString(
-                                          "en-IN"
-                                        )}`
+                                        "en-IN"
+                                      )}`
                                       : "Private to your account"}
                                   </span>
                                   <button
@@ -2278,12 +2465,12 @@ export default function DashboardPage() {
                         prev
                           ? { ...prev, name: newName, phone: newPhone }
                           : {
-                              id: user?.id || "",
-                              name: newName,
-                              email: displayEmail,
-                              phone: newPhone,
-                              role: displayRole,
-                            }
+                            id: user?.id || "",
+                            name: newName,
+                            email: displayEmail,
+                            phone: newPhone,
+                            role: displayRole,
+                          }
                       );
                     }}
                   />
@@ -2332,11 +2519,10 @@ export default function DashboardPage() {
                   key={p.id}
                   type="button"
                   onClick={() => setCopilotPrompt(p.id as "next" | "sprint" | "hook")}
-                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
-                    copilotPrompt === p.id
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${copilotPrompt === p.id
                       ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
                       : "bg-[#F2F3F7] dark:bg-white/10 text-slate-600 dark:text-slate-300"
-                  }`}
+                    }`}
                 >
                   {p.label}
                 </button>
@@ -2356,13 +2542,12 @@ export default function DashboardPage() {
                   <p className="text-sm font-semibold leading-relaxed">
                     {resumePart
                       ? `Complete "${resumePart.title}" (${Math.round(
-                          resumePart.durationSeconds / 60
-                        )} min) + skim its ${
-                          resumePart.ebookPagesCount
-                        } slides to push your overall mastery to ${Math.min(
-                          100,
-                          Math.round(((completedCount + 1) / Math.max(1, totalParts)) * 100)
-                        )}%.`
+                        resumePart.durationSeconds / 60
+                      )} min) + skim its ${resumePart.ebookPagesCount
+                      } slides to push your overall mastery to ${Math.min(
+                        100,
+                        Math.round(((completedCount + 1) / Math.max(1, totalParts)) * 100)
+                      )}%.`
                       : "You've completed every lesson! Do today's 60-second Daily 5-MCQ drill to lock in retention."}
                   </p>
                   {resumePart && (

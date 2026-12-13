@@ -52,6 +52,8 @@ export default function AdminCoursePage() {
   const [editingPartId, setEditingPartId] = useState<string | null>(null);
   const [confirmDeletePartId, setConfirmDeletePartId] = useState<string | null>(null);
   const [confirmDeleteChapterId, setConfirmDeleteChapterId] = useState<string | null>(null);
+  const [confirmDeleteCourseId, setConfirmDeleteCourseId] = useState<string | null>(null);
+  const [deletingCourse, setDeletingCourse] = useState(false);
   const [partDraft, setPartDraft] = useState({
     title: "",
     videoId: "",
@@ -118,6 +120,27 @@ export default function AdminCoursePage() {
   const flashMsg = (msg: string) => {
     setSavedMsg(msg);
     setTimeout(() => setSavedMsg(""), 3500);
+  };
+
+  const handleDeleteCourse = async (courseId: string) => {
+    setDeletingCourse(true);
+    try {
+      const res = await fetch(`/api/admin/course?type=course&id=${encodeURIComponent(courseId)}`, {
+        method: "DELETE",
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        flashMsg(d.error || "Could not delete course.");
+        return;
+      }
+      setConfirmDeleteCourseId(null);
+      const remaining = courses.filter((c) => c.id !== courseId);
+      setSelectedCourseId(remaining[0]?.id || "");
+      flashMsg("Course deleted.");
+      loadCourse(remaining[0]?.id || "");
+    } finally {
+      setDeletingCourse(false);
+    }
   };
 
   const handleSaveCourse = async (e: React.FormEvent) => {
@@ -300,7 +323,7 @@ export default function AdminCoursePage() {
           >
             <Plus className="h-4 w-4" /> {showNewCourse ? "Close Form" : "Launch New Course"}
           </Button>
-          <Link href="/course">
+          <Link href={course ? `/course?courseId=${course.id}` : "/course"}>
             <Button variant="outline" size="sm">
               <Eye className="h-4 w-4" /> Preview as Student
             </Button>
@@ -426,7 +449,48 @@ export default function AdminCoursePage() {
         <>
           {/* Course Pricing & Metadata Form */}
           <Card className="p-6 space-y-5">
-            <h2 className="font-serif text-lg font-bold text-forest">Course Details &amp; Pricing</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <h2 className="font-serif text-lg font-bold text-forest">Course Details &amp; Pricing</h2>
+                <Badge variant="success">Live</Badge>
+              </div>
+              {courses.length > 1 && (
+                <div className="flex items-center gap-2">
+                  {confirmDeleteCourseId === course.id ? (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        isLoading={deletingCourse}
+                        onClick={() => handleDeleteCourse(course.id)}
+                        className="border-rose-300 bg-rose-600 text-white hover:bg-rose-700"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Confirm Delete Course
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setConfirmDeleteCourseId(null)}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setConfirmDeleteCourseId(course.id)}
+                      className="text-rose-600 border-rose-200 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete Course
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
             <form onSubmit={handleSaveCourse} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>

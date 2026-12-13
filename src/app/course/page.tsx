@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   ChevronDown,
   PlayCircle,
@@ -21,8 +22,24 @@ import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 type LessonFilter = "all" | "remaining" | "completed";
 
-export default function CourseOverviewPage() {
+interface CourseSummary {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  priceInr: number;
+  originalPriceInr: number;
+  partsCount: number;
+  owned: boolean;
+}
+
+function CourseOverviewInner() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const requestedCourseId = searchParams.get("courseId") || "";
+
   const [course, setCourse] = useState<SingleCourseData | null>(null);
+  const [allCourses, setAllCourses] = useState<CourseSummary[]>([]);
   const [hasPurchased, setHasPurchased] = useState(false);
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -34,11 +51,15 @@ export default function CourseOverviewPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/course/catalog")
+    const url = requestedCourseId
+      ? `/api/course/catalog?courseId=${encodeURIComponent(requestedCourseId)}`
+      : "/api/course/catalog";
+    fetch(url)
       .then((r) => r.json())
       .then((d) => {
         setConfigured(d.configured !== false);
         setCourse(d.course || null);
+        if (Array.isArray(d.allCourses)) setAllCourses(d.allCourses);
         setHasPurchased(Boolean(d.hasPurchased));
         if (d.course?.chapters) {
           const openMap: Record<string, boolean> = {};
@@ -59,7 +80,7 @@ export default function CourseOverviewPage() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [requestedCourseId]);
 
   if (loading) {
     return (
@@ -98,6 +119,28 @@ export default function CourseOverviewPage() {
   return (
     <div className="min-h-screen bg-cream bg-editorial-dots">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+        {allCourses.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-muted mr-1">All Courses:</span>
+            {allCourses.map((c) => {
+              const active = c.id === course.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => router.push(`/course?courseId=${c.id}`)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#141B5E] text-white border-transparent"
+                      : "bg-white text-forest border-forest/15 hover:border-[#2563EB]"
+                  }`}
+                >
+                  {c.title} {c.owned ? "• Owned" : `• ₹${c.priceInr}`}
+                </button>
+              );
+            })}
+          </div>
+        )}
         {/* Top Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -336,5 +379,13 @@ export default function CourseOverviewPage() {
         originalPriceInr={course.originalPriceInr}
       />
     </div>
+  );
+}
+
+export default function CourseOverviewPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-sm text-muted">Loading courses...</div>}>
+      <CourseOverviewInner />
+    </Suspense>
   );
 }

@@ -7,7 +7,7 @@ export function isSupabaseConfigured(): boolean {
   return Boolean(url && key && !url.includes("your-project") && !url.includes("placeholder"));
 }
 
-export async function fetchLiveCourse(): Promise<{
+export async function fetchLiveCourse(courseId?: string): Promise<{
   configured: boolean;
   course: SingleCourseData | null;
 }> {
@@ -19,12 +19,10 @@ export async function fetchLiveCourse(): Promise<{
     // Use admin client to load published syllabus structure (titles, durations, slide counts)
     // while never exposing locked video_id values to unauthenticated/unpurchased clients.
     const supabase = createAdminClient();
-    const { data: courseRow } = await supabase
-      .from("courses")
-      .select("*")
-      .eq("published", true)
-      .limit(1)
-      .single();
+    const baseQuery = supabase.from("courses").select("*").eq("published", true);
+    const { data: courseRow } = courseId
+      ? await baseQuery.eq("id", courseId).maybeSingle()
+      : await baseQuery.order("created_at", { ascending: true }).limit(1).maybeSingle();
 
     if (!courseRow) {
       return { configured: true, course: null };

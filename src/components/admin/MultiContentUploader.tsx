@@ -17,8 +17,10 @@ import {
   ExternalLink,
   Plus,
   Trash2,
+  FileSpreadsheet,
 } from "lucide-react";
 import { PdfToWebpUploader } from "@/components/admin/PdfToWebpUploader";
+import { BulkCsvPanel } from "@/components/admin/BulkCsvPanel";
 import { Button } from "@/components/ui/Button";
 
 type UploadTab =
@@ -142,6 +144,8 @@ export function MultiContentUploader({
   const [resUrl, setResUrl] = useState("");
 
   const [busy, setBusy] = useState(false);
+  const [bulkMcqOpen, setBulkMcqOpen] = useState(false);
+  const [bulkFcOpen, setBulkFcOpen] = useState(false);
   const [status, setStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   useEffect(() => {
@@ -533,6 +537,32 @@ export function MultiContentUploader({
           {/* TAB 3: ADD MCQS TO THIS LESSON */}
           {tab === "mcqs" && (
             <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#141B5E] dark:text-white">
+                  Lesson MCQs ({mcqs.length})
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setBulkMcqOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-violet-300 dark:border-violet-500/40 bg-violet-50 dark:bg-violet-500/15 px-3 h-8 text-[11px] font-bold text-violet-700 dark:text-violet-300 cursor-pointer"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5" /> {bulkMcqOpen ? "Hide Bulk CSV" : "Bulk CSV Import"}
+                </button>
+              </div>
+              {bulkMcqOpen && (
+                <BulkCsvPanel
+                  mode="mcq"
+                  partId={partId}
+                  title="Bulk Import MCQs into This Lesson"
+                  onClose={() => setBulkMcqOpen(false)}
+                  onImported={(count) => {
+                    setBulkMcqOpen(false);
+                    setLoadedRich(false);
+                    showStatus("ok", `Imported ${count} MCQs into this lesson!`);
+                    onContentSaved();
+                  }}
+                />
+              )}
               <form onSubmit={handleAddMcq} className="space-y-2.5 bg-white dark:bg-[#0E0B1A] p-4 rounded-xl border border-black/10 dark:border-white/10">
                 <p className="text-xs font-bold text-[#141B5E] dark:text-white">Add a New MCQ</p>
                 <input
@@ -620,6 +650,32 @@ export function MultiContentUploader({
           {/* TAB 4: ADD FLASHCARDS TO THIS LESSON */}
           {tab === "flashcards" && (
             <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#141B5E] dark:text-white">
+                  Lesson Flashcards ({flashcards.length})
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setBulkFcOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-violet-300 dark:border-violet-500/40 bg-violet-50 dark:bg-violet-500/15 px-3 h-8 text-[11px] font-bold text-violet-700 dark:text-violet-300 cursor-pointer"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5" /> {bulkFcOpen ? "Hide Bulk CSV" : "Bulk CSV Import"}
+                </button>
+              </div>
+              {bulkFcOpen && (
+                <BulkCsvPanel
+                  mode="flashcards"
+                  partId={partId}
+                  title="Bulk Import Flashcards into This Lesson"
+                  onClose={() => setBulkFcOpen(false)}
+                  onImported={(count) => {
+                    setBulkFcOpen(false);
+                    setLoadedRich(false);
+                    showStatus("ok", `Imported ${count} flashcards into this lesson!`);
+                    onContentSaved();
+                  }}
+                />
+              )}
               <form onSubmit={handleAddFlashcard} className="space-y-2.5 bg-white dark:bg-[#0E0B1A] p-4 rounded-xl border border-black/10 dark:border-white/10">
                 <p className="text-xs font-bold text-[#141B5E] dark:text-white">
                   Add a New Flip Flashcard

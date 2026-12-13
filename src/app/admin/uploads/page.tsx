@@ -1,215 +1,179 @@
 "use client";
 
-import React, { useState } from "react";
-import Papa from "papaparse";
-import { UploadCloud, Download, AlertCircle, CheckCircle2 } from "lucide-react";
-import { Card, Badge } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+import React, { useEffect, useState } from "react";
+import { Card } from "@/components/ui/Card";
+import { BulkCsvPanel } from "@/components/admin/BulkCsvPanel";
 
-interface ParsedRow {
-  rowNum: number;
-  text_en: string;
-  text_hi: string;
-  correct_index: string;
-  raw: Record<string, string>;
-  error?: string;
+interface MockOption {
+  id: string;
+  title_en: string;
+  sections: string[];
+}
+
+interface LessonOption {
+  id: string;
+  title: string;
+  courseTitle: string;
 }
 
 export default function AdminUploadsPage() {
-  const [targetType, setTargetType] = useState<"questions" | "flashcards" | "mock">("questions");
-  const [rows, setRows] = useState<ParsedRow[]>([]);
-  const [importing, setImporting] = useState(false);
-  const [importResult, setImportResult] = useState("");
+  const [targetType, setTargetType] = useState<"questions" | "mock" | "lesson_mcq" | "lesson_fc" | "flashcards">("mock");
+  const [mockTests, setMockTests] = useState<MockOption[]>([]);
+  const [selectedMockId, setSelectedMockId] = useState("");
+  const [sectionName, setSectionName] = useState("General Awareness");
 
-  const downloadTemplate = () => {
-    const headers =
-      targetType === "flashcards"
-        ? "front_en,front_hi,back_en,back_hi\nArticle 324,अनुच्छेद 324,Election Commission,चुनाव आयोग"
-        : "text_en,text_hi,option_a_en,option_b_en,option_c_en,option_d_en,correct_index,explanation_en\nWho heads ECI?,ECI का प्रमुख कौन?,CEC,PM,CJI,CAG,0,Article 324";
-    const blob = new Blob([headers], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `instantka_${targetType}_template.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const [lessons, setLessons] = useState<LessonOption[]>([]);
+  const [selectedPartId, setSelectedPartId] = useState("");
 
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  useEffect(() => {
+    fetch("/api/admin/mock-tests")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const list: MockOption[] = d?.mockTests || [];
+        setMockTests(list);
+        if (list[0]) {
+          setSelectedMockId(list[0].id);
+          setSectionName(list[0].sections?.[0] || "General Awareness");
+        }
+      })
+      .catch(() => {});
 
-    Papa.parse<Record<string, string>>(file, {
-      header: true,
-      skipEmptyLines: true,
-      complete: (results) => {
-        const validated: ParsedRow[] = results.data.map((r, i) => {
-          const textEn = r.text_en || r.front_en || "";
-          const textHi = r.text_hi || r.front_hi || "";
-          const correct = r.correct_index ?? "";
-          let error: string | undefined;
-
-          if (!textEn.trim()) error = "Missing English text";
-          else if (
-            targetType !== "flashcards" &&
-            !["0", "1", "2", "3"].includes(correct.trim())
-          ) {
-            error = "correct_index must be 0, 1, 2, or 3";
+    fetch("/api/admin/course")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const c = d?.course;
+        if (c?.chapters) {
+          const items: LessonOption[] = [];
+          for (const ch of c.chapters) {
+            for (const p of ch.parts || []) {
+              items.push({ id: p.id, title: p.title, courseTitle: c.title });
+            }
           }
+          setLessons(items);
+          if (items[0]) setSelectedPartId(items[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-          return {
-            rowNum: i + 1,
-            text_en: textEn,
-            text_hi: textHi,
-            correct_index: correct,
-            raw: r,
-            error,
-          };
-        });
-        setRows(validated);
-        setImportResult("");
-      },
-    });
-  };
-
-  const errorCount = rows.filter((r) => r.error).length;
-
-  const handleImport = async () => {
-    setImporting(true);
-    setImportResult("");
-    try {
-      const res = await fetch("/api/admin/bulk-upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          targetType,
-          rows: rows.filter((r) => !r.error).map((r) => r.raw),
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setImportResult(`Successfully imported ${data.imported} rows!`);
-      } else {
-        setImportResult(data.error || "Import failed (check admin session / Supabase config).");
-      }
-    } catch {
-      setImportResult("Network error during import.");
-    } finally {
-      setImporting(false);
-    }
-  };
+  const activeMock = mockTests.find((m) => m.id === selectedMockId);
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl text-forest">
-            Bulk CSV Upload
-          </h1>
-          <p className="text-sm text-muted">
-            Import questions, flashcards, or mock test questions with row-by-row validation preview.
-          </p>
-        </div>
-        <Button variant="outline" onClick={downloadTemplate}>
-          <Download className="h-4 w-4" /> Download CSV Template
-        </Button>
+      <div>
+        <h1 className="font-serif text-2xl sm:text-3xl text-forest">
+          Bulk CSV Upload
+        </h1>
+        <p className="text-sm text-muted">
+          Upload any CSV file — we automatically detect columns for questions, options, answers (A/B/C/D, 1-4, 0-3, or text), and flashcards.
+        </p>
       </div>
 
-      <Card className="p-6 space-y-5">
-        <div className="flex flex-wrap gap-2">
-          {(["questions", "flashcards", "mock"] as const).map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => {
-                setTargetType(type);
-                setRows([]);
-              }}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize cursor-pointer ${
-                targetType === type
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-              }`}
-            >
-              {type === "mock" ? "Mock Test Questions" : type}
-            </button>
-          ))}
+      <Card className="p-5 sm:p-6 space-y-5">
+        <div>
+          <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">
+            Where should these rows go?
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: "mock", label: "Into a Mock Test" },
+              { id: "lesson_mcq", label: "Into a Course Lesson (MCQs)" },
+              { id: "lesson_fc", label: "Into a Course Lesson (Flashcards)" },
+              { id: "questions", label: "General Question Bank" },
+              { id: "flashcards", label: "General Flashcards" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTargetType(item.id as typeof targetType)}
+                className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                  targetType === item.id
+                    ? "bg-violet-600 text-white"
+                    : "bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center cursor-pointer hover:border-indigo-400">
-          <UploadCloud className="h-8 w-8 text-indigo-600 mb-2" />
-          <p className="font-semibold text-slate-800 text-sm">
-            Click to choose a CSV file (English & Hindi supported)
-          </p>
-          <p className="text-xs text-slate-500 mt-1">
-            Preview & validate rows before importing to database
-          </p>
-          <input type="file" accept=".csv" onChange={handleFile} className="hidden" />
-        </label>
+        {targetType === "mock" && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                Select Mock Test
+              </label>
+              <select
+                value={selectedMockId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setSelectedMockId(id);
+                  const found = mockTests.find((m) => m.id === id);
+                  if (found?.sections?.[0]) setSectionName(found.sections[0]);
+                }}
+                className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3 text-sm"
+              >
+                {mockTests.length === 0 ? (
+                  <option value="">No mock tests created yet</option>
+                ) : (
+                  mockTests.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.title_en}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                Section Name
+              </label>
+              <select
+                value={sectionName}
+                onChange={(e) => setSectionName(e.target.value)}
+                className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3 text-sm"
+              >
+                {(activeMock?.sections || ["General Awareness"]).map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
+        {(targetType === "lesson_mcq" || targetType === "lesson_fc") && (
+          <div>
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+              Select Course Lesson
+            </label>
+            <select
+              value={selectedPartId}
+              onChange={(e) => setSelectedPartId(e.target.value)}
+              className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3 text-sm"
+            >
+              {lessons.length === 0 ? (
+                <option value="">No lessons found yet</option>
+              ) : (
+                lessons.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.title} ({l.courseTitle})
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
+        )}
       </Card>
 
-      {rows.length > 0 && (
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="font-display font-bold text-slate-900">
-                Preview ({rows.length} rows)
-              </h2>
-              {errorCount > 0 ? (
-                <Badge variant="danger">{errorCount} Errors</Badge>
-              ) : (
-                <Badge variant="success">All Valid</Badge>
-              )}
-            </div>
-            <Button
-              variant="teal"
-              disabled={errorCount > 0}
-              isLoading={importing}
-              onClick={handleImport}
-            >
-              Import {rows.length - errorCount} Valid Rows
-            </Button>
-          </div>
-          {importResult && (
-            <p className="text-xs font-semibold text-indigo-700 bg-indigo-50 p-3 rounded-xl">
-              {importResult}
-            </p>
-          )}
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
-                <tr>
-                  <th className="px-3 py-2">#</th>
-                  <th className="px-3 py-2">English</th>
-                  <th className="px-3 py-2">Hindi</th>
-                  <th className="px-3 py-2">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {rows.map((r) => (
-                  <tr key={r.rowNum}>
-                    <td className="px-3 py-2.5 font-mono">{r.rowNum}</td>
-                    <td className="px-3 py-2.5 max-w-xs truncate">{r.text_en || "—"}</td>
-                    <td className="px-3 py-2.5 max-w-xs truncate">{r.text_hi || "—"}</td>
-                    <td className="px-3 py-2.5">
-                      {r.error ? (
-                        <span className="inline-flex items-center gap-1 text-red-600 font-semibold">
-                          <AlertCircle className="h-3.5 w-3.5" /> {r.error}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Ready
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+      <BulkCsvPanel
+        mode={targetType === "flashcards" || targetType === "lesson_fc" ? "flashcards" : "mcq"}
+        mockTestId={targetType === "mock" ? selectedMockId || undefined : undefined}
+        defaultSectionName={targetType === "mock" ? sectionName : undefined}
+        partId={targetType === "lesson_mcq" || targetType === "lesson_fc" ? selectedPartId || undefined : undefined}
+      />
     </div>
   );
 }

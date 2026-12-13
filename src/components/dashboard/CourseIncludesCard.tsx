@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   PlayCircle,
   BookOpen,
@@ -22,7 +23,10 @@ interface CourseIncludesCardProps {
   totalSlides: number;
   priceInr: number;
   originalPriceInr: number;
+  purchaseId?: string | null;
   onUnlockClick: () => void;
+  onGoLessons?: () => void;
+  onGoAccount?: () => void;
 }
 
 export function CourseIncludesCard({
@@ -32,44 +36,70 @@ export function CourseIncludesCard({
   totalSlides,
   priceInr,
   originalPriceInr,
+  purchaseId,
   onUnlockClick,
+  onGoLessons,
+  onGoAccount,
 }: CourseIncludesCardProps) {
-  const perks = [
+  const perks: Array<{
+    icon: React.ComponentType<{ className?: string }>;
+    title: string;
+    detail: string;
+    unlocked: boolean;
+    href?: string;
+    onClick?: () => void;
+    actionLabel: string;
+  }> = [
     {
       icon: PlayCircle,
       title: `${totalParts} Focused HD Video Lessons`,
       detail: `${totalMinutes} mins of crisp 15–20 min classes with auto-resume playback.`,
       unlocked: hasPurchased,
+      href: "/course",
+      actionLabel: "Open Lessons",
     },
     {
       icon: BookOpen,
       title: `Paired Slide E-Books (${totalSlides || 60}+ Slides)`,
       detail: "Swipe-friendly mobile revision decks right beneath every video part.",
       unlocked: hasPurchased,
+      onClick: onGoLessons,
+      href: onGoLessons ? undefined : "/course",
+      actionLabel: "View Slides",
     },
     {
       icon: Flame,
       title: "Word Rain Arcade & 3D Flashcards",
       detail: "Premium-only 60s revision game & spaced-repetition flashcards for instant recall.",
       unlocked: hasPurchased,
+      href: "/word-rain",
+      actionLabel: "Play Now",
     },
     {
       icon: FileText,
       title: "Daily 5-MCQ Drills & Exam-Eve Cram Sheet",
       detail: "Build daily revision streaks and star high-yield dates for last-night revision.",
       unlocked: hasPurchased,
+      href: "/daily",
+      actionLabel: "Start Drill",
     },
     {
       icon: Smartphone,
       title: "12-Month Access on 2 Devices",
       detail: "Switch seamlessly between your phone and laptop for 1 full year.",
       unlocked: hasPurchased,
+      onClick: onGoAccount,
+      href: onGoAccount ? undefined : "/account",
+      actionLabel: "Manage Devices",
     },
     {
       icon: Award,
       title: "Official GST Tax Invoice & Free 2026 Updates",
       detail: "Instant 3D printable PDF invoice + every new 2026 lesson added free.",
       unlocked: hasPurchased,
+      href: purchaseId ? `/api/invoice/${purchaseId}` : undefined,
+      onClick: purchaseId ? undefined : onGoAccount,
+      actionLabel: purchaseId ? "Download Invoice" : "View Account",
     },
   ];
 
@@ -94,7 +124,7 @@ export function CourseIncludesCard({
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {hasPurchased
-              ? "Every video lesson, slide deck, tool, and 2026 update below is active on your account."
+              ? "Click any card below to jump straight into that feature."
               : "Enroll once to unlock all locked videos, slide e-books, 2-device access, and GST invoice immediately."}
           </p>
         </div>
@@ -113,15 +143,8 @@ export function CourseIncludesCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {perks.map((item) => {
           const Icon = item.icon;
-          return (
-            <div
-              key={item.title}
-              className={`rounded-2xl border p-4 space-y-2 transition-all ${
-                item.unlocked
-                  ? "bg-[#F8FAFC] dark:bg-white/[0.04] border-emerald-500/20"
-                  : "bg-[#F8F9FB] dark:bg-white/[0.02] border-black/[0.06] dark:border-white/[0.07]"
-              }`}
-            >
+          const cardBody = (
+            <>
               <div className="flex items-center justify-between gap-2">
                 <span className="h-9 w-9 rounded-xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center shrink-0">
                   <Icon className="h-4 w-4" />
@@ -140,7 +163,43 @@ export function CourseIncludesCard({
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {item.detail}
               </p>
-            </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2563EB] pt-1">
+                {item.unlocked ? item.actionLabel : "Unlock Now"} <ArrowRight className="h-3 w-3" />
+              </span>
+            </>
+          );
+
+          const baseClass = `rounded-2xl border p-4 space-y-2 text-left transition-all block w-full ${
+            item.unlocked
+              ? "bg-[#F8FAFC] dark:bg-white/[0.04] border-emerald-500/20 hover:border-[#2563EB]/40 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer"
+              : "bg-[#F8F9FB] dark:bg-white/[0.02] border-black/[0.06] dark:border-white/[0.07] hover:border-amber-400 cursor-pointer"
+          }`;
+
+          if (!item.unlocked) {
+            return (
+              <button key={item.title} type="button" onClick={onUnlockClick} className={baseClass}>
+                {cardBody}
+              </button>
+            );
+          }
+
+          if (item.href) {
+            return (
+              <Link
+                key={item.title}
+                href={item.href}
+                target={item.href.startsWith("/api/") ? "_blank" : undefined}
+                className={baseClass}
+              >
+                {cardBody}
+              </Link>
+            );
+          }
+
+          return (
+            <button key={item.title} type="button" onClick={item.onClick} className={baseClass}>
+              {cardBody}
+            </button>
           );
         })}
       </div>
