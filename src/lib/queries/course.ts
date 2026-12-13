@@ -28,24 +28,24 @@ export async function fetchLiveCourse(): Promise<{
       return { configured: true, course: null };
     }
 
-    const { data: chapters } = await supabase
-      .from("chapters")
-      .select("*")
-      .eq("course_id", courseRow.id)
-      .eq("published", true)
-      .order("sort_order", { ascending: true });
-
-    const { data: parts } = await supabase
-      .from("parts")
-      .select("*")
-      .eq("course_id", courseRow.id)
-      .eq("published", true)
-      .order("sort_order", { ascending: true });
-
-    const { data: ebookCounts } = await supabase
-      .from("ebook_pages")
-      .select("part_id")
-      .eq("course_id", courseRow.id);
+    const [{ data: chapters }, { data: parts }, { data: ebookCounts }] = await Promise.all([
+      supabase
+        .from("chapters")
+        .select("*")
+        .eq("course_id", courseRow.id)
+        .eq("published", true)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("parts")
+        .select("*")
+        .eq("course_id", courseRow.id)
+        .eq("published", true)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("ebook_pages")
+        .select("part_id")
+        .eq("course_id", courseRow.id),
+    ]);
 
     const pageCountByPart: Record<string, number> = {};
     for (const row of ebookCounts || []) {

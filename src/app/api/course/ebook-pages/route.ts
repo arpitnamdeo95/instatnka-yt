@@ -45,11 +45,44 @@ export async function GET(req: NextRequest) {
     }
 
     const admin = createAdminClient();
-    const { data: pages } = await admin
-      .from("ebook_pages")
-      .select("*")
-      .eq("part_id", partId)
-      .order("page_number", { ascending: true });
+    const [{ data: part }, { data: profile }, { data: pages }] = await Promise.all([
+      admin
+        .from("parts")
+        .select("id, course_id, is_free_preview")
+        .eq("id", partId)
+        .maybeSingle(),
+      admin
+        .from("profiles")
+        .select("name, phone, email, role")
+        .eq("id", user.id)
+        .maybeSingle(),
+      admin
+        .from("ebook_pages")
+        .select("*")
+        .eq("part_id", partId)
+        .order("page_number", { ascending: true }),
+    ]);
+
+    if (!part) {
+      return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
+    }
+
+    if (!part.is_free_preview && profile?.role !== "admin") {
+      const { data: purchase } = await admin
+        .from("course_purchases")
+        .select("id, expires_at")
+        .eq("user_id", user.id)
+        .eq("course_id", part.course_id)
+        .eq("status", "active")
+        .maybeSingle();
+
+      const valid = Boolean(
+        purchase && (!purchase.expires_at || new Date(purchase.expires_at).getTime() > Date.now())
+      );
+      if (!valid) {
+        return NextResponse.json({ error: "Course access required" }, { status: 403 });
+      }
+    }
 
     const signedPages = await Promise.all(
       (pages || []).map(async (p) => {
@@ -62,12 +95,6 @@ export async function GET(req: NextRequest) {
         };
       })
     );
-
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("name, phone, email")
-      .eq("id", user.id)
-      .single();
 
     const tail = profile?.phone
       ? profile.phone.slice(-4)

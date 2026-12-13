@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRazorpayClient } from "@/lib/razorpay";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { DEMO_SINGLE_COURSE } from "@/lib/course-data";
 
 const CreateOrderSchema = z.object({
@@ -62,6 +63,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const rl = checkRateLimit(`order:${user.id}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many checkout attempts. Please wait a minute and try again." },
+        { status: 429 }
+      );
+    }
+
     const admin = createAdminClient();
     const courseQuery = parsed.data.courseId
       ? admin.from("courses").select("*").eq("id", parsed.data.courseId).single()
@@ -85,11 +94,16 @@ export async function POST(req: NextRequest) {
         .single();
 
       if (coupon) {
-        const discountPaise =
-          coupon.discount_type === "percent"
-            ? Math.floor((amountPaise * coupon.discount_value) / 100)
-            : coupon.discount_value * 100;
-        amountPaise = Math.max(100, amountPaise - discountPaise);
+        const notExpired =
+          !coupon.expires_at || new Date(coupon.expires_at).getTime() >= Date.now();
+        const underLimit = !coupon.max_uses || (coupon.used_count || 0) < coupon.max_uses;
+        if (notExpired && underLimit) {
+          const discountPaise =
+            coupon.discount_type === "percent"
+              ? Math.floor((amountPaise * coupon.discount_value) / 100)
+              : coupon.discount_value * 100;
+          amountPaise = Math.max(100, amountPaise - discountPaise);
+        }
       }
     }
 

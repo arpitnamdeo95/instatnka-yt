@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const capiSchema = z.object({
   eventId: z.string().min(4),
@@ -26,6 +27,10 @@ function sha256Lower(value: string): string {
 
 export async function POST(request: NextRequest) {
   try {
+    const rl = checkRateLimit(`capi:${getClientIp(request.headers)}`, 45, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+    }
     const body = await request.json();
     const parsed = capiSchema.safeParse(body);
     if (!parsed.success) {

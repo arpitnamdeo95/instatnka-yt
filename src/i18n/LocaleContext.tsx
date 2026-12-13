@@ -1,11 +1,10 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import ml from "../../messages/ml.json";
 import en from "../../messages/en.json";
 
 export type Locale = "ml" | "en" | "hi";
-type Messages = typeof ml;
+type Messages = typeof en;
 
 interface LocaleContextValue {
   locale: Locale;
@@ -18,9 +17,9 @@ interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 const dictionaries: Record<Locale, Messages> = {
-  ml,
-  en: en as unknown as Messages,
-  hi: en as unknown as Messages,
+  ml: en,
+  en,
+  hi: en,
 };
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {

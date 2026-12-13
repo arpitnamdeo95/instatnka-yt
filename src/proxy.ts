@@ -28,6 +28,11 @@ const POSTPONED_QUIZ_MOCK_ROUTES = [
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
+  // Machine-to-machine endpoints verify their own HMAC / Bearer secrets directly
+  if (pathname === "/api/payments/webhook" || pathname.startsWith("/api/cron/")) {
+    return NextResponse.next();
+  }
+
   // If Supabase OAuth/Magic Link redirects to "/" with ?code=..., forward to /auth/callback
   if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
     const cbUrl = new URL("/auth/callback", request.url);
@@ -54,6 +59,26 @@ export async function proxy(request: NextRequest) {
 
   // If Supabase is not configured yet (demo/preview mode), allow navigation
   if (!supabaseUrl || !supabaseKey || supabaseUrl.includes("placeholder")) {
+    return NextResponse.next();
+  }
+
+  // API routes enforce their own auth/admin guards directly; skip redundant proxy round-trip
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.next();
+  }
+
+  const isProtected = PROTECTED_ROUTES.some((route) => pathname.startsWith(route));
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+
+  // Fast-path for anonymous visitors with no session cookie: 0ms, zero network round-trips
+  if (!hasSupabaseCookie) {
+    if (isProtected) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
     return NextResponse.next();
   }
 
@@ -85,8 +110,6 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const isProtected = PROTECTED_ROUTES.some((route) => pathname.startsWith(route));
 
   if (isProtected && !user) {
     const loginUrl = new URL("/login", request.url);
@@ -120,6 +143,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2)$).*)",
   ],
 };

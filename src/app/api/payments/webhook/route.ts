@@ -12,11 +12,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
   }
 
-  const event = JSON.parse(rawBody);
+  let event: {
+    event?: string;
+    payload?: {
+      payment?: {
+        entity?: {
+          order_id?: string;
+          id?: string;
+          amount?: number;
+          fee?: number;
+          email?: string;
+          contact?: string;
+          notes?: Record<string, string>;
+        };
+      };
+      refund?: { entity?: { amount?: number } };
+    };
+  };
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Malformed JSON payload" }, { status: 400 });
+  }
   const admin = createAdminClient();
   const paymentEntity = event.payload?.payment?.entity;
 
-  if (!paymentEntity) {
+  if (!paymentEntity || !paymentEntity.id || !paymentEntity.order_id) {
     return NextResponse.json({ received: true });
   }
 
@@ -123,13 +144,19 @@ export async function POST(req: NextRequest) {
   const amountPaise: number = paymentEntity.amount ?? 0;
   const gatewayFeePaise: number = paymentEntity.fee ?? Math.round(amountPaise * 0.02);
 
-  // Grant course access
-  const { data: course } = await admin
-    .from("courses")
-    .select("id, access_duration_months")
-    .eq("published", true)
-    .limit(1)
-    .single();
+  // Grant course access (match exact purchased course_id when present)
+  const { data: course } = notes.course_id
+    ? await admin
+        .from("courses")
+        .select("id, access_duration_months")
+        .eq("id", notes.course_id)
+        .maybeSingle()
+    : await admin
+        .from("courses")
+        .select("id, access_duration_months")
+        .eq("published", true)
+        .limit(1)
+        .maybeSingle();
 
   const expiresAt = course?.access_duration_months
     ? new Date(
@@ -141,7 +168,7 @@ export async function POST(req: NextRequest) {
     .from("course_purchases")
     .insert({
       user_id: userId,
-      course_id: course?.id ?? notes.course_id,
+      course_id: notes.course_id || course?.id,
       razorpay_order_id: orderId,
       razorpay_payment_id: paymentId,
       amount_paise: amountPaise,

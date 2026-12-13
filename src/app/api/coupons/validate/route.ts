@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const ValidateCouponSchema = z.object({
   code: z.string().trim().min(1).max(32),
@@ -8,7 +9,20 @@ const ValidateCouponSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
+  const rl = checkRateLimit(`coupon:${getClientIp(req.headers)}`, 25, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { valid: false, error: "Too many coupon checks. Please wait a minute." },
+      { status: 429 }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ valid: false, error: "Invalid request payload" }, { status: 400 });
+  }
   const parsed = ValidateCouponSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ valid: false, error: "Invalid coupon format" }, { status: 400 });

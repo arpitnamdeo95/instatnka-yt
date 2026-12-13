@@ -1,11 +1,10 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchLiveCourse } from "@/lib/queries/course";
+import { fetchLiveCourse, isSupabaseConfigured } from "@/lib/queries/course";
 
 export async function GET() {
-  const { configured, course } = await fetchLiveCourse();
-
   let progressMap: Record<
     string,
     { watchedSeconds: number; watchedPercent: number; completed: boolean; lastEbookPage: number; updatedAt?: string }
@@ -60,19 +59,55 @@ export async function GET() {
     owned: boolean;
   }> = [];
 
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({
+      configured: false,
+      course: null,
+      hasPurchased,
+      purchase,
+      progressMap,
+      notesMap,
+      userProfile,
+      activeAnnouncement,
+      trial,
+      allCourses,
+    });
+  }
+
+  const admin = createAdminClient();
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore.getAll().some((c) => c.name.startsWith("sb-"));
+
+  // Parallelize all public catalog & optional auth lookup in a single batch
+  const [
+    { configured, course },
+    annRes,
+    coursesRes,
+    partsRes,
+    authUserRes,
+  ] = await Promise.all([
+    fetchLiveCourse(),
+    admin
+      .from("audit_log")
+      .select("id, action, details")
+      .eq("entity", "announcement")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    admin
+      .from("courses")
+      .select("id, slug, title_en, description_en, price_paise, original_price_paise")
+      .eq("published", true)
+      .order("created_at", { ascending: true }),
+    admin.from("parts").select("id, course_id"),
+    hasAuthCookie
+      ? createClient().then((s) => s.auth.getUser()).catch(() => ({ data: { user: null } }))
+      : Promise.resolve({ data: { user: null } }),
+  ]);
+
   if (configured && course) {
     try {
-      const admin = createAdminClient();
-
-      // Load latest live announcement banner (if active)
-      const { data: latestAnn } = await admin
-        .from("audit_log")
-        .select("id, action, details")
-        .eq("entity", "announcement")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
+      const latestAnn = annRes.data;
       if (
         latestAnn &&
         latestAnn.action === "publish_announcement" &&
@@ -88,22 +123,12 @@ export async function GET() {
         };
       }
 
-      // Load all published courses for Multi-Course Catalog
-      const [{ data: publishedCourses }, { data: allPartRows }] = await Promise.all([
-        admin
-          .from("courses")
-          .select("id, slug, title_en, description_en, price_paise, original_price_paise")
-          .eq("published", true)
-          .order("created_at", { ascending: true }),
-        admin.from("parts").select("id, course_id"),
-      ]);
-
       const partsByCourse = new Map<string, number>();
-      for (const p of allPartRows || []) {
+      for (const p of partsRes.data || []) {
         partsByCourse.set(p.course_id, (partsByCourse.get(p.course_id) || 0) + 1);
       }
 
-      allCourses = (publishedCourses || []).map((c) => ({
+      allCourses = (coursesRes.data || []).map((c) => ({
         id: c.id,
         slug: c.slug,
         title: c.title_en,
@@ -114,16 +139,14 @@ export async function GET() {
         owned: false,
       }));
 
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = authUserRes.data.user;
 
       if (user) {
         const [
           { data: profileRow },
           { count: referredCount },
           { data: purchaseRow },
+          { data: allUserPurchases },
           { data: progRows },
           { data: noteRows },
         ] = await Promise.all([
@@ -145,6 +168,11 @@ export async function GET() {
             .order("created_at", { ascending: false })
             .limit(1)
             .maybeSingle(),
+          admin
+            .from("course_purchases")
+            .select("course_id, expires_at")
+            .eq("user_id", user.id)
+            .eq("status", "active"),
           admin.from("part_progress").select("*").eq("user_id", user.id),
           admin
             .from("part_notes")
@@ -176,12 +204,6 @@ export async function GET() {
           hasPurchased = true;
         }
 
-        // Mark all owned courses across multi-course catalog
-        const { data: allUserPurchases } = await admin
-          .from("course_purchases")
-          .select("course_id, expires_at")
-          .eq("user_id", user.id)
-          .eq("status", "active");
         const ownedCourseIds = new Set(
           (allUserPurchases || [])
             .filter((p) => !p.expires_at || new Date(p.expires_at).getTime() > Date.now())
@@ -192,7 +214,6 @@ export async function GET() {
           owned: userProfile?.role === "admin" || ownedCourseIds.has(c.id),
         }));
 
-        // 3-Day Free Trial calculation from Supabase user.created_at
         const createdMs = user.created_at ? new Date(user.created_at).getTime() : Date.now();
         const trialEndsMs = createdMs + 3 * 24 * 60 * 60 * 1000;
         const remainingMs = Math.max(0, trialEndsMs - Date.now());

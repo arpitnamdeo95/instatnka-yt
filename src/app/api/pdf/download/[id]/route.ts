@@ -57,12 +57,17 @@ export async function GET(
   const watermarkLabel = profile?.phone || profile?.email || user.id;
   const stampedBytes = await watermarkPdf(rawBytes, watermarkLabel);
 
+  const safeFilename =
+    String(pdfMeta.title || "instantka-notes.pdf")
+      .replace(/[^a-zA-Z0-9._ -]/g, "_")
+      .slice(0, 80) || "instantka-notes.pdf";
+
   return new NextResponse(Buffer.from(stampedBytes), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${pdfMeta.title}"`,
-      "Cache-Control": "no-store",
+      "Content-Disposition": `attachment; filename="${safeFilename}"`,
+      "Cache-Control": "private, no-store",
     },
   });
 }
