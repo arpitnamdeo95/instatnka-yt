@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin, logAdminAction } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { pgUuid } from "@/lib/validation";
 
 const CreateContentSchema = z.object({
   slug: z.string().min(3).max(120),
@@ -9,7 +10,7 @@ const CreateContentSchema = z.object({
   title_hi: z.string().max(200).optional(),
   youtube_id: z.string().min(3).max(40),
   month: z.string().regex(/^\d{4}-\d{2}$/),
-  topic_id: z.string().uuid().optional(),
+  topic_id: pgUuid().optional(),
   published: z.boolean().default(false),
 });
 

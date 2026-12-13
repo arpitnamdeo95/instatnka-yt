@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/queries/course";
+import { pgUuid } from "@/lib/validation";
 
 const McqSchema = z.object({
   id: z.string().min(1),
@@ -26,7 +27,7 @@ const LinkSchema = z.object({
 });
 
 const SaveLessonContentSchema = z.object({
-  partId: z.string().uuid(),
+  partId: pgUuid(),
   monthTag: z.string().trim().max(32).default(""),
   topicTag: z.string().trim().max(48).default(""),
   paragraphs: z.string().max(25000).default(""),

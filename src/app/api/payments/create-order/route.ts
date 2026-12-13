@@ -5,23 +5,25 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getRazorpayClient } from "@/lib/razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { DEMO_SINGLE_COURSE } from "@/lib/course-data";
+import { pgUuid } from "@/lib/validation";
 
 const CreateOrderSchema = z.object({
-  courseId: z.string().uuid().optional(),
+  courseId: pgUuid().optional(),
   couponCode: z.string().trim().max(32).optional(),
   guest: z
     .object({
-      name: z.string().min(1).max(120),
-      phone: z.string().min(8).max(20),
-      email: z.string().email(),
+      name: z.string().trim().min(1).max(120),
+      phone: z.string().trim().min(6).max(24),
+      email: z.string().trim().email(),
     })
     .optional(),
   utm: z
     .object({
-      utm_source: z.string().optional(),
-      utm_campaign: z.string().optional(),
-      utm_content: z.string().optional(),
+      utm_source: z.string().nullable().optional(),
+      utm_campaign: z.string().nullable().optional(),
+      utm_content: z.string().nullable().optional(),
     })
+    .passthrough()
     .optional(),
 });
 
@@ -44,10 +46,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const parsed = CreateOrderSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid checkout details" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Please enter a valid name and 10-digit mobile number." },
+        { status: 400 }
+      );
     }
 
     const supabase = await createClient();
@@ -73,15 +78,15 @@ export async function POST(req: NextRequest) {
 
     const admin = createAdminClient();
     const courseQuery = parsed.data.courseId
-      ? admin.from("courses").select("*").eq("id", parsed.data.courseId).single()
-      : admin.from("courses").select("*").eq("published", true).limit(1).single();
+      ? admin.from("courses").select("*").eq("id", parsed.data.courseId).maybeSingle()
+      : admin.from("courses").select("*").eq("published", true).limit(1).maybeSingle();
     const { data: course } = await courseQuery;
 
-    const basePricePaise = course
-      ? course.countdown_end_at && new Date(course.countdown_end_at).getTime() < Date.now()
-        ? course.original_price_paise
-        : course.price_paise
-      : DEMO_SINGLE_COURSE.priceInr * 100;
+    // Always use Admin's configured selling price (price_paise), never original_price_paise (crossed-out MRP)
+    const basePricePaise =
+      course && typeof course.price_paise === "number" && course.price_paise >= 100
+        ? course.price_paise
+        : DEMO_SINGLE_COURSE.priceInr * 100;
 
     let amountPaise = basePricePaise;
 
@@ -91,7 +96,7 @@ export async function POST(req: NextRequest) {
         .select("*")
         .eq("code", parsed.data.couponCode.toUpperCase())
         .eq("active", true)
-        .single();
+        .maybeSingle();
 
       if (coupon) {
         const notExpired =
@@ -114,26 +119,24 @@ export async function POST(req: NextRequest) {
       receipt: `ika_${Date.now()}`,
       notes: {
         platform: "instantka",
-        user_id: user?.id ?? "",
+        user_id: user.id,
         course_id: course?.id ?? DEMO_SINGLE_COURSE.id,
         guest_name: parsed.data.guest?.name ?? "",
         guest_phone: parsed.data.guest?.phone ?? "",
-        guest_email: parsed.data.guest?.email ?? user?.email ?? "",
+        guest_email: parsed.data.guest?.email ?? user.email ?? "",
         coupon_code: parsed.data.couponCode?.toUpperCase() ?? "",
-        utm_source: parsed.data.utm?.utm_source ?? "",
-        utm_campaign: parsed.data.utm?.utm_campaign ?? "",
-        utm_content: parsed.data.utm?.utm_content ?? "",
+        utm_source: String(parsed.data.utm?.utm_source ?? ""),
+        utm_campaign: String(parsed.data.utm?.utm_campaign ?? ""),
+        utm_content: String(parsed.data.utm?.utm_content ?? ""),
       },
     });
 
-    if (user) {
-      await admin.from("payments").insert({
-        user_id: user.id,
-        razorpay_order_id: order.id,
-        amount_paise: amountPaise,
-        status: "created",
-      });
-    }
+    await admin.from("payments").insert({
+      user_id: user.id,
+      razorpay_order_id: order.id,
+      amount_paise: amountPaise,
+      status: "created",
+    });
 
     return NextResponse.json({
       orderId: order.id,

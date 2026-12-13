@@ -207,7 +207,8 @@ export default function SalesLandingPage() {
     };
   }, [course.countdownEndAt]);
 
-  const activePriceInr = timeLeft.expired ? course.originalPriceInr : course.priceInr;
+  // Always use Admin's configured selling price (never jump to crossed-out originalPriceInr)
+  const activePriceInr = course.priceInr;
   const savingsPct = Math.max(
     0,
     Math.round(((course.originalPriceInr - activePriceInr) / course.originalPriceInr) * 100)
@@ -1102,6 +1103,8 @@ export default function SalesLandingPage() {
       <CheckoutModal
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
+        courseId={course.id}
+        courseTitle={course.title}
         priceInr={activePriceInr}
         originalPriceInr={course.originalPriceInr}
       />

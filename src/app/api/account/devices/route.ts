@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { pgUuid } from "@/lib/validation";
 
 const DeleteDeviceSchema = z.object({
-  deviceId: z.string().uuid(),
+  deviceId: pgUuid(),
 });
 
 export async function GET() {

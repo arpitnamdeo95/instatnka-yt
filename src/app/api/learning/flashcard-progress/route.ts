@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { scheduleLeitnerReview } from "@/lib/leitner";
+import { pgUuid } from "@/lib/validation";
 
 const FlashcardProgressSchema = z.object({
-  cardId: z.string().uuid(),
+  cardId: pgUuid(),
   currentBox: z.number().int().min(1).max(5),
   knewIt: z.boolean(),
 });

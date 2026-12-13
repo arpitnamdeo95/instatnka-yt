@@ -182,12 +182,16 @@ export function CheckoutModal({
         return;
       }
 
+      const chargedInr = Math.max(
+        1,
+        Math.round(Number(orderData.amount || finalPrice * 100) / 100)
+      );
       const rzp = new window.Razorpay({
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency || "INR",
         name: brandConfig.name,
-        description: brandConfig.course.titleEn,
+        description: courseTitle || brandConfig.course.titleEn,
         order_id: orderData.orderId,
         prefill: {
           name: name.trim(),
@@ -205,14 +209,14 @@ export function CheckoutModal({
             eventName: "Purchase",
             email: userEmail,
             phone,
-            valueInr: finalPrice,
+            valueInr: chargedInr,
             eventId: response.razorpay_payment_id,
           });
           onClose();
           router.push(
             `/checkout/success?payment_id=${encodeURIComponent(
               response.razorpay_payment_id
-            )}&email=${encodeURIComponent(userEmail)}&amount=${finalPrice}`
+            )}&email=${encodeURIComponent(userEmail)}&amount=${chargedInr}`
           );
         },
         modal: {

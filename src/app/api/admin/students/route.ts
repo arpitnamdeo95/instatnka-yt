@@ -3,20 +3,21 @@ import { z } from "zod";
 import { requireAdmin, logAdminAction } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured, fetchLiveCourse } from "@/lib/queries/course";
+import { pgUuid } from "@/lib/validation";
 
 const StudentActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("extend_access"),
-    studentId: z.string().uuid(),
+    studentId: pgUuid(),
     extraDays: z.number().int().min(1).max(1095),
   }),
   z.object({
     action: z.literal("revoke_access"),
-    studentId: z.string().uuid(),
+    studentId: pgUuid(),
   }),
   z.object({
     action: z.literal("set_role"),
-    studentId: z.string().uuid(),
+    studentId: pgUuid(),
     role: z.enum(["student", "partner", "admin"]),
   }),
 ]);

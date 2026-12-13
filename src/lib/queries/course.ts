@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { SingleCourseData } from "@/lib/course-data";
 
 export function isSupabaseConfigured(): boolean {
@@ -16,7 +16,9 @@ export async function fetchLiveCourse(): Promise<{
   }
 
   try {
-    const supabase = await createClient();
+    // Use admin client to load published syllabus structure (titles, durations, slide counts)
+    // while never exposing locked video_id values to unauthenticated/unpurchased clients.
+    const supabase = createAdminClient();
     const { data: courseRow } = await supabase
       .from("courses")
       .select("*")
@@ -67,7 +69,7 @@ export async function fetchLiveCourse(): Promise<{
           durationSeconds: p.duration_seconds,
           isFreePreview: p.is_free_preview,
           sortOrder: p.sort_order,
-          videoId: p.video_id,
+          videoId: p.is_free_preview ? p.video_id : "",
           ebookPagesCount: pageCountByPart[p.id] || 0,
         })),
     }));

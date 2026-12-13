@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin, logAdminAction } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured, fetchLiveCourse } from "@/lib/queries/course";
+import { pgUuid } from "@/lib/validation";
 
 const CreateCouponSchema = z.object({
   code: z
@@ -20,7 +21,7 @@ const PatchCouponSchema = z.union([
     priceInr: z.number().int().min(1).max(100000),
   }),
   z.object({
-    couponId: z.string().uuid(),
+    couponId: pgUuid(),
     active: z.boolean(),
   }),
 ]);

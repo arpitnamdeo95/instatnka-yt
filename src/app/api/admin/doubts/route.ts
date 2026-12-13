@@ -5,9 +5,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/queries/course";
 import { getEmailProvider } from "@/lib/email/provider";
 import { brandConfig } from "@/config/brand";
+import { pgUuid } from "@/lib/validation";
 
 const ReplySchema = z.object({
-  id: z.string().uuid(),
+  id: pgUuid(),
   reply: z.string().trim().min(2, "Please write a reply first.").max(2000),
 });
 

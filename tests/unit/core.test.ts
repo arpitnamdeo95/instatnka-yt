@@ -11,6 +11,7 @@ import { getVideoProvider } from "@/lib/video/provider";
 import { validateProductionEnv, assertNoDemoRowsInProduction } from "@/lib/env-guard";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { buildGstInvoiceHtml } from "@/lib/invoice";
+import { pgUuid } from "@/lib/validation";
 
 describe("Access Control & Device Limits", () => {
   it("grants access during 7-day trial", () => {
@@ -170,5 +171,12 @@ describe("Razorpay Webhook & PDF Generation", () => {
     });
     expect(html).toContain("TAX INVOICE");
     expect(html).toContain("499.00");
+  });
+
+  it("validates both Postgres seed UUIDs and RFC v4 UUIDs", () => {
+    expect(pgUuid().safeParse("11111111-1111-1111-1111-111111111111").success).toBe(true);
+    expect(pgUuid().safeParse("33333333-3333-3333-3333-333333333302").success).toBe(true);
+    expect(pgUuid().safeParse(crypto.randomUUID()).success).toBe(true);
+    expect(pgUuid().safeParse("not-a-uuid").success).toBe(false);
   });
 });

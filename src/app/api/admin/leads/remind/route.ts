@@ -4,9 +4,10 @@ import { requireAdmin, logAdminAction } from "@/lib/admin-guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getEmailProvider } from "@/lib/email/provider";
 import { brandConfig } from "@/config/brand";
+import { pgUuid } from "@/lib/validation";
 
 const RemindSchema = z.object({
-  leadId: z.string().uuid(),
+  leadId: pgUuid(),
   email: z.string().email(),
   name: z.string().min(1).max(120),
   couponCode: z.string().trim().max(32).optional(),

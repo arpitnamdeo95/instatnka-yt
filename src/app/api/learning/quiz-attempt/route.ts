@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { pgUuid } from "@/lib/validation";
 
 const QuizAttemptSchema = z.object({
-  contentId: z.string().uuid().optional(),
+  contentId: pgUuid().optional(),
   answers: z.array(
     z.object({
-      questionId: z.string().uuid(),
+      questionId: pgUuid(),
       selectedIndex: z.number().int().min(0).max(3),
       isCorrect: z.boolean(),
     })

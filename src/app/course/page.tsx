@@ -155,14 +155,13 @@ export default function CourseOverviewPage() {
               </Link>
             )}
             {!hasPurchased && (
-              <Button
-                variant="outline"
-                size="md"
+              <button
+                type="button"
                 onClick={() => setCheckoutOpen(true)}
-                className="border-white/25 text-white hover:bg-white/10 hover:text-white"
+                className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-[#C9F269] hover:bg-white text-[#141B5E] text-sm font-extrabold shadow-md transition-all cursor-pointer"
               >
                 Unlock Full Course • ₹{course.priceInr}
-              </Button>
+              </button>
             )}
           </div>
         </div>
@@ -331,6 +330,8 @@ export default function CourseOverviewPage() {
       <CheckoutModal
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
+        courseId={course.id}
+        courseTitle={course.title}
         priceInr={course.priceInr}
         originalPriceInr={course.originalPriceInr}
       />
