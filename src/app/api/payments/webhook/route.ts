@@ -180,13 +180,25 @@ export async function POST(req: NextRequest) {
     .select("id")
     .single();
 
-  // Mark matching lead as paid
+  // Mark single matching abandoned lead (if any) as paid & remove any duplicate rows for that email
   if (guestEmail) {
-    await admin
+    const { data: existingLeads } = await admin
       .from("leads")
-      .update({ status: "paid" })
-      .eq("email", guestEmail)
-      .eq("status", "initiated");
+      .select("id")
+      .ilike("email", guestEmail)
+      .order("created_at", { ascending: false });
+
+    if (existingLeads && existingLeads.length > 0) {
+      await admin
+        .from("leads")
+        .update({ status: "paid" })
+        .eq("id", existingLeads[0].id);
+
+      if (existingLeads.length > 1) {
+        const dupIds = existingLeads.slice(1).map((r) => r.id);
+        await admin.from("leads").delete().in("id", dupIds);
+      }
+    }
   }
 
   // Record Partner Revenue Ledger entry using effective-from settings

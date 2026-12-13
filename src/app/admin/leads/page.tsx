@@ -30,7 +30,7 @@ export default function AdminLeadsPage() {
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("unpaid");
   const [offerCoupon, setOfferCoupon] = useState("");
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -110,7 +110,12 @@ export default function AdminLeadsPage() {
       l.name.toLowerCase().includes(search.toLowerCase()) ||
       l.email.toLowerCase().includes(search.toLowerCase()) ||
       l.phone.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = statusFilter === "all" || l.status === statusFilter;
+    const matchesStatus =
+      statusFilter === "all"
+        ? true
+        : statusFilter === "unpaid"
+          ? l.status !== "paid" && l.status !== "closed"
+          : l.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -236,11 +241,12 @@ export default function AdminLeadsPage() {
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
           {[
-            { id: "all", label: "All Leads" },
+            { id: "unpaid", label: "Needs Follow-Up" },
             { id: "initiated", label: "Unpaid (New)" },
             { id: "follow_up", label: "Reminded" },
-            { id: "paid", label: "Paid" },
+            { id: "paid", label: "Converted (Paid)" },
             { id: "closed", label: "Closed" },
+            { id: "all", label: "All" },
           ].map((st) => (
             <button
               key={st.id}

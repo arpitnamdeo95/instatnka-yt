@@ -124,20 +124,6 @@ export function CheckoutModal({
     const utm = captureAndGetUtm();
 
     try {
-      // 1. Capture Lead before payment
-      await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, email: userEmail, utm }),
-      }).catch(() => {});
-
-      await trackMetaEvent({
-        eventName: "Lead",
-        email: userEmail,
-        phone,
-        valueInr: finalPrice,
-      });
-
       await trackMetaEvent({
         eventName: "InitiateCheckout",
         email: userEmail,
@@ -145,7 +131,7 @@ export function CheckoutModal({
         valueInr: finalPrice,
       });
 
-      // 2. Create real authenticated Razorpay Order
+      // 1. Create real authenticated Razorpay Order
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -186,6 +172,7 @@ export function CheckoutModal({
         1,
         Math.round(Number(orderData.amount || finalPrice * 100) / 100)
       );
+      let paymentSucceeded = false;
       const rzp = new window.Razorpay({
         key: orderData.keyId,
         amount: orderData.amount,
@@ -205,6 +192,7 @@ export function CheckoutModal({
           razorpay_payment_id: string;
           razorpay_order_id: string;
         }) => {
+          paymentSucceeded = true;
           await trackMetaEvent({
             eventName: "Purchase",
             email: userEmail,
@@ -222,6 +210,25 @@ export function CheckoutModal({
         modal: {
           ondismiss: () => {
             setLoading(false);
+            // Only record as an Interested Lead if the student abandoned checkout without paying
+            if (!paymentSucceeded) {
+              fetch("/api/leads", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  name: name.trim(),
+                  phone: phone.trim(),
+                  email: userEmail,
+                  utm,
+                }),
+              }).catch(() => {});
+              trackMetaEvent({
+                eventName: "Lead",
+                email: userEmail,
+                phone,
+                valueInr: chargedInr,
+              }).catch(() => {});
+            }
           },
         },
       });

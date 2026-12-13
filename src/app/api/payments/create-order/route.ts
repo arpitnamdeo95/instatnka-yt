@@ -82,6 +82,33 @@ export async function POST(req: NextRequest) {
       : admin.from("courses").select("*").eq("published", true).limit(1).maybeSingle();
     const { data: course } = await courseQuery;
 
+    const targetCourseId = course?.id ?? DEMO_SINGLE_COURSE.id;
+
+    // Prevent 1 user/email from accidentally paying twice for the same active course
+    const { data: existingPurchase } = await admin
+      .from("course_purchases")
+      .select("id, expires_at")
+      .eq("user_id", user.id)
+      .eq("course_id", targetCourseId)
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (
+      existingPurchase &&
+      (!existingPurchase.expires_at ||
+        new Date(existingPurchase.expires_at).getTime() > Date.now())
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "You already have active Premium access to this course on your account! Refresh your dashboard to start learning.",
+        },
+        { status: 409 }
+      );
+    }
+
     // Always use Admin's configured selling price (price_paise), never original_price_paise (crossed-out MRP)
     const basePricePaise =
       course && typeof course.price_paise === "number" && course.price_paise >= 100

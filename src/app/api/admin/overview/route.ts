@@ -91,11 +91,24 @@ export async function GET() {
     activePurchases.reduce((sum, p) => sum + (p.amount_paise || 0), 0) / 100
   );
 
+  // Deduplicate leads by email (1 Email = 1 Lead) for accurate Admin Home & UTM stats
+  const uniqueLeadsMap = new Map<string, NonNullable<typeof leads>[number]>();
+  for (const l of leads || []) {
+    const key = String(l.email || l.phone || l.id).trim().toLowerCase();
+    const prev = uniqueLeadsMap.get(key);
+    if (!prev) {
+      uniqueLeadsMap.set(key, l);
+    } else if (l.status === "paid" && prev.status !== "paid") {
+      uniqueLeadsMap.set(key, { ...prev, status: "paid" });
+    }
+  }
+  const uniqueLeads = Array.from(uniqueLeadsMap.values());
+
   const utmMap = new Map<
     string,
     { source: string; campaign: string; leads: number; paid: number }
   >();
-  for (const l of leads || []) {
+  for (const l of uniqueLeads) {
     const source = l.utm_source || "direct";
     const campaign = l.utm_campaign || "(none)";
     const key = `${source}::${campaign}`;
@@ -115,7 +128,7 @@ export async function GET() {
     configured: true,
     payments: enrichedPayments,
     securityLogs: enrichedSecurityLogs,
-    recentLeads: (leads || []).slice(0, 6),
+    recentLeads: uniqueLeads.slice(0, 6),
     auditLogs: (auditLogs || []).map((a) => ({
       id: a.id,
       action: a.action,
@@ -128,7 +141,7 @@ export async function GET() {
       students: (profiles || []).length,
       purchases: activePurchases.length,
       refunded: refundedPurchases.length,
-      leads: (leads || []).length,
+      leads: uniqueLeads.length,
       revenueInr,
       coupons: couponsCount || 0,
       securityEvents: (securityLogs || []).length,
