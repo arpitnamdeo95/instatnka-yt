@@ -80,6 +80,37 @@ export async function PATCH(req: NextRequest) {
   const body = await req.json();
   const admin = createAdminClient();
 
+  // Reorder chapters or parts (swap sort_order with neighbor)
+  if (body.type === "reorder_chapters" && Array.isArray(body.orderedIds)) {
+    await Promise.all(
+      (body.orderedIds as string[]).map((id, idx) =>
+        admin.from("chapters").update({ sort_order: idx + 1 }).eq("id", id)
+      )
+    );
+    await logAdminAction({
+      adminId: auth.adminId,
+      action: "reorder_chapters",
+      entity: "chapters",
+      details: { count: body.orderedIds.length },
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.type === "reorder_parts" && Array.isArray(body.orderedIds)) {
+    await Promise.all(
+      (body.orderedIds as string[]).map((id, idx) =>
+        admin.from("parts").update({ sort_order: idx + 1 }).eq("id", id)
+      )
+    );
+    await logAdminAction({
+      adminId: auth.adminId,
+      action: "reorder_parts",
+      entity: "parts",
+      details: { count: body.orderedIds.length },
+    });
+    return NextResponse.json({ ok: true });
+  }
+
   // Update a single lesson part
   if (body.type === "part") {
     if (!body.partId) {

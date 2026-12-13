@@ -23,14 +23,26 @@ interface CouponRow {
   discount_value: number;
   max_uses: number | null;
   used_count: number;
+  expires_at?: string | null;
   active: boolean;
+}
+
+function toDatetimeLocal(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export default function AdminCouponsPage() {
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [priceInr, setPriceInr] = useState("499");
+  const [originalPriceInr, setOriginalPriceInr] = useState("999");
+  const [countdownEndAt, setCountdownEndAt] = useState("");
   const [coupons, setCoupons] = useState<CouponRow[]>([]);
+  const [loadedAt, setLoadedAt] = useState<number>(0);
 
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [savingPrice, setSavingPrice] = useState(false);
@@ -40,6 +52,7 @@ export default function AdminCouponsPage() {
   const [discountType, setDiscountType] = useState<"flat" | "percent">("flat");
   const [discountValue, setDiscountValue] = useState("50");
   const [maxUses, setMaxUses] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
   const [creating, setCreating] = useState(false);
 
   // Inline action states (no clunky browser confirm popups)
@@ -64,9 +77,14 @@ export default function AdminCouponsPage() {
         }
         setConfigured(d.configured !== false);
         setCoupons(d.coupons || []);
+        setLoadedAt(Date.now());
         if (typeof d.coursePriceInr === "number") {
           setPriceInr(String(d.coursePriceInr));
         }
+        if (typeof d.courseOriginalPriceInr === "number") {
+          setOriginalPriceInr(String(d.courseOriginalPriceInr));
+        }
+        setCountdownEndAt(toDatetimeLocal(d.countdownEndAt));
       })
       .catch(() => showNotice("err", "Network error while loading coupons."))
       .finally(() => setLoading(false));
@@ -80,20 +98,31 @@ export default function AdminCouponsPage() {
   const handleSavePrice = async (e: React.FormEvent) => {
     e.preventDefault();
     const num = Number(priceInr);
+    const mrpNum = Number(originalPriceInr);
     if (!Number.isFinite(num) || num < 1) {
-      showNotice("err", "Please enter a price of at least ₹1.");
+      showNotice("err", "Please enter a selling price of at least ₹1.");
       return;
     }
+    const validMrp = Number.isFinite(mrpNum) && mrpNum >= num ? Math.round(mrpNum) : Math.round(num);
     setSavingPrice(true);
     try {
       const res = await fetch("/api/admin/coupons", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceInr: Math.round(num) }),
+        body: JSON.stringify({
+          priceInr: Math.round(num),
+          originalPriceInr: validMrp,
+          countdownEndAt: countdownEndAt.trim() ? new Date(countdownEndAt).toISOString() : null,
+        }),
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok) {
-        showNotice("ok", `Course price is now ₹${Math.round(num)} across the website.`);
+        setOriginalPriceInr(String(validMrp));
+        showNotice(
+          "ok",
+          `Saved! Selling price is ₹${Math.round(num)} (MRP ₹${validMrp})${countdownEndAt.trim() ? " with offer countdown active." : " (countdown hidden)."
+          }`
+        );
       } else {
         showNotice("err", d.error || "Could not update the course price.");
       }
@@ -131,6 +160,7 @@ export default function AdminCouponsPage() {
           discount_type: discountType,
           discount_value: val,
           max_uses: maxUses.trim() ? Math.max(1, Math.round(Number(maxUses))) : null,
+          expires_at: expiresAt.trim() ? new Date(expiresAt).toISOString() : null,
         }),
       });
       const d = await res.json().catch(() => ({}));
@@ -138,6 +168,7 @@ export default function AdminCouponsPage() {
         setCoupons((prev) => [d.coupon, ...prev]);
         setCode("");
         setMaxUses("");
+        setExpiresAt("");
         showNotice("ok", `Coupon "${d.coupon.code}" is ready! Students can use it right now.`);
       } else {
         showNotice("err", d.error || "Could not create coupon code.");
@@ -222,11 +253,10 @@ export default function AdminCouponsPage() {
 
       {notice && (
         <div
-          className={`rounded-2xl border p-4 text-sm font-semibold flex items-center gap-2.5 ${
-            notice.type === "ok"
-              ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
-              : "bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
-          }`}
+          className={`rounded-2xl border p-4 text-sm font-semibold flex items-center gap-2.5 ${notice.type === "ok"
+            ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200"
+            : "bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/30 text-rose-800 dark:text-rose-200"
+            }`}
         >
           {notice.type === "ok" ? (
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -256,22 +286,56 @@ export default function AdminCouponsPage() {
 
         <form
           onSubmit={handleSavePrice}
-          className="flex flex-col sm:flex-row gap-3 items-start sm:items-end"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end"
         >
           <div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
-              Selling Price (in Rupees ₹)
+              Selling Price (₹)
             </label>
             <input
               type="number"
               min={1}
               value={priceInr}
               onChange={(e) => setPriceInr(e.target.value)}
-              className="h-11 w-44 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-base font-bold text-[#141B5E] dark:text-white"
+              className="h-11 w-full px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-base font-bold text-[#141B5E] dark:text-white"
             />
           </div>
-          <Button type="submit" variant="primary" size="md" isLoading={savingPrice}>
-            <Save className="h-4 w-4" /> Save Price
+          <div>
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+              Crossed-Out MRP (₹)
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={originalPriceInr}
+              onChange={(e) => setOriginalPriceInr(e.target.value)}
+              className="h-11 w-full px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-base font-bold text-slate-500 dark:text-slate-300"
+            />
+          </div>
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">
+                Offer Timer Ends (Optional)
+              </label>
+              {countdownEndAt && (
+                <button
+                  type="button"
+                  onClick={() => setCountdownEndAt("")}
+                  className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <input
+              type="datetime-local"
+              value={countdownEndAt}
+              onChange={(e) => setCountdownEndAt(e.target.value)}
+              className="h-11 w-full px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-xs font-semibold text-[#141B5E] dark:text-white"
+            />
+          </div>
+          <Button type="submit" variant="primary" size="md" isLoading={savingPrice} className="h-11">
+            <Save className="h-4 w-4" /> Save Pricing
           </Button>
         </form>
       </Card>
@@ -313,7 +377,7 @@ export default function AdminCouponsPage() {
         </div>
 
         <form onSubmit={handleCreateCoupon} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {/* Code Name */}
             <div>
               <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
@@ -339,22 +403,20 @@ export default function AdminCouponsPage() {
                 <button
                   type="button"
                   onClick={() => setDiscountType("flat")}
-                  className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    discountType === "flat"
-                      ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300"
-                  }`}
+                  className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${discountType === "flat"
+                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300"
+                    }`}
                 >
                   ₹ Rupees
                 </button>
                 <button
                   type="button"
                   onClick={() => setDiscountType("percent")}
-                  className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    discountType === "percent"
-                      ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300"
-                  }`}
+                  className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${discountType === "percent"
+                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300"
+                    }`}
                 >
                   % Percent
                 </button>
@@ -397,6 +459,20 @@ export default function AdminCouponsPage() {
                 className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-sm text-[#141B5E] dark:text-white"
               />
               <p className="text-[11px] text-slate-400 mt-1">Leave empty for unlimited</p>
+            </div>
+
+            {/* Expiry Date (Optional) */}
+            <div>
+              <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                Valid Until (Optional)
+              </label>
+              <input
+                type="datetime-local"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+                className="w-full h-11 px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-xs font-semibold text-[#141B5E] dark:text-white"
+              />
+              <p className="text-[11px] text-slate-400 mt-1">Leave empty for no expiry</p>
             </div>
           </div>
 
@@ -460,11 +536,10 @@ export default function AdminCouponsPage() {
                 >
                   <div className="flex items-center gap-3.5">
                     <div
-                      className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                        c.active
-                          ? "bg-emerald-500/15 text-emerald-600"
-                          : "bg-slate-200 dark:bg-white/10 text-slate-500"
-                      }`}
+                      className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${c.active
+                        ? "bg-emerald-500/15 text-emerald-600"
+                        : "bg-slate-200 dark:bg-white/10 text-slate-500"
+                        }`}
                     >
                       <Tag className="h-5 w-5" />
                     </div>
@@ -474,13 +549,18 @@ export default function AdminCouponsPage() {
                           {c.code}
                         </p>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            c.active
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${loadedAt > 0 && c.expires_at && new Date(c.expires_at).getTime() < loadedAt
+                            ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                            : c.active
                               ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                               : "bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300"
-                          }`}
+                            }`}
                         >
-                          {c.active ? "Working" : "Turned Off"}
+                          {loadedAt > 0 && c.expires_at && new Date(c.expires_at).getTime() < loadedAt
+                            ? "Expired"
+                            : c.active
+                              ? "Working"
+                              : "Turned Off"}
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
@@ -490,6 +570,9 @@ export default function AdminCouponsPage() {
                             : `${c.discount_value}% off`}
                         </strong>{" "}
                         • Used {c.used_count || 0} {c.max_uses ? `of ${c.max_uses} times` : "times (Unlimited)"}
+                        {c.expires_at
+                          ? ` • Expires ${new Date(c.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+                          : ""}
                       </p>
                     </div>
                   </div>
@@ -499,7 +582,7 @@ export default function AdminCouponsPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        navigator.clipboard?.writeText(c.code).catch(() => {});
+                        navigator.clipboard?.writeText(c.code).catch(() => { });
                         setCopiedId(c.id);
                         setTimeout(() => setCopiedId(null), 1600);
                       }}

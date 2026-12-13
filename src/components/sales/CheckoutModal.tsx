@@ -191,8 +191,24 @@ export function CheckoutModal({
         handler: async (response: {
           razorpay_payment_id: string;
           razorpay_order_id: string;
+          razorpay_signature?: string;
         }) => {
           paymentSucceeded = true;
+          // Instant server-side signature verification so access unlocks immediately
+          // without waiting for Razorpay webhook delivery
+          if (response.razorpay_signature) {
+            await fetch("/api/payments/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                courseId,
+                couponCode: discountInr > 0 ? coupon.trim().toUpperCase() : undefined,
+              }),
+            }).catch(() => {});
+          }
           await trackMetaEvent({
             eventName: "Purchase",
             email: userEmail,

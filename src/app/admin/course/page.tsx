@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye, Save, Plus, Trash2, CheckCircle2, Film } from "lucide-react";
+import { Eye, Save, Plus, Trash2, CheckCircle2, Film, ArrowUp, ArrowDown } from "lucide-react";
 import type { SingleCourseData, CoursePart } from "@/lib/course-data";
 import { MultiContentUploader } from "@/components/admin/MultiContentUploader";
 import { Card, Badge } from "@/components/ui/Card";
@@ -48,8 +48,10 @@ export default function AdminCoursePage() {
     isFreePreview: false,
   });
 
-  // Inline Part edits
+  // Inline Part edits & safe inline delete confirmation
   const [editingPartId, setEditingPartId] = useState<string | null>(null);
+  const [confirmDeletePartId, setConfirmDeletePartId] = useState<string | null>(null);
+  const [confirmDeleteChapterId, setConfirmDeleteChapterId] = useState<string | null>(null);
   const [partDraft, setPartDraft] = useState({
     title: "",
     videoId: "",
@@ -215,14 +217,68 @@ export default function AdminCoursePage() {
   };
 
   const handleDeletePart = async (partId: string) => {
-    if (!window.confirm("Delete this lesson part permanently?")) return;
     const res = await fetch(`/api/admin/course?type=part&id=${encodeURIComponent(partId)}`, {
       method: "DELETE",
     });
     if (res.ok) {
+      setConfirmDeletePartId(null);
       flashMsg("Lesson deleted.");
-      loadCourse();
+      loadCourse(selectedCourseId || undefined);
     }
+  };
+
+  const handleDeleteChapter = async (chapterId: string) => {
+    const res = await fetch(`/api/admin/course?type=chapter&id=${encodeURIComponent(chapterId)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setConfirmDeleteChapterId(null);
+      flashMsg("Chapter deleted.");
+      loadCourse(selectedCourseId || undefined);
+    }
+  };
+
+  const handleMoveChapter = async (idx: number, dir: -1 | 1) => {
+    if (!course) return;
+    const targetIdx = idx + dir;
+    if (targetIdx < 0 || targetIdx >= course.chapters.length) return;
+    const next = [...course.chapters];
+    const [moved] = next.splice(idx, 1);
+    next.splice(targetIdx, 0, moved);
+    setCourse({ ...course, chapters: next });
+    await fetch("/api/admin/course", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "reorder_chapters",
+        orderedIds: next.map((c) => c.id),
+      }),
+    });
+    flashMsg("Chapter order updated!");
+  };
+
+  const handleMovePart = async (chapterId: string, idx: number, dir: -1 | 1) => {
+    if (!course) return;
+    const ch = course.chapters.find((c) => c.id === chapterId);
+    if (!ch) return;
+    const targetIdx = idx + dir;
+    if (targetIdx < 0 || targetIdx >= ch.parts.length) return;
+    const nextParts = [...ch.parts];
+    const [moved] = nextParts.splice(idx, 1);
+    nextParts.splice(targetIdx, 0, moved);
+    setCourse({
+      ...course,
+      chapters: course.chapters.map((c) => (c.id === chapterId ? { ...c, parts: nextParts } : c)),
+    });
+    await fetch("/api/admin/course", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "reorder_parts",
+        orderedIds: nextParts.map((p) => p.id),
+      }),
+    });
+    flashMsg("Lesson order updated!");
   };
 
   return (
@@ -459,22 +515,69 @@ export default function AdminCoursePage() {
 
           {/* Chapters & Parts */}
           <div className="space-y-5">
-            {course.chapters.map((ch) => (
+            {course.chapters.map((ch, chIdx) => (
               <Card key={ch.id} className="p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-forest/10 pb-3">
                   <div>
                     <h2 className="font-serif text-xl font-bold text-forest">{ch.title}</h2>
                     <p className="text-xs text-muted">{ch.parts.length} lesson parts</p>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setAddingPartChapterId(addingPartChapterId === ch.id ? null : ch.id)
-                    }
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Add Lesson Part
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={chIdx === 0}
+                      onClick={() => handleMoveChapter(chIdx, -1)}
+                      title="Move chapter up"
+                      className="p-1.5 rounded-lg border border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={chIdx === course.chapters.length - 1}
+                      onClick={() => handleMoveChapter(chIdx, 1)}
+                      title="Move chapter down"
+                      className="p-1.5 rounded-lg border border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setAddingPartChapterId(addingPartChapterId === ch.id ? null : ch.id)
+                      }
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add Lesson Part
+                    </Button>
+                    {confirmDeleteChapterId === ch.id ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteChapter(ch.id)}
+                          className="rounded-lg bg-rose-600 text-white px-2.5 py-1.5 text-xs font-bold hover:bg-rose-700 cursor-pointer"
+                        >
+                          Confirm Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteChapterId(null)}
+                          className="rounded-lg bg-slate-200 dark:bg-white/10 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteChapterId(ch.id)}
+                        className="p-1.5 rounded-lg text-muted hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        title="Delete chapter"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Add Part Inline Form */}
@@ -539,7 +642,7 @@ export default function AdminCoursePage() {
                 )}
 
                 <div className="space-y-3">
-                  {ch.parts.map((pt) => {
+                  {ch.parts.map((pt, ptIdx) => {
                     const isEditing = editingPartId === pt.id;
                     return (
                       <div
@@ -634,7 +737,32 @@ export default function AdminCoursePage() {
                                 {pt.ebookPagesCount} slides
                               </p>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={ptIdx === 0}
+                                onClick={() => handleMovePart(ch.id, ptIdx, -1)}
+                                title="Move lesson up"
+                                className="p-1.5 rounded-lg border border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                              >
+                                <ArrowUp className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={ptIdx === ch.parts.length - 1}
+                                onClick={() => handleMovePart(ch.id, ptIdx, 1)}
+                                title="Move lesson down"
+                                className="p-1.5 rounded-lg border border-black/10 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                              >
+                                <ArrowDown className="h-3.5 w-3.5" />
+                              </button>
+                              <Link
+                                href={`/course/${pt.id}`}
+                                target="_blank"
+                                className="inline-flex items-center gap-1 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-500/10 px-2.5 py-1.5 text-xs font-bold text-[#2563EB] hover:bg-blue-100 transition-colors"
+                              >
+                                <Eye className="h-3.5 w-3.5" /> Preview
+                              </Link>
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -642,14 +770,33 @@ export default function AdminCoursePage() {
                               >
                                 Edit Video / Title
                               </Button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeletePart(pt.id)}
-                                className="p-2 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Delete part"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
+                              {confirmDeletePartId === pt.id ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeletePart(pt.id)}
+                                    className="rounded-lg bg-rose-600 text-white px-2.5 py-1.5 text-xs font-bold hover:bg-rose-700 cursor-pointer"
+                                  >
+                                    Confirm Delete
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeletePartId(null)}
+                                    className="rounded-lg bg-slate-200 dark:bg-white/10 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeletePartId(pt.id)}
+                                  className="p-2 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                  title="Delete part"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              )}
                             </div>
                           </div>
                         )}

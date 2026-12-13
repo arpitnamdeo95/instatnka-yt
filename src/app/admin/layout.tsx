@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -73,6 +73,34 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const [badges, setBadges] = useState<{ openDoubts: number; unpaidLeads: number }>({
+    openDoubts: 0,
+    unpaidLeads: 0,
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/badges")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d) {
+          setBadges({
+            openDoubts: Number(d.openDoubts || 0),
+            unpaidLeads: Number(d.unpaidLeads || 0),
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  const getBadgeCount = (href: string): number => {
+    if (href === "/admin/doubts") return badges.openDoubts;
+    if (href === "/admin/leads") return badges.unpaidLeads;
+    return 0;
+  };
 
   const currentItem = ALL_ADMIN_LINKS.find((l) => l.href === pathname) || ALL_ADMIN_LINKS[0];
   const initials = (user?.name || "AD")
@@ -113,18 +141,34 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const active = pathname === item.href;
+                  const count = getBadgeCount(item.href);
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all ${
+                      className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all ${
                         active
                           ? "bg-[#6D28D9] text-white shadow-[0_8px_18px_-6px_rgba(109,40,217,0.65)]"
                           : "text-slate-600 dark:text-slate-300 hover:bg-[#F4F2FA] dark:hover:bg-white/10 hover:text-violet-700 dark:hover:text-white"
                       }`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {count > 0 && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-mono font-extrabold leading-none shrink-0 ${
+                            active
+                              ? "bg-white text-[#6D28D9]"
+                              : item.href === "/admin/doubts"
+                                ? "bg-rose-500 text-white"
+                                : "bg-amber-500 text-white"
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}
@@ -198,6 +242,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {ALL_ADMIN_LINKS.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
+              const count = getBadgeCount(item.href);
               return (
                 <Link
                   key={item.href}
@@ -210,6 +255,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 >
                   <Icon className="h-3.5 w-3.5" />
                   {item.short}
+                  {count > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-mono font-bold leading-none ${
+                        active ? "bg-white text-[#6D28D9]" : "bg-rose-500 text-white"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
                 </Link>
               );
             })}

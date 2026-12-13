@@ -14,11 +14,14 @@ const CreateCouponSchema = z.object({
   discount_type: z.enum(["percent", "flat"]),
   discount_value: z.number().int().min(1, "Discount amount must be at least 1."),
   max_uses: z.number().int().min(1).nullable().optional(),
+  expires_at: z.string().nullable().optional(),
 });
 
 const PatchCouponSchema = z.union([
   z.object({
     priceInr: z.number().int().min(1).max(100000),
+    originalPriceInr: z.number().int().min(1).max(200000).optional(),
+    countdownEndAt: z.string().nullable().optional(),
   }),
   z.object({
     couponId: pgUuid(),
@@ -54,6 +57,8 @@ export async function GET() {
     coupons: coupons || [],
     courseId: course?.id || null,
     coursePriceInr: course?.priceInr ?? 499,
+    courseOriginalPriceInr: course?.originalPriceInr ?? 999,
+    countdownEndAt: course?.countdownEndAt ?? null,
   });
 }
 
@@ -98,12 +103,30 @@ export async function PATCH(req: NextRequest) {
   }
 
   const pricePaise = parsed.data.priceInr * 100;
+  const originalPricePaise =
+    typeof parsed.data.originalPriceInr === "number"
+      ? Math.max(pricePaise, parsed.data.originalPriceInr * 100)
+      : undefined;
+  const countdownEndAt =
+    parsed.data.countdownEndAt !== undefined
+      ? parsed.data.countdownEndAt && parsed.data.countdownEndAt.trim()
+        ? new Date(parsed.data.countdownEndAt).toISOString()
+        : null
+      : undefined;
+
   const { course } = await fetchLiveCourse();
   if (course) {
-    await admin
-      .from("courses")
-      .update({ price_paise: pricePaise, updated_at: new Date().toISOString() })
-      .eq("id", course.id);
+    const updatePayload: Record<string, unknown> = {
+      price_paise: pricePaise,
+      updated_at: new Date().toISOString(),
+    };
+    if (originalPricePaise !== undefined) {
+      updatePayload.original_price_paise = originalPricePaise;
+    }
+    if (countdownEndAt !== undefined) {
+      updatePayload.countdown_end_at = countdownEndAt;
+    }
+    await admin.from("courses").update(updatePayload).eq("id", course.id);
   }
   await admin.from("plans").update({ price_paise: pricePaise }).eq("active", true);
 
@@ -112,10 +135,10 @@ export async function PATCH(req: NextRequest) {
     action: "update_course_price",
     entity: "courses",
     entityId: course?.id,
-    details: { pricePaise },
+    details: { pricePaise, originalPricePaise, countdownEndAt },
   });
 
-  return NextResponse.json({ ok: true, pricePaise });
+  return NextResponse.json({ ok: true, pricePaise, originalPricePaise, countdownEndAt });
 }
 
 export async function POST(req: NextRequest) {
@@ -146,6 +169,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const expiresAtIso =
+    parsed.data.expires_at && parsed.data.expires_at.trim()
+      ? new Date(parsed.data.expires_at).toISOString()
+      : null;
+
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("coupons")
@@ -154,6 +182,7 @@ export async function POST(req: NextRequest) {
       discount_type: parsed.data.discount_type,
       discount_value: parsed.data.discount_value,
       max_uses: parsed.data.max_uses ?? null,
+      expires_at: expiresAtIso,
       active: true,
     })
     .select("*")
