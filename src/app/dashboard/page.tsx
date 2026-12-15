@@ -94,8 +94,8 @@ interface AnnouncementBanner {
 }
 
 const THUMB_GRADIENTS = [
-  "from-[#0F172A] to-[#4F46E5]",
-  "from-[#BE123C] to-[#E11D48]",
+  "from-[#0F172A] to-[#1D4ED8]",
+  "from-[#BE123C] to-[#1D4ED8]",
   "from-[#D97706] to-[#D97706]",
   "from-[#4C1D95] to-[#6D28D9]",
   "from-slate-800 to-slate-600",
@@ -405,16 +405,16 @@ function DashboardPageInner() {
     { href: "/mock-tests", label: "Full Mock Tests", desc: "Timed SSC & Railway tests with negative marking", icon: ClipboardCheck, tone: "bg-violet-500/12 text-violet-700" },
     { href: "/daily", label: "Daily 5-MCQ Quiz", desc: "Quick daily revision & streak builder", icon: Flame, tone: "bg-amber-500/15 text-amber-700" },
     { href: "/flashcards", label: "Flashcards Deck", desc: "Flip cards with memory hooks", icon: Zap, tone: "bg-emerald-500/12 text-emerald-700" },
-    { href: "/word-rain", label: "Word Rain Arcade", desc: "60-second fast recall mini-game", icon: Gamepad2, tone: "bg-orange-500/12 text-[#E11D48]" },
+    { href: "/word-rain", label: "Word Rain Arcade", desc: "60-second fast recall mini-game", icon: Gamepad2, tone: "bg-orange-500/12 text-[#1D4ED8]" },
     { href: "/weak-topics", label: "Weak Topics", desc: "Focus on your most-missed areas", icon: AlertTriangle, tone: "bg-rose-500/12 text-rose-700" },
   ];
 
   return (
-    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-slate-100 flex flex-col transition-colors">
+    <div className="min-h-full bg-[#FAFAFA] dark:bg-[#09090B] text-[#0F172A] dark:text-slate-100 flex flex-col transition-colors">
       {/* MAIN WORKSPACE CANVAS (framed by persistent left StudentSidebar) */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* TOP ALIGNED COMMAND BAR */}
-        <header className="sticky top-0 z-20 bg-[#F8FAFC]/90 dark:bg-[#090D16]/90 backdrop-blur-xl border-b border-slate-200/90 dark:border-white/[0.08]">
+        <header className="sticky top-0 z-20 bg-[#FAFAFA]/90 dark:bg-[#09090B]/90 backdrop-blur-xl border-b border-slate-200/90 dark:border-white/[0.08]">
           <div className="h-16 px-4 sm:px-7 flex items-center justify-between gap-3 max-w-[1320px] mx-auto w-full">
             {/* Search Input */}
             <div className="flex items-center gap-3 flex-1 max-w-md">
@@ -426,7 +426,7 @@ function DashboardPageInner() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search lessons or your notes..."
-                  className="w-full h-10 pl-10 pr-14 rounded-xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/10 text-sm text-[#0F172A] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 transition-all shadow-2xs"
+                  className="w-full h-10 pl-10 pr-14 rounded-xl bg-white dark:bg-[#111114] border border-slate-200/90 dark:border-white/10 text-sm text-[#0F172A] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/30 transition-all shadow-2xs"
                 />
                 {searchQuery ? (
                   <button
@@ -464,7 +464,7 @@ function DashboardPageInner() {
               {resumePart && (
                 <Link
                   href={`/course/${resumePart.id}`}
-                  className="hidden lg:inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white px-3.5 py-2 text-xs font-bold transition-colors shadow-2xs"
+                  className="hidden lg:inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-3.5 py-2 text-xs font-bold transition-colors shadow-2xs"
                 >
                   <PlayCircle className="h-3.5 w-3.5 text-amber-300" />
                   Resume
@@ -475,10 +475,10 @@ function DashboardPageInner() {
                 type="button"
                 onClick={() => setAiOpen(true)}
                 title="Open Study Coach"
-                className="relative h-9 w-9 rounded-xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#4F46E5] transition-colors cursor-pointer shadow-2xs"
+                className="relative h-9 w-9 rounded-xl bg-white dark:bg-[#111114] border border-slate-200/90 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] transition-colors cursor-pointer shadow-2xs"
               >
                 <Bell className="h-4 w-4" />
-                <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[#E11D48]" />
+                <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[#1D4ED8]" />
               </button>
 
               {(user || profile) && (
@@ -488,7 +488,7 @@ function DashboardPageInner() {
                   className={`hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-xl transition-colors cursor-pointer ${
                     hasPurchased
                       ? "bg-[#0F172A] border border-amber-400/60 text-white"
-                      : "bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/10"
+                      : "bg-white dark:bg-[#111114] border border-slate-200/90 dark:border-white/10"
                   }`}
                 >
                   <span
@@ -534,7 +534,7 @@ function DashboardPageInner() {
               </div>
             </div>
           ) : !configured || !course ? (
-            <div className="rounded-[28px] bg-white dark:bg-[#111827] border border-black/[0.05] p-10 text-center space-y-4 shadow-sm">
+            <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] p-10 text-center space-y-4 shadow-sm">
               <h2 className="text-2xl font-bold">Course Not Connected Yet</h2>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
                 No published course was found in Supabase. Make sure your database migrations and seed script have been applied.
@@ -620,7 +620,7 @@ function DashboardPageInner() {
                       <button
                         type="button"
                         onClick={() => setCheckoutOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white px-5 py-2.5 text-xs font-extrabold shadow-xs transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-5 py-2.5 text-xs font-extrabold shadow-xs transition-colors cursor-pointer shrink-0"
                       >
                         <Crown className="h-3.5 w-3.5 text-amber-300 fill-amber-300" />
                         Buy Premium — ₹{course.priceInr}
@@ -652,102 +652,94 @@ function DashboardPageInner() {
                   />
 
                   {/* MAIN FEATURE: FEATURED MICRO-TOPIC PACKS SECTION */}
-                  <section className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 shadow-2xs space-y-4">
+                  <section className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 shadow-2xs space-y-4">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#E11D48]/12 text-[#E11D48] dark:text-orange-300 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide">
-                          <Sparkles className="h-3 w-3" /> Core Course Feature
-                        </span>
-                        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white mt-1">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                          Core Course Feature
+                        </p>
+                        <h2 className="font-serif text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white mt-0.5">
                           5-Step Micro-Topic Packs
                         </h2>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          Guided Voice Listen · Spaced Flashcards · Word Rain · Exam Quiz
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                          Voice Narration · Flashcards · Word Rain · Exam Quiz
                         </p>
                       </div>
                       <Link
                         href="/packs"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white px-4 py-2 text-xs font-bold transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white px-4 py-2 text-xs font-semibold transition-colors"
                       >
                         View All Packs ({microPacks.length}) <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-                      {microPacks.slice(0, 4).map((mp, idx) => {
-                        const bars = ["bg-[#4F46E5]", "bg-[#E11D48]", "bg-[#D97706]", "bg-[#5B21B6]"];
-                        return (
-                          <Link
-                            key={mp.id}
-                            href={`/packs/${mp.slug}`}
-                            className="group h-full rounded-xl border border-slate-200/90 dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.02] hover:border-[#4F46E5] overflow-hidden flex flex-col justify-between transition-colors"
-                          >
-                            <div>
-                              <div className={`h-1.5 w-full ${bars[idx % bars.length]}`} />
-                              <div className="p-4 space-y-2.5">
-                                <div className="flex items-center justify-between text-[11px]">
-                                  <span className="font-bold text-[#4F46E5] dark:text-teal-300">
-                                    {mp.subject}
-                                  </span>
-                                  <span className="text-slate-500 font-semibold">
-                                    ~{mp.estimatedMinutes} min
-                                  </span>
-                                </div>
-                                <h3 className="font-serif text-lg font-bold text-[#0F172A] dark:text-white group-hover:text-[#4F46E5] dark:group-hover:text-teal-300 leading-snug">
-                                  {mp.title}
-                                </h3>
-                                <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
-                                    <Volume2 className="h-3 w-3" /> {mp.slides.length} slides
-                                  </span>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/12 text-amber-800 dark:text-amber-300">
-                                    <Layers className="h-3 w-3" /> {mp.flashcards.length} cards
-                                  </span>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-orange-500/12 text-[#E11D48] dark:text-orange-300">
-                                    <CloudRain className="h-3 w-3" />{" "}
-                                    {mp.wordRain.length || mp.flashcards.length} rain
-                                  </span>
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-violet-500/12 text-violet-800 dark:text-violet-300">
-                                    <HelpCircle className="h-3 w-3" /> {mp.quiz.length} quiz
-                                  </span>
-                                </div>
-                              </div>
+                      {microPacks.slice(0, 4).map((mp) => (
+                        <Link
+                          key={mp.id}
+                          href={`/packs/${mp.slug}`}
+                          className="group h-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 hover:border-blue-600/60 overflow-hidden flex flex-col justify-between transition-colors"
+                        >
+                          <div className="p-4 space-y-2.5">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/15 font-semibold text-blue-700 dark:text-blue-300">
+                                {mp.subject}
+                              </span>
+                              <span className="text-zinc-500 font-medium">
+                                ~{mp.estimatedMinutes} min
+                              </span>
                             </div>
-                            <div className="px-4 py-2.5 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between text-xs font-bold text-[#4F46E5] dark:text-teal-300">
-                              <span>Start 5-Step Pack</span>
-                              <ArrowRight className="h-3.5 w-3.5" />
+                            <h3 className="font-serif text-lg font-bold text-zinc-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 leading-snug">
+                              {mp.title}
+                            </h3>
+                            <div className="flex flex-wrap gap-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
+                                <Volume2 className="h-3 w-3 text-zinc-400" /> {mp.slides.length} slides
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
+                                <Layers className="h-3 w-3 text-zinc-400" /> {mp.flashcards.length} cards
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
+                                <CloudRain className="h-3 w-3 text-zinc-400" />{" "}
+                                {mp.wordRain.length || mp.flashcards.length} rain
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
+                                <HelpCircle className="h-3 w-3 text-zinc-400" /> {mp.quiz.length} quiz
+                              </span>
                             </div>
-                          </Link>
-                        );
-                      })}
+                          </div>
+                          <div className="px-4 py-2.5 bg-white dark:bg-[#111114] border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-blue-400">
+                            <span>Open 5-Step Pack</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </div>
+                        </Link>
+                      ))}
                     </div>
                   </section>
 
-                  {/* 4 ALIGNED MULTI-COLOR KPI CARDS */}
+                  {/* 4 ALIGNED KPI CARDS */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
-                      className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
                     >
                       <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                           <span>Course Progress</span>
-                          <span className="h-8 w-8 rounded-xl bg-emerald-500/12 text-[#4F46E5] dark:text-emerald-400 flex items-center justify-center">
-                            <Trophy className="h-4 w-4" />
-                          </span>
+                          <Trophy className="h-4 w-4 text-zinc-400" />
                         </div>
-                        <p className="font-serif text-3xl font-bold text-[#0F172A] dark:text-white leading-none">
+                        <p className="font-serif text-3xl font-bold text-zinc-900 dark:text-white leading-none">
                           {progressPct}%
                         </p>
                         <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#4F46E5]"
+                              className="h-full rounded-full bg-blue-600"
                               style={{ width: `${Math.max(6, progressPct)}%` }}
                             />
                           </div>
-                          <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
+                          <p className="text-[11px] text-zinc-500 font-medium">
                             {completedCount} of {totalParts} lessons done
                           </p>
                         </div>
@@ -757,23 +749,21 @@ function DashboardPageInner() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => router.push("/packs")}
-                      className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
                     >
                       <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                           <span>Micro-Topic Packs</span>
-                          <span className="h-8 w-8 rounded-xl bg-orange-500/12 text-[#E11D48] flex items-center justify-center">
-                            <Sparkles className="h-4 w-4" />
-                          </span>
+                          <Sparkles className="h-4 w-4 text-zinc-400" />
                         </div>
-                        <p className="font-serif text-3xl font-bold text-[#0F172A] dark:text-white leading-none">
+                        <p className="font-serif text-3xl font-bold text-zinc-900 dark:text-white leading-none">
                           {microPacks.length}
                         </p>
                         <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-                            <div className="h-full rounded-full bg-[#E11D48] w-full" />
+                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                            <div className="h-full rounded-full bg-zinc-900 dark:bg-zinc-300 w-full" />
                           </div>
-                          <p className="text-[11px] text-[#E11D48] dark:text-orange-300 font-bold">
+                          <p className="text-[11px] text-blue-700 dark:text-blue-400 font-semibold">
                             Listen · Cards · Word Rain →
                           </p>
                         </div>
@@ -783,22 +773,20 @@ function DashboardPageInner() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("notes")}
-                      className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
                     >
                       <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                           <span>Private Notes</span>
-                          <span className="h-8 w-8 rounded-xl bg-violet-500/12 text-violet-700 flex items-center justify-center">
-                            <FileText className="h-4 w-4" />
-                          </span>
+                          <FileText className="h-4 w-4 text-zinc-400" />
                         </div>
-                        <p className="font-serif text-3xl font-bold text-[#0F172A] dark:text-white leading-none">
+                        <p className="font-serif text-3xl font-bold text-zinc-900 dark:text-white leading-none">
                           {savedNotesCount}
                         </p>
                         <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-violet-600"
+                              className="h-full rounded-full bg-zinc-900 dark:bg-zinc-300"
                               style={{
                                 width: `${Math.min(
                                   100,
@@ -807,7 +795,7 @@ function DashboardPageInner() {
                               }}
                             />
                           </div>
-                          <p className="text-[11px] text-violet-700 dark:text-violet-300 font-bold">
+                          <p className="text-[11px] text-zinc-500 font-medium">
                             Open &amp; edit vault →
                           </p>
                         </div>
@@ -817,27 +805,25 @@ function DashboardPageInner() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("account")}
-                      className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
                     >
                       <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                           <span>Account &amp; Billing</span>
-                          <span className="h-8 w-8 rounded-xl bg-amber-500/15 text-[#D97706] flex items-center justify-center">
-                            <Award className="h-4 w-4" />
-                          </span>
+                          <Award className="h-4 w-4 text-zinc-400" />
                         </div>
-                        <p className="font-serif text-2xl font-bold text-[#0F172A] dark:text-white leading-none pt-1">
+                        <p className="font-serif text-2xl font-bold text-zinc-900 dark:text-white leading-none pt-1">
                           {hasPurchased ? "Pro Pass" : "Preview"}
                         </p>
                         <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                             <div
                               className={`h-full rounded-full ${
-                                hasPurchased ? "bg-emerald-600 w-full" : "bg-amber-500 w-1/3"
+                                hasPurchased ? "bg-emerald-600 w-full" : "bg-zinc-400 w-1/3"
                               }`}
                             />
                           </div>
-                          <p className="text-[11px] text-slate-500 font-medium truncate">
+                          <p className="text-[11px] text-zinc-500 font-medium truncate">
                             {purchase?.expiresAt
                               ? `Valid till ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
                               : "Invoice, devices & profile"}
@@ -847,82 +833,73 @@ function DashboardPageInner() {
                     </SpotlightCard>
                   </div>
 
-                  {/* MAIN 12-COLUMN ALIGNED GRID (items-start prevents uneven column stretching) */}
+                  {/* MAIN 12-COLUMN ALIGNED GRID */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     {/* FULL-WIDTH STUDY HUBS */}
-                    <div className="lg:col-span-12 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] shadow-2xs p-6 flex flex-col justify-between gap-4">
+                    <div className="lg:col-span-12 rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 shadow-2xs p-6 flex flex-col justify-between gap-4">
                       <div>
-                        <h2 className="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+                        <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
                           Quick Practice Hubs
                         </h2>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Launch any active-recall mode in 1 click
+                        <p className="text-xs text-zinc-500 mt-0.5">
+                          Jump directly into any learning mode
                         </p>
                       </div>
 
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                         <Link href="/packs" className="block group">
-                          <Tilt3DCard
-                            maxTilt={0}
-                            className="h-32 sm:h-36 rounded-xl p-4 flex flex-col justify-between bg-[#0F172A] text-white shadow-xs cursor-pointer"
-                          >
+                          <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
                             <div className="flex items-center justify-between">
-                              <span className="h-9 w-9 rounded-lg bg-white/12 flex items-center justify-center">
-                                <Sparkles className="h-4 w-4 text-amber-300" />
-                              </span>
-                              <ArrowRight className="h-3.5 w-3.5 text-white/65" />
+                              <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
                             </div>
                             <div>
-                              <p className="font-bold text-sm leading-tight">Micro-Topic Packs</p>
-                              <p className="text-[11px] text-slate-300 mt-0.5">
+                              <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
+                                Micro-Topic Packs
+                              </p>
+                              <p className="text-[11px] text-zinc-500 mt-0.5">
                                 Listen · Cards · Quiz
                               </p>
                             </div>
-                          </Tilt3DCard>
+                          </div>
                         </Link>
 
                         <Link
                           href={resumePart ? `/course/${resumePart.id}` : "/course"}
                           className="block group"
                         >
-                          <Tilt3DCard
-                            maxTilt={0}
-                            className="h-32 sm:h-36 rounded-xl p-4 flex flex-col justify-between bg-[#4F46E5] text-white shadow-xs cursor-pointer"
-                          >
+                          <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
                             <div className="flex items-center justify-between">
-                              <span className="h-9 w-9 rounded-lg bg-white/12 flex items-center justify-center">
-                                <BookOpen className="h-4 w-4 text-white" />
-                              </span>
-                              <ArrowRight className="h-3.5 w-3.5 text-white/65" />
+                              <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                              <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
                             </div>
                             <div>
-                              <p className="font-bold text-sm leading-tight">Video &amp; E-Books</p>
-                              <p className="text-[11px] text-white/80 mt-0.5">
+                              <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
+                                Video &amp; E-Books
+                              </p>
+                              <p className="text-[11px] text-zinc-500 mt-0.5">
                                 {totalParts} lessons · {totalSlides} slides
                               </p>
                             </div>
-                          </Tilt3DCard>
+                          </div>
                         </Link>
 
                         {hasPurchased ? (
                           <Link href="/word-rain" className="block group">
-                            <Tilt3DCard
-                              maxTilt={0}
-                              className="h-32 sm:h-36 rounded-xl p-4 flex flex-col justify-between bg-[#E11D48] text-white shadow-xs cursor-pointer"
-                            >
+                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
                               <div className="flex items-center justify-between">
-                                <span className="h-9 w-9 rounded-lg bg-white/15 flex items-center justify-center">
-                                  <Gamepad2 className="h-4 w-4 text-amber-200" />
-                                </span>
-                                <ArrowRight className="h-3.5 w-3.5 text-white/70" />
+                                <Gamepad2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                                <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
                               </div>
                               <div>
-                                <p className="font-bold text-sm leading-tight">Word Rain</p>
-                                <p className="text-[11px] text-orange-100 mt-0.5">
+                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
+                                  Word Rain
+                                </p>
+                                <p className="text-[11px] text-zinc-500 mt-0.5">
                                   60s reflex arcade
                                 </p>
                               </div>
-                            </Tilt3DCard>
+                            </div>
                           </Link>
                         ) : (
                           <button
@@ -930,47 +907,41 @@ function DashboardPageInner() {
                             onClick={() => setCheckoutOpen(true)}
                             className="text-left block group cursor-pointer"
                           >
-                            <Tilt3DCard
-                              maxTilt={0}
-                              className="h-32 sm:h-36 rounded-xl p-4 flex flex-col justify-between bg-[#E11D48] text-white shadow-xs"
-                            >
+                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 transition-colors">
                               <div className="flex items-center justify-between">
-                                <span className="h-9 w-9 rounded-lg bg-white/15 flex items-center justify-center">
-                                  <Gamepad2 className="h-4 w-4 text-amber-200" />
-                                </span>
-                                <span className="inline-flex items-center gap-1 rounded-md bg-amber-300 text-[#0F172A] px-2 py-0.5 text-[9px] font-extrabold">
+                                <Gamepad2 className="h-4 w-4 text-zinc-400" />
+                                <span className="inline-flex items-center gap-1 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 text-[10px] font-semibold">
                                   <Lock className="h-2.5 w-2.5" /> PRO
                                 </span>
                               </div>
                               <div>
-                                <p className="font-bold text-sm leading-tight">Word Rain</p>
-                                <p className="text-[11px] text-amber-100 mt-0.5">
-                                  Premium · Free in Packs
+                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
+                                  Word Rain
+                                </p>
+                                <p className="text-[11px] text-zinc-500 mt-0.5">
+                                  Free inside Packs
                                 </p>
                               </div>
-                            </Tilt3DCard>
+                            </div>
                           </button>
                         )}
 
                         {hasPurchased ? (
                           <Link href="/flashcards" className="block group">
-                            <Tilt3DCard
-                              maxTilt={0}
-                              className="h-32 sm:h-36 rounded-xl p-4 flex flex-col justify-between bg-[#D97706] text-white shadow-xs cursor-pointer"
-                            >
+                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
                               <div className="flex items-center justify-between">
-                                <span className="h-9 w-9 rounded-lg bg-white/15 flex items-center justify-center">
-                                  <Layers className="h-4 w-4 text-amber-200" />
-                                </span>
-                                <ArrowRight className="h-3.5 w-3.5 text-white/70" />
+                                <Layers className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                                <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
                               </div>
                               <div>
-                                <p className="font-bold text-sm leading-tight">Flashcards Deck</p>
-                                <p className="text-[11px] text-amber-100 mt-0.5">
+                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
+                                  Flashcards Deck
+                                </p>
+                                <p className="text-[11px] text-zinc-500 mt-0.5">
                                   Spaced memory deck
                                 </p>
                               </div>
-                            </Tilt3DCard>
+                            </div>
                           </Link>
                         ) : (
                           <button
@@ -978,32 +949,29 @@ function DashboardPageInner() {
                             onClick={() => setCheckoutOpen(true)}
                             className="text-left block group cursor-pointer"
                           >
-                            <Tilt3DCard
-                              maxTilt={0}
-                              className="h-32 sm:h-36 rounded-xl p-4 flex flex-col justify-between bg-[#D97706] text-white shadow-xs"
-                            >
+                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 transition-colors">
                               <div className="flex items-center justify-between">
-                                <span className="h-9 w-9 rounded-lg bg-white/15 flex items-center justify-center">
-                                  <Layers className="h-4 w-4 text-amber-200" />
-                                </span>
-                                <span className="inline-flex items-center gap-1 rounded-md bg-amber-300 text-[#0F172A] px-2 py-0.5 text-[9px] font-extrabold">
+                                <Layers className="h-4 w-4 text-zinc-400" />
+                                <span className="inline-flex items-center gap-1 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 text-[10px] font-semibold">
                                   <Lock className="h-2.5 w-2.5" /> PRO
                                 </span>
                               </div>
                               <div>
-                                <p className="font-bold text-sm leading-tight">Flashcards Deck</p>
-                                <p className="text-[11px] text-amber-100 mt-0.5">
-                                  Premium · Free in Packs
+                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
+                                  Flashcards Deck
+                                </p>
+                                <p className="text-[11px] text-zinc-500 mt-0.5">
+                                  Free inside Packs
                                 </p>
                               </div>
-                            </Tilt3DCard>
+                            </div>
                           </button>
                         )}
                       </div>
                     </div>
 
                     {/* BOTTOM-LEFT (8 COLS): FILTERABLE COURSE LESSONS & PROGRESS BARS */}
-                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
+                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <h2 className="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
@@ -1031,8 +999,8 @@ function DashboardPageInner() {
                               onClick={() => setLessonFilter(f.id)}
                               className={`rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
                                 lessonFilter === f.id
-                                  ? "bg-[#0F172A] dark:bg-[#4F46E5] text-white"
-                                  : "bg-[#F8FAFC] dark:bg-white/10 text-slate-500 dark:text-slate-300"
+                                  ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
+                                  : "bg-[#FAFAFA] dark:bg-white/10 text-slate-500 dark:text-slate-300"
                               }`}
                             >
                               {f.label}
@@ -1049,7 +1017,7 @@ function DashboardPageInner() {
                             label: "Full Mock Tests",
                             sub: "Timed SSC / Railway",
                             icon: ClipboardCheck,
-                            color: "text-[#4F46E5] bg-blue-600/10",
+                            color: "text-[#1D4ED8] bg-blue-600/10",
                           },
                           {
                             href: "/practice",
@@ -1072,7 +1040,7 @@ function DashboardPageInner() {
                               <Link
                                 key={tool.href}
                                 href={tool.href}
-                                className="rounded-2xl border border-black/[0.06] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] hover:border-[#4F46E5] p-3 flex items-center gap-3 transition-all group"
+                                className="rounded-2xl border border-black/[0.06] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] hover:border-[#1D4ED8] p-3 flex items-center gap-3 transition-all group"
                               >
                                 <span
                                   className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tool.color}`}
@@ -1122,7 +1090,7 @@ function DashboardPageInner() {
                           value={monthFilter}
                           onChange={(e) => setMonthFilter(e.target.value)}
                           aria-label="Filter by month"
-                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#090D16] text-xs font-bold text-[#0F172A] dark:text-white"
+                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#09090B] text-xs font-bold text-[#0F172A] dark:text-white"
                         >
                           <option value="">All Months (Jan–Dec)</option>
                           {[
@@ -1149,7 +1117,7 @@ function DashboardPageInner() {
                           value={topicFilter}
                           onChange={(e) => setTopicFilter(e.target.value)}
                           aria-label="Filter by topic"
-                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#090D16] text-xs font-bold text-[#0F172A] dark:text-white"
+                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#09090B] text-xs font-bold text-[#0F172A] dark:text-white"
                         >
                           <option value="">All Topics</option>
                           {[
@@ -1177,7 +1145,7 @@ function DashboardPageInner() {
                               setMonthFilter("");
                               setTopicFilter("");
                             }}
-                            className="text-xs font-bold text-[#4F46E5] hover:underline px-2 cursor-pointer"
+                            className="text-xs font-bold text-[#1D4ED8] hover:underline px-2 cursor-pointer"
                           >
                             Clear Filters
                           </button>
@@ -1196,7 +1164,7 @@ function DashboardPageInner() {
                                 setSearchQuery("");
                                 setLessonFilter("all");
                               }}
-                              className="text-xs font-bold text-[#4F46E5] hover:underline cursor-pointer"
+                              className="text-xs font-bold text-[#1D4ED8] hover:underline cursor-pointer"
                             >
                               Reset filters
                             </button>
@@ -1212,7 +1180,7 @@ function DashboardPageInner() {
                             return (
                               <div
                                 key={pt.id}
-                                className="rounded-2xl border border-black/[0.05] dark:border-white/[0.06] bg-[#F8F9FC] dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.06] hover:border-[#4F46E5]/30 hover:shadow-sm p-3.5 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-all"
+                                className="rounded-2xl border border-black/[0.05] dark:border-white/[0.06] bg-[#F8F9FC] dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.06] hover:border-[#1D4ED8]/30 hover:shadow-sm p-3.5 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-all"
                               >
                                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                                   <div
@@ -1242,7 +1210,7 @@ function DashboardPageInner() {
                                             <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
                                               <div
                                                 className={`h-full rounded-full ${
-                                                  isDone ? "bg-emerald-500" : "bg-[#4F46E5]"
+                                                  isDone ? "bg-emerald-500" : "bg-[#1D4ED8]"
                                                 }`}
                                                 style={{ width: `${Math.max(pct > 0 ? 12 : 0, pct)}%` }}
                                               />
@@ -1267,7 +1235,7 @@ function DashboardPageInner() {
                                     className={`h-8 w-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                                       watchLaterIds.includes(pt.id)
                                         ? "bg-amber-400/20 border-amber-400 text-amber-600 dark:text-amber-300"
-                                        : "bg-white dark:bg-white/5 border-black/10 dark:border-white/10 text-slate-400 hover:text-[#4F46E5]"
+                                        : "bg-white dark:bg-white/5 border-black/10 dark:border-white/10 text-slate-400 hover:text-[#1D4ED8]"
                                     }`}
                                   >
                                     <Bookmark
@@ -1291,7 +1259,7 @@ function DashboardPageInner() {
                                       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
                                         isDone
                                           ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white"
-                                          : "bg-[#0F172A] dark:bg-[#4F46E5] text-white hover:bg-[#4F46E5] shadow-xs"
+                                          : "bg-[#0F172A] dark:bg-[#1D4ED8] text-white hover:bg-[#1D4ED8] shadow-xs"
                                       }`}
                                     >
                                       {isDone ? (
@@ -1318,7 +1286,7 @@ function DashboardPageInner() {
                           <button
                             type="button"
                             onClick={() => setActiveTab("curriculum")}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#4F46E5] hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:underline cursor-pointer"
                           >
                             View Full {allParts.length}-Part Syllabus{" "}
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -1332,8 +1300,8 @@ function DashboardPageInner() {
                       maxTilt={0}
                       className={`lg:col-span-4 rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${
                         hasPurchased
-                          ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#111827] dark:to-[#111827] border-amber-400/50"
-                          : "bg-white dark:bg-[#111827] border-black/[0.05] dark:border-white/[0.08]"
+                          ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#111114] dark:to-[#111114] border-amber-400/50"
+                          : "bg-white dark:bg-[#111114] border-black/[0.05] dark:border-white/[0.08]"
                       }`}
                     >
                       <div className="h-full flex flex-col justify-between gap-5">
@@ -1387,13 +1355,13 @@ function DashboardPageInner() {
                                   <span className="font-semibold text-slate-600 dark:text-slate-300 truncate">
                                     {row.name}
                                   </span>
-                                  <span className="font-mono font-bold text-[#4F46E5]">
+                                  <span className="font-mono font-bold text-[#1D4ED8]">
                                     {row.pct}%
                                   </span>
                                 </div>
                                 <div className="h-1.5 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
                                   <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#0F172A] to-[#4F46E5]"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#0F172A] to-[#1D4ED8]"
                                     style={{ width: `${Math.max(row.pct > 0 ? 10 : 5, row.pct)}%` }}
                                   />
                                 </div>
@@ -1407,7 +1375,7 @@ function DashboardPageInner() {
                             <div className="grid grid-cols-2 gap-2">
                               <Link
                                 href="/course"
-                                className="h-10 rounded-2xl bg-[#0F172A] dark:bg-[#4F46E5] text-white text-xs font-bold flex items-center justify-center gap-1 hover:bg-[#4F46E5] transition-colors"
+                                className="h-10 rounded-2xl bg-[#0F172A] dark:bg-[#1D4ED8] text-white text-xs font-bold flex items-center justify-center gap-1 hover:bg-[#1D4ED8] transition-colors"
                               >
                                 Open Course <ArrowRight className="h-3.5 w-3.5" />
                               </Link>
@@ -1424,7 +1392,7 @@ function DashboardPageInner() {
                                 <button
                                   type="button"
                                   onClick={() => setActiveTab("notes")}
-                                  className="h-10 rounded-2xl bg-[#F8FAFC] dark:bg-white/10 text-xs font-bold text-[#0F172A] dark:text-white cursor-pointer"
+                                  className="h-10 rounded-2xl bg-[#FAFAFA] dark:bg-white/10 text-xs font-bold text-[#0F172A] dark:text-white cursor-pointer"
                                 >
                                   My Notes
                                 </button>
@@ -1434,7 +1402,7 @@ function DashboardPageInner() {
                             <button
                               type="button"
                               onClick={() => setCheckoutOpen(true)}
-                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#0F172A] hover:to-[#4F46E5] text-[#0F172A] hover:text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
+                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#0F172A] hover:to-[#1D4ED8] text-[#0F172A] hover:text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
                             >
                               <Crown className="h-4 w-4 fill-current" />
                               Buy Premium — ₹{course.priceInr}
@@ -1461,7 +1429,7 @@ function DashboardPageInner() {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-[28px] bg-white dark:bg-[#111827] border border-amber-300/60 dark:border-amber-400/25 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+                    <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-amber-300/60 dark:border-amber-400/25 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
                       <div className="flex items-start gap-4">
                         <span className="h-12 w-12 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-400 text-[#0F172A] flex items-center justify-center shrink-0 shadow-md">
                           <Lock className="h-6 w-6" />
@@ -1491,7 +1459,7 @@ function DashboardPageInner() {
 
                   {/* MULTI-COURSE CATALOG (SHOWS ANY EXTRA COURSES LAUNCHED BY ADMIN) */}
                   {allCourses.length > 1 && (
-                    <div className="rounded-[28px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-7 space-y-4 shadow-sm">
+                    <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-7 space-y-4 shadow-sm">
                       <div>
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#FCD34D] text-[#0F172A] px-3 py-0.5 text-[11px] font-extrabold">
                           <Sparkles className="h-3 w-3" /> More Courses From InstantKA
@@ -1509,7 +1477,7 @@ function DashboardPageInner() {
                           >
                             <div className="space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-mono font-bold text-[#4F46E5]">
+                                <span className="text-[11px] font-mono font-bold text-[#1D4ED8]">
                                   {c.partsCount} Lessons
                                 </span>
                                 {c.owned ? (
@@ -1533,7 +1501,7 @@ function DashboardPageInner() {
                             {c.owned ? (
                               <Link
                                 href={`/course?courseId=${c.id}`}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#4F46E5] transition-colors"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#1D4ED8] transition-colors"
                               >
                                 Open Course <ArrowRight className="h-3.5 w-3.5" />
                               </Link>
@@ -1549,7 +1517,7 @@ function DashboardPageInner() {
                                   });
                                   setCheckoutOpen(true);
                                 }}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#0F172A] hover:to-[#4F46E5] text-[#0F172A] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#0F172A] hover:to-[#1D4ED8] text-[#0F172A] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
                               >
                                 <Crown className="h-3.5 w-3.5" /> Buy Course — ₹{c.priceInr}
                               </button>
@@ -1577,7 +1545,7 @@ function DashboardPageInner() {
                   {/* 3D VIRAL STUDENT REFERRAL CARD */}
                   <Tilt3DCard
                     maxTilt={0}
-                    className="rounded-[28px] bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#4F46E5] p-6 sm:p-7 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5"
+                    className="rounded-[28px] bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#1D4ED8] p-6 sm:p-7 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5"
                   >
                     <div className="space-y-1.5 max-w-xl">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCD34D] text-[#0F172A] px-3 py-0.5 text-[11px] font-bold">
@@ -1654,7 +1622,7 @@ function DashboardPageInner() {
 
                   {/* Selected Course Study Hub ("What do you want to do?") */}
                   {selectedCourse && selectedCourse.owned && (
-                    <div className="rounded-[28px] bg-white dark:bg-[#111827] border border-emerald-500/25 p-6 space-y-5 shadow-sm">
+                    <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-emerald-500/25 p-6 space-y-5 shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/10">
                         <div>
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-0.5 text-[11px] font-bold">
@@ -1669,7 +1637,7 @@ function DashboardPageInner() {
                         </div>
                         <Link
                           href={`/course?courseId=${selectedCourse.id}`}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] hover:bg-[#4F46E5] text-white px-5 h-10 text-xs font-bold transition-colors"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] hover:bg-[#1D4ED8] text-white px-5 h-10 text-xs font-bold transition-colors"
                         >
                           <PlayCircle className="h-4 w-4" /> Open Video Lessons ({selectedCourse.partsCount})
                         </Link>
@@ -1678,9 +1646,9 @@ function DashboardPageInner() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         <Link
                           href={`/course?courseId=${selectedCourse.id}`}
-                          className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#4F46E5] transition-all flex items-start gap-3"
+                          className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#FAFAFA] dark:bg-white/[0.03] p-4 hover:border-[#1D4ED8] transition-all flex items-start gap-3"
                         >
-                          <span className="h-10 w-10 rounded-xl bg-blue-500/12 text-[#4F46E5] flex items-center justify-center shrink-0">
+                          <span className="h-10 w-10 rounded-xl bg-blue-500/12 text-[#1D4ED8] flex items-center justify-center shrink-0">
                             <BookOpen className="h-5 w-5" />
                           </span>
                           <div>
@@ -1694,7 +1662,7 @@ function DashboardPageInner() {
                             <Link
                               key={pl.href}
                               href={pl.href}
-                              className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#4F46E5] transition-all flex items-start gap-3"
+                              className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#FAFAFA] dark:bg-white/[0.03] p-4 hover:border-[#1D4ED8] transition-all flex items-start gap-3"
                             >
                               <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${pl.tone}`}>
                                 <Icon className="h-5 w-5" />
@@ -1711,7 +1679,7 @@ function DashboardPageInner() {
                   )}
 
                   {allCourses.length === 0 ? (
-                    <div className="rounded-3xl bg-white dark:bg-[#111827] border border-black/[0.06] p-8 text-center text-sm text-slate-500">
+                    <div className="rounded-3xl bg-white dark:bg-[#111114] border border-black/[0.06] p-8 text-center text-sm text-slate-500">
                       No published courses available yet.
                     </div>
                   ) : (
@@ -1719,15 +1687,15 @@ function DashboardPageInner() {
                       {allCourses.map((c) => (
                         <div
                           key={c.id}
-                          className={`rounded-[26px] border p-6 flex flex-col justify-between gap-5 shadow-sm bg-white dark:bg-[#111827] ${
+                          className={`rounded-[26px] border p-6 flex flex-col justify-between gap-5 shadow-sm bg-white dark:bg-[#111114] ${
                             selectedCourse?.id === c.id && c.owned
-                              ? "border-2 border-[#4F46E5]"
+                              ? "border-2 border-[#1D4ED8]"
                               : "border-black/[0.07] dark:border-white/10"
                           }`}
                         >
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="rounded-full bg-[#4F46E5]/10 text-[#4F46E5] px-2.5 py-0.5 text-[11px] font-bold">
+                              <span className="rounded-full bg-[#1D4ED8]/10 text-[#1D4ED8] px-2.5 py-0.5 text-[11px] font-bold">
                                 {c.partsCount} Lessons
                               </span>
                               {c.owned ? (
@@ -1766,7 +1734,7 @@ function DashboardPageInner() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedHubCourseId(c.id)}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#4F46E5] transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#1D4ED8] transition-colors cursor-pointer"
                               >
                                 {selectedCourse?.id === c.id ? "Selected Above ✓" : "Select & Study"}
                               </button>
@@ -1782,7 +1750,7 @@ function DashboardPageInner() {
                                   });
                                   setCheckoutOpen(true);
                                 }}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#0F172A] hover:to-[#4F46E5] text-[#0F172A] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#0F172A] hover:to-[#1D4ED8] text-[#0F172A] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
                               >
                                 <Crown className="h-3.5 w-3.5" /> Buy Course — ₹{c.priceInr}
                               </button>
@@ -1831,7 +1799,7 @@ function DashboardPageInner() {
                     return (
                       <div
                         key={ch.id}
-                        className="rounded-[28px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] shadow-sm overflow-hidden"
+                        className="rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] shadow-sm overflow-hidden"
                       >
                         <div className="p-5 sm:px-7 bg-[#F8F9FB] dark:bg-white/[0.03] border-b border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
                           <div>
@@ -1870,7 +1838,7 @@ function DashboardPageInner() {
                                   ) : isDone ? (
                                     <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
                                   ) : (
-                                    <PlayCircle className="h-5 w-5 text-[#4F46E5] shrink-0" />
+                                    <PlayCircle className="h-5 w-5 text-[#1D4ED8] shrink-0" />
                                   )}
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
@@ -1899,7 +1867,7 @@ function DashboardPageInner() {
                                 ) : (
                                   <Link
                                     href={`/course/${pt.id}`}
-                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] dark:bg-[#4F46E5] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#4F46E5] transition-colors"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] dark:bg-[#1D4ED8] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#1D4ED8] transition-colors"
                                   >
                                     {isDone ? "Rewatch" : "Start Sprint"}
                                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1929,13 +1897,13 @@ function DashboardPageInner() {
                       </p>
                     </div>
 
-                    <div className="inline-flex rounded-full bg-white dark:bg-[#111827] border border-black/[0.06] dark:border-white/10 p-1 text-xs font-bold">
+                    <div className="inline-flex rounded-full bg-white dark:bg-[#111114] border border-black/[0.06] dark:border-white/10 p-1 text-xs font-bold">
                       <button
                         type="button"
                         onClick={() => setNotesOnlySaved(false)}
                         className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
                           !notesOnlySaved
-                            ? "bg-[#0F172A] dark:bg-[#4F46E5] text-white"
+                            ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
                             : "text-slate-500"
                         }`}
                       >
@@ -1946,7 +1914,7 @@ function DashboardPageInner() {
                         onClick={() => setNotesOnlySaved(true)}
                         className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
                           notesOnlySaved
-                            ? "bg-[#0F172A] dark:bg-[#4F46E5] text-white"
+                            ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
                             : "text-slate-500"
                         }`}
                       >
@@ -1971,14 +1939,14 @@ function DashboardPageInner() {
                           <SpotlightCard
                             key={pt.id}
                             maxTilt={0}
-                            className="rounded-[24px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] p-5 shadow-sm"
+                            className="rounded-[24px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] p-5 shadow-sm"
                           >
                             <div className="h-full flex flex-col justify-between gap-3">
                               <div className="space-y-2.5">
                                 <div className="flex items-start justify-between gap-2">
                                   <Link
                                     href={`/course/${pt.id}`}
-                                    className="font-bold text-sm text-[#0F172A] dark:text-white hover:text-[#4F46E5]"
+                                    className="font-bold text-sm text-[#0F172A] dark:text-white hover:text-[#1D4ED8]"
                                   >
                                     {pt.title}
                                   </Link>
@@ -2012,7 +1980,7 @@ function DashboardPageInner() {
                                                 : tpl.prefix
                                             )
                                           }
-                                          className="rounded-full bg-[#4F46E5]/10 text-[#4F46E5] dark:text-blue-300 px-2.5 py-0.5 text-[10px] font-bold hover:bg-[#4F46E5] hover:text-white transition-colors cursor-pointer"
+                                          className="rounded-full bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-blue-300 px-2.5 py-0.5 text-[10px] font-bold hover:bg-[#1D4ED8] hover:text-white transition-colors cursor-pointer"
                                         >
                                           {tpl.label}
                                         </button>
@@ -2024,7 +1992,7 @@ function DashboardPageInner() {
                                       value={draftNote}
                                       onChange={(e) => setDraftNote(e.target.value)}
                                       placeholder="Write key dates, articles, or memory hooks..."
-                                      className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#090D16] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30"
+                                      className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#09090B] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/30"
                                     />
                                     <div className="flex items-center gap-2">
                                       <Button
@@ -2069,7 +2037,7 @@ function DashboardPageInner() {
                                       setEditingPartId(pt.id);
                                       setDraftNote(existing?.noteText || "");
                                     }}
-                                    className="rounded-full bg-[#F8FAFC] dark:bg-white/10 hover:bg-[#0F172A] hover:text-white px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer"
+                                    className="rounded-full bg-[#FAFAFA] dark:bg-white/10 hover:bg-[#0F172A] hover:text-white px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer"
                                   >
                                     {existing ? "Edit Note" : "+ Add Note"}
                                   </button>
@@ -2121,10 +2089,10 @@ function DashboardPageInner() {
       {/* INTERACTIVE 3D AI STUDY COPILOT DRAWER */}
       {aiOpen && (
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-end p-4">
-          <div className="w-full max-w-md rounded-[30px] bg-white dark:bg-[#111827] border border-black/10 dark:border-white/15 shadow-2xl p-6 space-y-5 animate-fade-slide-up">
+          <div className="w-full max-w-md rounded-[30px] bg-white dark:bg-[#111114] border border-black/10 dark:border-white/15 shadow-2xl p-6 space-y-5 animate-fade-slide-up">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#4F46E5] to-[#14B8A6] text-white font-bold text-xs flex items-center justify-center shadow-[0_8px_24px_rgba(79, 70, 229,0.45)]">
+                <span className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1D4ED8] to-[#14B8A6] text-white font-bold text-xs flex items-center justify-center shadow-[0_8px_24px_rgba(79, 70, 229,0.45)]">
                   AI
                 </span>
                 <div>
@@ -2158,8 +2126,8 @@ function DashboardPageInner() {
                   onClick={() => setCopilotPrompt(p.id as "next" | "sprint" | "hook")}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     copilotPrompt === p.id
-                      ? "bg-[#0F172A] dark:bg-[#4F46E5] text-white"
-                      : "bg-[#F8FAFC] dark:bg-white/10 text-slate-600 dark:text-slate-300"
+                      ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
+                      : "bg-[#FAFAFA] dark:bg-white/10 text-slate-600 dark:text-slate-300"
                   }`}
                 >
                   {p.label}
@@ -2170,7 +2138,7 @@ function DashboardPageInner() {
             {/* Dynamic Copilot Answer Card */}
             <div
               key={copilotPrompt}
-              className="rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#4F46E5] p-5 text-white space-y-3 animate-fade-slide-up"
+              className="rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#1D4ED8] p-5 text-white space-y-3 animate-fade-slide-up"
             >
               {copilotPrompt === "next" && (
                 <>
@@ -2239,19 +2207,19 @@ function DashboardPageInner() {
                   setActiveTab("notes");
                   setAiOpen(false);
                 }}
-                className="w-full flex items-center justify-between rounded-2xl bg-[#F8FAFC] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold cursor-pointer transition-colors"
+                className="w-full flex items-center justify-between rounded-2xl bg-[#FAFAFA] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold cursor-pointer transition-colors"
               >
                 <span>Open my {savedNotesCount} saved revision notes</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#4F46E5]" />
+                <ArrowRight className="h-3.5 w-3.5 text-[#1D4ED8]" />
               </button>
               {hasPurchased ? (
                 <Link
                   href="/word-rain"
                   onClick={() => setAiOpen(false)}
-                  className="w-full flex items-center justify-between rounded-2xl bg-[#F8FAFC] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold transition-colors"
+                  className="w-full flex items-center justify-between rounded-2xl bg-[#FAFAFA] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold transition-colors"
                 >
                   <span>Play 60s Word Rain recall arcade</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#4F46E5]" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#1D4ED8]" />
                 </Link>
               ) : (
                 <button
@@ -2292,7 +2260,7 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] p-6 animate-pulse" />
+        <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] p-6 animate-pulse" />
       }
     >
       <DashboardPageInner />

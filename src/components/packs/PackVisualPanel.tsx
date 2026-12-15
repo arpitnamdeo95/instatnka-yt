@@ -16,25 +16,25 @@ interface PackVisualPanelProps {
 function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
   const h = highlight.toLowerCase();
   const isLit = (key: string) => h === "all" || h === key;
-  const strokeFor = (key: string) => (isLit(key) ? "#F43F5E" : "#334155");
-  const widthFor = (key: string) => (isLit(key) ? 5.2 : 2.8);
-  const labelColor = (key: string) => (isLit(key) ? "#FDA4AF" : "#CBD5E1");
+  const strokeFor = (key: string) => (isLit(key) ? "#3B82F6" : "#334155");
+  const widthFor = (key: string) => (isLit(key) ? 5 : 2.8);
+  const labelColor = (key: string) => (isLit(key) ? "#93C5FD" : "#94A3B8");
 
   return (
     <svg
       viewBox="0 0 560 360"
-      className="w-full h-full max-h-full rounded-xl bg-[#0B1120]"
+      className="w-full h-full max-h-full rounded-xl bg-[#0F172A]"
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label="Indus River System Map"
     >
-      <text x="485" y="34" fill="#94A3B8" fontSize="13" fontStyle="italic">
+      <text x="485" y="34" fill="#64748B" fontSize="13" fontStyle="italic">
         Tibet
       </text>
-      <text x="325" y="102" fill="#94A3B8" fontSize="13" fontStyle="italic">
+      <text x="325" y="102" fill="#64748B" fontSize="13" fontStyle="italic">
         Ladakh
       </text>
-      <text x="26" y="318" fill="#94A3B8" fontSize="13" fontStyle="italic">
+      <text x="26" y="318" fill="#64748B" fontSize="13" fontStyle="italic">
         Arabian Sea
       </text>
 
@@ -45,15 +45,15 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
         strokeWidth={widthFor("indus")}
         strokeLinecap="round"
       />
-      <text x="375" y="46" fill={labelColor("indus")} fontSize="17" fontWeight="800">
+      <text x="375" y="46" fill={labelColor("indus")} fontSize="17" fontWeight="700">
         Indus
       </text>
 
       <path
         d="M 192 276 L 146 300"
         fill="none"
-        stroke="#F43F5E"
-        strokeWidth="3.2"
+        stroke="#3B82F6"
+        strokeWidth="3"
         strokeLinecap="round"
       />
 
@@ -64,7 +64,7 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
         strokeWidth={widthFor("jhelum")}
         strokeLinecap="round"
       />
-      <text x="212" y="124" fill={labelColor("jhelum")} fontSize="16" fontWeight="700">
+      <text x="212" y="124" fill={labelColor("jhelum")} fontSize="16" fontWeight="600">
         Jhelum
       </text>
 
@@ -75,7 +75,7 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
         strokeWidth={widthFor("chenab")}
         strokeLinecap="round"
       />
-      <text x="342" y="138" fill={labelColor("chenab")} fontSize="16" fontWeight="700">
+      <text x="342" y="138" fill={labelColor("chenab")} fontSize="16" fontWeight="600">
         Chenab
       </text>
 
@@ -86,7 +86,7 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
         strokeWidth={widthFor("ravi")}
         strokeLinecap="round"
       />
-      <text x="390" y="196" fill={labelColor("ravi")} fontSize="15" fontWeight="700">
+      <text x="390" y="196" fill={labelColor("ravi")} fontSize="15" fontWeight="600">
         Ravi
       </text>
 
@@ -97,7 +97,7 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
         strokeWidth={widthFor("beas")}
         strokeLinecap="round"
       />
-      <text x="416" y="164" fill={labelColor("beas")} fontSize="15" fontWeight="700">
+      <text x="416" y="164" fill={labelColor("beas")} fontSize="15" fontWeight="600">
         Beas
       </text>
 
@@ -108,17 +108,17 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
         strokeWidth={widthFor("sutlej")}
         strokeLinecap="round"
       />
-      <text x="458" y="96" fill={labelColor("sutlej")} fontSize="17" fontWeight="700">
+      <text x="458" y="96" fill={labelColor("sutlej")} fontSize="17" fontWeight="600">
         Sutlej
       </text>
 
-      <circle cx="355" cy="234" r="5.5" fill="#FFFFFF" />
-      <text x="366" y="252" fill="#E2E8F0" fontSize="13" fontWeight="600">
+      <circle cx="355" cy="234" r="5" fill="#FFFFFF" />
+      <text x="366" y="252" fill="#CBD5E1" fontSize="13" fontWeight="500">
         Harike
       </text>
 
-      <circle cx="96" cy="332" r="6" fill="#FFFFFF" />
-      <text x="110" y="338" fill="#E2E8F0" fontSize="13" fontWeight="600">
+      <circle cx="96" cy="332" r="5.5" fill="#FFFFFF" />
+      <text x="110" y="338" fill="#CBD5E1" fontSize="13" fontWeight="500">
         near Karachi
       </text>
     </svg>
@@ -135,7 +135,7 @@ export function PackVisualPanel({
 }: PackVisualPanelProps) {
   const inner =
     visualType === "image" && imageUrl ? (
-      <div className="relative w-full h-full rounded-xl overflow-hidden bg-slate-100 dark:bg-[#0B1120] flex items-center justify-center p-2">
+      <div className="relative w-full h-full rounded-xl overflow-hidden bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center p-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}
@@ -144,18 +144,18 @@ export function PackVisualPanel({
         />
       </div>
     ) : visualType === "indus-map" ? (
-      <div className="w-full h-full flex items-center justify-center overflow-hidden rounded-xl bg-[#0B1120] p-2">
+      <div className="w-full h-full flex items-center justify-center overflow-hidden rounded-xl bg-[#0F172A] p-2">
         <IndusRiverMap highlight={highlightKey || "all"} />
       </div>
     ) : (
-      <div className="w-full h-full rounded-xl bg-[#0B1120] text-white p-6 flex flex-col items-center justify-center text-center">
-        <span className="h-12 w-12 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center mb-3.5 text-indigo-300">
-          <Compass className="h-6 w-6" />
+      <div className="w-full h-full rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-6 flex flex-col items-center justify-center text-center">
+        <span className="h-11 w-11 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200/60 dark:border-blue-500/20 flex items-center justify-center mb-3.5 text-blue-600 dark:text-blue-400">
+          <Compass className="h-5 w-5" />
         </span>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-rose-400 mb-1.5">
-          Key Visual Summary
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+          Key Concept
         </p>
-        <h4 className="font-serif text-lg sm:text-xl font-bold text-white max-w-xs leading-snug">
+        <h4 className="font-serif text-lg sm:text-xl font-bold text-zinc-900 dark:text-white max-w-xs leading-snug">
           {caption || title || "Focus & Recall"}
         </h4>
       </div>
@@ -166,13 +166,13 @@ export function PackVisualPanel({
   }
 
   return (
-    <div className="h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 shrink-0">
-        <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-          Visual Diagram
+    <div className="h-full rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 shadow-2xs flex flex-col overflow-hidden">
+      <div className="px-5 py-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2 shrink-0">
+        <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+          Visual Reference
         </span>
         {caption && (
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+          <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">
             {caption}
           </span>
         )}

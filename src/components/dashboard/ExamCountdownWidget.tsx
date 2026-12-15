@@ -117,15 +117,15 @@ export function ExamCountdownWidget({
     return (
       <form
         onSubmit={handleSave}
-        className="rounded-2xl bg-white dark:bg-[#111827] border border-amber-500/35 p-4 sm:p-5 shadow-2xs space-y-3.5"
+        className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs space-y-3.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="h-8 w-8 rounded-xl bg-amber-500/12 text-[#D97706] dark:text-amber-300 flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <span className="h-8 w-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center">
               <Target className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="text-sm font-bold text-[#0F172A] dark:text-white leading-tight">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white leading-tight">
                 Set Your Target Exam
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -153,8 +153,8 @@ export function ExamCountdownWidget({
                 onClick={() => setDraftName(preset)}
                 className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
                   active
-                    ? "bg-[#0F172A] dark:bg-indigo-600 text-white"
-                    : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/15"
+                    ? "bg-zinc-900 dark:bg-blue-600 text-white"
+                    : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
                 }`}
               >
                 {preset}
@@ -194,7 +194,7 @@ export function ExamCountdownWidget({
           <div className="sm:col-span-3 flex items-center gap-2">
             <button
               type="submit"
-              className="flex-1 h-10 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="flex-1 h-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" /> Save Goal
             </button>
@@ -216,16 +216,16 @@ export function ExamCountdownWidget({
   // Empty prompt state (compact 1-row banner)
   if (!goal) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] px-4 py-3.5 sm:px-5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 px-4 py-3.5 sm:px-5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="h-9 w-9 rounded-xl bg-amber-500/12 text-[#D97706] dark:text-amber-300 flex items-center justify-center shrink-0">
+          <span className="h-9 w-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center shrink-0">
             <CalendarClock className="h-4.5 w-4.5" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-[#0F172A] dark:text-white truncate">
+            <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">
               Preparing for an upcoming exam?
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Set your target exam date to get a personal countdown &amp; daily lesson pace.
             </p>
           </div>
@@ -233,7 +233,7 @@ export function ExamCountdownWidget({
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+          className="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
         >
           <Target className="h-3.5 w-3.5" /> Set Exam Date
         </button>
@@ -264,36 +264,36 @@ export function ExamCountdownWidget({
 
   const urgencyBadge =
     daysLeft < 0
-      ? "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"
+      ? "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
       : daysLeft <= 7
-      ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
-      : "bg-amber-500/15 text-[#D97706] dark:text-amber-300";
+      ? "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+      : "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300";
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-white/[0.08] px-4 py-3.5 sm:px-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 px-4 py-3.5 sm:px-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-start sm:items-center gap-3.5 min-w-0">
         <div
-          className={`px-3 py-2 rounded-xl text-center shrink-0 min-w-[74px] ${urgencyBadge}`}
+          className={`px-3 py-2 rounded-lg text-center shrink-0 min-w-[74px] ${urgencyBadge}`}
         >
-          <p className="font-serif text-xl font-extrabold leading-none">
+          <p className="font-serif text-xl font-bold leading-none">
             {daysLeft < 0 ? "Done" : daysLeft === 0 ? "Today" : daysLeft}
           </p>
-          <p className="text-[10px] font-bold uppercase tracking-wide mt-0.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wide mt-0.5">
             {daysLeft < 0 ? "Passed" : daysLeft === 0 ? "Exam Day" : daysLeft === 1 ? "Day Left" : "Days Left"}
           </p>
         </div>
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <h3 className="text-sm font-bold text-[#0F172A] dark:text-white truncate">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-white truncate">
               {goal.examName}
             </h3>
-            <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+            <span className="text-[11px] font-medium text-zinc-400">
               • {formatReadableDate(goal.examDate)}
             </span>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-[#4F46E5] dark:text-teal-300 shrink-0" />
+          <p className="text-xs text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
             <span>{paceMessage}</span>
           </p>
         </div>
