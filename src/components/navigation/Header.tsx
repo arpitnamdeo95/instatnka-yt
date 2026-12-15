@@ -19,8 +19,7 @@ export function Header() {
   const isAppWorkspace =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/partner") ||
-    pathname.startsWith("/packs");
+    pathname.startsWith("/partner");
 
   if (isExamRunner || isAppWorkspace) return null;
 

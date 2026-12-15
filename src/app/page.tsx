@@ -52,8 +52,6 @@ import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { MagneticWrap } from "@/components/ui/MagneticWrap";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
-import { MicroPackPlayer } from "@/components/packs/MicroPackPlayer";
-import { DEFAULT_MICRO_PACKS, type MicroTopicPack } from "@/lib/micro-packs";
 
 const RIBBON_EXAMS = [
   "UPSC Prelims & Mains",
@@ -138,8 +136,6 @@ export default function SalesLandingPage() {
   const heroRef = useRef<HTMLElement>(null);
   const [heroSpot, setHeroSpot] = useState({ x: 500, y: 260, active: false });
   const [course, setCourse] = useState<SingleCourseData>(DEMO_SINGLE_COURSE);
-  const [microPacks, setMicroPacks] = useState<MicroTopicPack[]>(DEFAULT_MICRO_PACKS);
-  const [activePackIdx, setActivePackIdx] = useState(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
   const [showFloatingDock, setShowFloatingDock] = useState(false);
@@ -167,14 +163,6 @@ export default function SalesLandingPage() {
         }
       })
       .catch(() => { });
-    fetch("/api/micro-packs")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.packs && Array.isArray(d.packs) && d.packs.length > 0) {
-          setMicroPacks(d.packs);
-        }
-      })
-      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -298,45 +286,6 @@ export default function SalesLandingPage() {
           Enroll ₹{activePriceInr}
         </button>
       </div>
-
-      {/* SECTION 0: LIVE INTERACTIVE MICRO-TOPIC PACK (EXACT PROTOTYPE FORMAT) */}
-      <section className="w-full bg-[#140D15] pt-4 pb-8 sm:pt-6 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-3">
-          {microPacks.length > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="flex flex-wrap items-center gap-2">
-                {microPacks.map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setActivePackIdx(idx)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                      activePackIdx === idx
-                        ? "bg-[#FFBF1F] text-[#140D15]"
-                        : "bg-white/10 text-white/80 hover:bg-white/20"
-                    }`}
-                  >
-                    {p.title}
-                  </button>
-                ))}
-              </div>
-              <Link
-                href="/packs"
-                className="text-xs font-bold text-[#FFBF1F] hover:underline inline-flex items-center gap-1"
-              >
-                All Micro-Topic Packs <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          )}
-
-          <MicroPackPlayer
-            key={microPacks[activePackIdx]?.id || "default-pack"}
-            pack={microPacks[activePackIdx] || DEFAULT_MICRO_PACKS[0]}
-            allPacks={microPacks}
-            embedded
-          />
-        </div>
-      </section>
 
       {/* SECTION 1: CURSOR-REACTIVE KINETIC 3D HERO */}
       <section

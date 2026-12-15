@@ -13,31 +13,20 @@ interface PackVisualPanelProps {
   accentColor?: string;
 }
 
-/**
- * Interactive SVG diagram of the Indus & its 5 tributaries matching the prototype visual.
- * Highlights the active river(s) in vivid pink/accent while keeping others soft slate-blue.
- */
-function IndusRiverMap({
-  highlight = "all",
-  accent = "#EC135F",
-}: {
-  highlight?: string;
-  accent?: string;
-}) {
+function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
   const h = highlight.toLowerCase();
   const isLit = (key: string) => h === "all" || h === key;
-  const strokeFor = (key: string) => (isLit(key) ? accent : "#4E79A7");
-  const widthFor = (key: string) => (isLit(key) ? 5.5 : 3.2);
-  const labelColor = (key: string) => (isLit(key) ? accent : "#E2E8F0");
+  const strokeFor = (key: string) => (isLit(key) ? "#38BDF8" : "#475569");
+  const widthFor = (key: string) => (isLit(key) ? 5.5 : 3);
+  const labelColor = (key: string) => (isLit(key) ? "#C9F269" : "#CBD5E1");
 
   return (
     <svg
       viewBox="0 0 560 360"
-      className="w-full h-full rounded-2xl bg-[#132234]"
+      className="w-full h-full rounded-2xl bg-[#0F172A]"
       role="img"
       aria-label="Indus River System Map"
     >
-      {/* Subtle geographic labels */}
       <text x="485" y="34" fill="#94A3B8" fontSize="14" fontStyle="italic">
         Tibet
       </text>
@@ -48,7 +37,6 @@ function IndusRiverMap({
         Arabian Sea
       </text>
 
-      {/* Main Indus River */}
       <path
         d="M 495 56 C 365 56, 260 66, 212 108 C 166 150, 152 245, 96 332"
         fill="none"
@@ -56,26 +44,18 @@ function IndusRiverMap({
         strokeWidth={widthFor("indus")}
         strokeLinecap="round"
       />
-      <text
-        x="375"
-        y="46"
-        fill={labelColor("indus")}
-        fontSize="18"
-        fontWeight="800"
-      >
+      <text x="375" y="46" fill={labelColor("indus")} fontSize="18" fontWeight="800">
         Indus
       </text>
 
-      {/* Panjnad Connector */}
       <path
         d="M 192 276 L 146 300"
         fill="none"
-        stroke={h === "all" ? "#4E79A7" : accent}
+        stroke="#38BDF8"
         strokeWidth="3.5"
         strokeLinecap="round"
       />
 
-      {/* Jhelum */}
       <path
         d="M 288 134 C 260 170, 224 218, 192 276"
         fill="none"
@@ -83,17 +63,10 @@ function IndusRiverMap({
         strokeWidth={widthFor("jhelum")}
         strokeLinecap="round"
       />
-      <text
-        x="212"
-        y="124"
-        fill={labelColor("jhelum")}
-        fontSize="17"
-        fontWeight="700"
-      >
+      <text x="212" y="124" fill={labelColor("jhelum")} fontSize="17" fontWeight="700">
         Jhelum
       </text>
 
-      {/* Chenab */}
       <path
         d="M 342 146 C 296 186, 245 230, 192 276"
         fill="none"
@@ -101,17 +74,10 @@ function IndusRiverMap({
         strokeWidth={widthFor("chenab")}
         strokeLinecap="round"
       />
-      <text
-        x="342"
-        y="138"
-        fill={labelColor("chenab")}
-        fontSize="17"
-        fontWeight="700"
-      >
+      <text x="342" y="138" fill={labelColor("chenab")} fontSize="17" fontWeight="700">
         Chenab
       </text>
 
-      {/* Ravi */}
       <path
         d="M 390 182 C 334 218, 266 250, 192 276"
         fill="none"
@@ -119,17 +85,10 @@ function IndusRiverMap({
         strokeWidth={widthFor("ravi")}
         strokeLinecap="round"
       />
-      <text
-        x="390"
-        y="196"
-        fill={labelColor("ravi")}
-        fontSize="16"
-        fontWeight="700"
-      >
+      <text x="390" y="196" fill={labelColor("ravi")} fontSize="16" fontWeight="700">
         Ravi
       </text>
 
-      {/* Beas (ends at Harike) */}
       <path
         d="M 418 168 C 402 194, 378 214, 355 234"
         fill="none"
@@ -137,17 +96,10 @@ function IndusRiverMap({
         strokeWidth={widthFor("beas")}
         strokeLinecap="round"
       />
-      <text
-        x="416"
-        y="164"
-        fill={labelColor("beas")}
-        fontSize="16"
-        fontWeight="700"
-      >
+      <text x="416" y="164" fill={labelColor("beas")} fontSize="16" fontWeight="700">
         Beas
       </text>
 
-      {/* Sutlej */}
       <path
         d="M 516 106 C 474 158, 418 205, 355 234 C 304 256, 246 270, 192 276"
         fill="none"
@@ -155,23 +107,15 @@ function IndusRiverMap({
         strokeWidth={widthFor("sutlej")}
         strokeLinecap="round"
       />
-      <text
-        x="458"
-        y="96"
-        fill={labelColor("sutlej")}
-        fontSize="18"
-        fontWeight="700"
-      >
+      <text x="458" y="96" fill={labelColor("sutlej")} fontSize="18" fontWeight="700">
         Sutlej
       </text>
 
-      {/* Harike Confluence Dot */}
       <circle cx="355" cy="234" r="6" fill="#FFFFFF" />
       <text x="366" y="252" fill="#CBD5E1" fontSize="14" fontWeight="600">
         Harike
       </text>
 
-      {/* Near Karachi Mouth Dot */}
       <circle cx="96" cy="332" r="6.5" fill="#FFFFFF" />
       <text x="110" y="338" fill="#CBD5E1" fontSize="14" fontWeight="600">
         near Karachi
@@ -186,12 +130,11 @@ export function PackVisualPanel({
   highlightKey,
   caption,
   title,
-  accentColor = "#EC135F",
 }: PackVisualPanelProps) {
   if (visualType === "image" && imageUrl) {
     return (
-      <div className="rounded-3xl bg-[#221723] border border-white/10 p-4 flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
-        <div className="relative flex-1 rounded-2xl overflow-hidden bg-[#132234] flex items-center justify-center">
+      <div className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-xs flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
+        <div className="relative flex-1 rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0F172A] flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}
@@ -200,7 +143,9 @@ export function PackVisualPanel({
           />
         </div>
         {caption && (
-          <p className="mt-3 text-xs text-slate-300/90 text-center font-medium">{caption}</p>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
+            {caption}
+          </p>
         )}
       </div>
     );
@@ -208,30 +153,26 @@ export function PackVisualPanel({
 
   if (visualType === "indus-map") {
     return (
-      <div className="rounded-3xl bg-[#221723] border border-white/10 p-4 flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
+      <div className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-xs flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
         <div className="flex-1 flex items-center justify-center">
-          <IndusRiverMap highlight={highlightKey || "all"} accent={accentColor} />
+          <IndusRiverMap highlight={highlightKey || "all"} />
         </div>
         {caption && (
-          <p className="mt-3 text-xs text-slate-300/90 text-center font-medium">{caption}</p>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
+            {caption}
+          </p>
         )}
       </div>
     );
   }
 
   return (
-    <div className="rounded-3xl bg-[#221723] border border-white/10 p-6 flex flex-col items-center justify-center text-center min-h-[290px] sm:min-h-[340px] relative overflow-hidden">
-      <div
-        className="absolute -top-20 -right-20 h-56 w-56 rounded-full blur-3xl opacity-20 pointer-events-none"
-        style={{ backgroundColor: accentColor }}
-      />
-      <span
-        className="h-14 w-14 rounded-2xl flex items-center justify-center mb-4 text-white shadow-lg"
-        style={{ backgroundColor: accentColor }}
-      >
+    <div className="rounded-[26px] bg-gradient-to-br from-[#141B5E] via-[#1E3A8A] to-[#2563EB] text-white p-6 shadow-sm flex flex-col items-center justify-center text-center min-h-[290px] sm:min-h-[340px] relative overflow-hidden">
+      <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[#C9F269]/20 blur-3xl pointer-events-none" />
+      <span className="h-14 w-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mb-4 text-[#C9F269]">
         <Sparkles className="h-7 w-7" />
       </span>
-      <p className="text-xs font-bold uppercase tracking-widest text-amber-300 mb-2">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#C9F269] mb-2">
         Key Visual Anchor
       </p>
       <h4 className="text-xl sm:text-2xl font-extrabold text-white max-w-sm leading-snug">

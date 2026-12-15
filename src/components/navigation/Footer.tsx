@@ -14,7 +14,6 @@ export function Footer() {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/partner") ||
     pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/packs") ||
     (pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests")
   ) {
     return null;

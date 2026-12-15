@@ -73,35 +73,33 @@ export default function MicroPacksHubPage() {
       : packs.filter((p) => (p.subject || "General") === subjectFilter);
 
   return (
-    <div className="min-h-screen bg-[#140E16] text-white">
-      {/* Vibrant Magenta Top Header */}
-      <header className="w-full bg-[#EC135F] px-4 sm:px-8 py-6 sm:py-8">
-        <div className="mx-auto max-w-6xl space-y-3">
+    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 py-8 px-4 sm:px-6 lg:px-8 transition-colors">
+      <div className="mx-auto max-w-6xl space-y-6">
+        {/* Clean InstantKA Hero Header */}
+        <header className="rounded-[28px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] text-white p-6 sm:p-8 shadow-md space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-full bg-black/20 hover:bg-black/30 px-3 py-1.5 text-xs font-bold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-bold text-white transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
             </Link>
-            <span className="text-lg sm:text-xl font-black tracking-tight">
-              Instant<span className="text-[#FFC107]">KA</span> Micro-Topic Packs
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-extrabold">
+              <Sparkles className="h-3.5 w-3.5" /> 5-Step Micro-Topic Packs
             </span>
           </div>
 
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
+          <div className="space-y-1.5">
+            <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight">
               Listen · Flashcards · Word Rain · Quiz
             </h1>
-            <p className="text-sm sm:text-base text-white/90 max-w-2xl">
-              10-minute exam micro-topics designed for fast memory retention — powered by a free
-              hands-free Voice Assistant, spaced flashcards, and Word Rain arcade sprints.
+            <p className="text-sm sm:text-base text-blue-100/90 max-w-2xl">
+              Master high-yield exam topics in 10 minutes with our free AI Voice Assistant,
+              spaced flashcards, Word Rain sprints, and quick quizzes.
             </p>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-8 py-8 space-y-6">
         {/* Subject filter chips */}
         <div className="flex flex-wrap items-center gap-2">
           {subjects.map((subj) => (
@@ -111,8 +109,8 @@ export default function MicroPacksHubPage() {
               onClick={() => setSubjectFilter(subj)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                 subjectFilter === subj
-                  ? "bg-[#FFC107] text-[#140E16]"
-                  : "bg-white/10 text-white/80 hover:bg-white/15"
+                  ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
+                  : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
               }`}
             >
               {subj}
@@ -125,7 +123,7 @@ export default function MicroPacksHubPage() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="h-56 rounded-3xl bg-[#221723] border border-white/10 animate-pulse"
+                className="h-56 rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] animate-pulse"
               />
             ))}
           </div>
@@ -137,64 +135,58 @@ export default function MicroPacksHubPage() {
                 <Link
                   key={pack.id}
                   href={`/packs/${pack.slug}`}
-                  className="group rounded-3xl bg-[#221723] border border-white/10 hover:border-[#FFC107]/60 overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5"
+                  className="group rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#2563EB] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5"
                 >
-                  <div>
-                    <div
-                      className="h-2 w-full"
-                      style={{ backgroundColor: pack.accentColor || "#EC135F" }}
-                    />
-                    <div className="p-5 sm:p-6 space-y-3">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#FFC107] font-bold">
-                          {pack.subject}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-white/65 font-semibold">
-                          <Clock className="h-3.5 w-3.5" /> ~{pack.estimatedMinutes} min
-                        </span>
-                      </div>
+                  <div className="p-5 sm:p-6 space-y-3">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-blue-300 font-bold">
+                        {pack.subject}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-slate-500 font-semibold">
+                        <Clock className="h-3.5 w-3.5" /> ~{pack.estimatedMinutes} min
+                      </span>
+                    </div>
 
-                      <div>
-                        <p className="text-[11px] text-white/55 font-medium truncate">
-                          {pack.breadcrumb}
-                        </p>
-                        <h2 className="text-xl font-black text-white group-hover:text-[#FFC107] transition-colors mt-0.5">
-                          {pack.title}
-                        </h2>
-                      </div>
+                    <div>
+                      <p className="text-[11px] text-slate-400 font-medium truncate">
+                        {pack.breadcrumb}
+                      </p>
+                      <h2 className="font-serif text-xl font-bold text-[#141B5E] dark:text-white group-hover:text-[#2563EB] transition-colors mt-0.5">
+                        {pack.title}
+                      </h2>
+                    </div>
 
-                      <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-white/80">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/25">
-                          <Volume2 className="h-3.5 w-3.5 text-[#FFC107]" />
-                          {pack.slides.length} slides
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/25">
-                          <Layers className="h-3.5 w-3.5 text-emerald-400" />
-                          {pack.flashcards.length} cards
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/25">
-                          <CloudRain className="h-3.5 w-3.5 text-pink-400" />
-                          {pack.wordRain.length || pack.flashcards.length} rain
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/25">
-                          <HelpCircle className="h-3.5 w-3.5 text-sky-400" />
-                          {pack.quiz.length} quiz
-                        </span>
-                      </div>
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <Volume2 className="h-3.5 w-3.5 text-[#2563EB]" />
+                        {pack.slides.length} slides
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <Layers className="h-3.5 w-3.5 text-emerald-500" />
+                        {pack.flashcards.length} cards
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <CloudRain className="h-3.5 w-3.5 text-amber-500" />
+                        {pack.wordRain.length || pack.flashcards.length} rain
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <HelpCircle className="h-3.5 w-3.5 text-violet-500" />
+                        {pack.quiz.length} quiz
+                      </span>
                     </div>
                   </div>
 
-                  <div className="px-5 sm:px-6 py-4 bg-black/20 border-t border-white/10 flex items-center justify-between gap-3">
+                  <div className="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-white/[0.03] border-t border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between gap-3">
                     {prog ? (
-                      <span className="text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
                         <Sparkles className="h-3.5 w-3.5" />
                         {prog.remembered}/{prog.totalCards} cards · Quiz {prog.quizScore}/
                         {prog.totalQuiz}
                       </span>
                     ) : (
-                      <span className="text-xs text-white/55 font-medium">Not started yet</span>
+                      <span className="text-xs text-slate-500 font-medium">Ready to start</span>
                     )}
-                    <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#FFC107]">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] dark:text-[#C9F269]">
                       Start Pack <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
@@ -203,7 +195,7 @@ export default function MicroPacksHubPage() {
             })}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }
