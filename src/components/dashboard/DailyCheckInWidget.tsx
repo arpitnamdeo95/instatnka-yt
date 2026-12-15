@@ -166,7 +166,7 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
 
   return (
     <SpotlightCard
-      maxTilt={3}
+      maxTilt={0}
       className="h-full rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.09)] p-6"
     >
       <div className="h-full flex flex-col justify-between gap-4">

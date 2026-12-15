@@ -5,30 +5,20 @@ import { isSupabaseConfigured } from "@/lib/queries/course";
 
 export async function GET() {
   if (!isSupabaseConfigured()) {
-    return NextResponse.json({ openDoubts: 0, unpaidLeads: 0 });
+    return NextResponse.json({ unpaidLeads: 0 });
   }
 
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return NextResponse.json({ openDoubts: 0, unpaidLeads: 0 }, { status: auth.status });
+    return NextResponse.json({ unpaidLeads: 0 }, { status: auth.status });
   }
 
   const admin = createAdminClient();
-  const [{ data: doubts }, { data: leads }] = await Promise.all([
-    admin
-      .from("audit_log")
-      .select("id, details")
-      .eq("entity", "student_doubt")
-      .order("created_at", { ascending: false })
-      .limit(200),
-    admin
-      .from("leads")
-      .select("email, phone, status")
-      .order("created_at", { ascending: false })
-      .limit(300),
-  ]);
-
-  const openDoubts = (doubts || []).filter((d) => d.details?.status !== "answered").length;
+  const { data: leads } = await admin
+    .from("leads")
+    .select("email, phone, status")
+    .order("created_at", { ascending: false })
+    .limit(300);
 
   const statusByEmail = new Map<string, string>();
   const prio: Record<string, number> = { paid: 4, follow_up: 3, initiated: 2, closed: 1 };
@@ -46,5 +36,5 @@ export async function GET() {
     if (st !== "paid" && st !== "closed") unpaidLeads += 1;
   }
 
-  return NextResponse.json({ openDoubts, unpaidLeads });
+  return NextResponse.json({ unpaidLeads });
 }

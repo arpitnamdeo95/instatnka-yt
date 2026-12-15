@@ -254,7 +254,7 @@ export function DashboardHeroBanner({
         {/* Right 3D Levitating "Up Next Sprint" Card */}
         <div className="lg:col-span-5">
           <Tilt3DCard
-            maxTilt={7}
+            maxTilt={0}
             className="rounded-[24px] bg-white/[0.1] backdrop-blur-md border border-white/20 p-5 space-y-4 shadow-2xl"
           >
             {resumePart ? (

@@ -16,8 +16,18 @@ export function Tilt3DCard({
   ...props
 }: Tilt3DCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [transform, setTransform] = useState("perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)");
+  const [transform, setTransform] = useState(
+    "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)"
+  );
   const [glarePos, setGlarePos] = useState({ x: 50, y: 50, opacity: 0 });
+
+  if (maxTilt <= 0) {
+    return (
+      <div className={`relative overflow-hidden ${className}`} {...props}>
+        {children}
+      </div>
+    );
+  }
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current;

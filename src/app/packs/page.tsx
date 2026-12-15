@@ -135,7 +135,7 @@ export default function MicroPacksHubPage() {
                 <Link
                   key={pack.id}
                   href={`/packs/${pack.slug}`}
-                  className="group rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#2563EB] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5"
+                  className="group rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#2563EB] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-colors"
                 >
                   <div className="p-5 sm:p-6 space-y-3">
                     <div className="flex items-center justify-between gap-2 text-xs">

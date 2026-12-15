@@ -10,12 +10,10 @@ import {
   UserPlus,
   CreditCard,
   Tag,
-  BarChart3,
   ShieldAlert,
   Activity,
   Landmark,
   Megaphone,
-  MessageSquare,
   ExternalLink,
   LogOut,
   GraduationCap,
@@ -48,7 +46,6 @@ const ADMIN_GROUPS: { title: string; items: AdminNavItem[] }[] = [
       { href: "/admin/students", label: "Students & Access", short: "Students", icon: Users },
       { href: "/admin/payments", label: "Payments & Refunds", short: "Payments", icon: CreditCard },
       { href: "/admin/coupons", label: "Price & Coupons", short: "Coupons", icon: Tag },
-      { href: "/admin/doubts", label: "Student Doubts", short: "Doubts", icon: MessageSquare },
       { href: "/admin/broadcast", label: "Send Announcement", short: "Notice", icon: Megaphone },
     ],
   },
@@ -56,7 +53,6 @@ const ADMIN_GROUPS: { title: string; items: AdminNavItem[] }[] = [
     title: "Sales & Reports",
     items: [
       { href: "/admin/leads", label: "Interested Leads", short: "Leads", icon: UserPlus },
-      { href: "/admin/analytics", label: "Ad Traffic (UTM)", short: "Traffic", icon: BarChart3 },
       { href: "/admin/ledger", label: "Partner Earnings", short: "Partners", icon: Landmark },
     ],
   },
@@ -75,8 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [badges, setBadges] = useState<{ openDoubts: number; unpaidLeads: number }>({
-    openDoubts: 0,
+  const [badges, setBadges] = useState<{ unpaidLeads: number }>({
     unpaidLeads: 0,
   });
 
@@ -87,7 +82,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       .then((d) => {
         if (active && d) {
           setBadges({
-            openDoubts: Number(d.openDoubts || 0),
             unpaidLeads: Number(d.unpaidLeads || 0),
           });
         }
@@ -99,7 +93,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname]);
 
   const getBadgeCount = (href: string): number => {
-    if (href === "/admin/doubts") return badges.openDoubts;
     if (href === "/admin/leads") return badges.unpaidLeads;
     return 0;
   };
@@ -163,9 +156,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                           className={`rounded-full px-1.5 py-0.5 text-[10px] font-mono font-extrabold leading-none shrink-0 ${
                             active
                               ? "bg-white text-[#6D28D9]"
-                              : item.href === "/admin/doubts"
-                                ? "bg-rose-500 text-white"
-                                : "bg-amber-500 text-white"
+                              : "bg-amber-500 text-white"
                           }`}
                         >
                           {count}

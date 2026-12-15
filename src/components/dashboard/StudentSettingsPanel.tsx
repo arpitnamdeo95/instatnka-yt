@@ -208,7 +208,7 @@ export function StudentSettingsPanel({
       {/* VIP PREMIUM MEMBERSHIP PASS (PAID) OR BUY PREMIUM COURSE CARD (FREE TRIAL) */}
       {hasPurchased ? (
         <Tilt3DCard
-          maxTilt={4}
+          maxTilt={0}
           className="rounded-[30px] bg-gradient-to-br from-[#0F172A] via-[#141B5E] to-[#1E3A8A] border-2 border-amber-400/60 p-6 sm:p-8 text-white shadow-[0_24px_60px_-16px_rgba(245,176,65,0.3)] relative overflow-hidden"
         >
           <div

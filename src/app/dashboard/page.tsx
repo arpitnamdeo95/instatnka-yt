@@ -23,7 +23,6 @@ import {
   LogOut,
   X,
   ExternalLink,
-  BarChart2,
   Compass,
   Award,
   Share2,
@@ -35,7 +34,6 @@ import {
   Crown,
   Timer,
   Bookmark,
-  MessageSquare,
   ClipboardCheck,
   AlertTriangle,
   HelpCircle,
@@ -49,10 +47,8 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { BrandLogo } from "@/components/ui/BrandLogo";
-import { StarLadder } from "@/components/ui/StarLadder";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
-import { RadarMastery3D, type RadarAxis } from "@/components/dashboard/RadarMastery3D";
 import { DailyCheckInWidget } from "@/components/dashboard/DailyCheckInWidget";
 import { CramSheetWidget } from "@/components/dashboard/CramSheetWidget";
 import { CourseIncludesCard } from "@/components/dashboard/CourseIncludesCard";
@@ -62,12 +58,10 @@ import {
   type TrialStatus,
 } from "@/components/dashboard/DashboardHeroBanner";
 import { FocusSprintTimer } from "@/components/dashboard/FocusSprintTimer";
-import { StudentDoubtsPanel } from "@/components/dashboard/StudentDoubtsPanel";
-import { WeeklyReportCard } from "@/components/dashboard/WeeklyReportCard";
 import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
-type DashboardTab = "overview" | "courses" | "curriculum" | "notes" | "doubts" | "progress" | "account";
+type DashboardTab = "overview" | "courses" | "curriculum" | "notes" | "account";
 type LessonFilter = "all" | "active" | "saved" | "done";
 
 interface ProgressEntry {
@@ -121,7 +115,6 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [selectedHubCourseId, setSelectedHubCourseId] = useState<string>("");
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [chartMode, setChartMode] = useState<"radar" | "bars">("radar");
   const [lessonFilter, setLessonFilter] = useState<LessonFilter>("all");
   const [notesOnlySaved, setNotesOnlySaved] = useState(false);
   const [copilotPrompt, setCopilotPrompt] = useState<"next" | "sprint" | "hook">("next");
@@ -290,37 +283,6 @@ export default function DashboardPage() {
     return Math.round(sum / totalParts);
   }, [allParts, progressMap, totalParts]);
 
-  const radarAxes: RadarAxis[] = useMemo(() => {
-    if (allParts.length >= 6) {
-      return allParts.slice(0, 6).map((pt, i) => {
-        const prog = progressMap[pt.id];
-        const pct = prog?.completed ? 100 : Math.max(22, prog?.watchedPercent || 22);
-        const shortLabel =
-          pt.title.replace(/^Part\s*\d+\s*[:–-]\s*/i, "").split(" ")[0] || `Part ${i + 1}`;
-        return {
-          label: shortLabel.slice(0, 12),
-          value: pct,
-          detail: prog?.completed ? "Completed" : `${prog?.watchedPercent || 0}% watched`,
-        };
-      });
-    }
-    const labels = ["Polity", "Economy", "Sci-Tech", "Awards", "Summits", "Revision"];
-    return labels.map((label, i) => {
-      const pt = allParts[i];
-      const prog = pt ? progressMap[pt.id] : undefined;
-      const pct = prog?.completed
-        ? 100
-        : prog?.watchedPercent
-        ? Math.max(24, prog.watchedPercent)
-        : Math.max(24, progressPct);
-      return {
-        label,
-        value: pct,
-        detail: pt ? pt.title : `${progressPct}% overall`,
-      };
-    });
-  }, [allParts, progressMap, progressPct]);
-
   const filteredParts = useMemo(() => {
     let list = allParts;
     if (searchQuery.trim()) {
@@ -457,8 +419,6 @@ export default function DashboardPage() {
       badge: savedNotesCount || undefined,
       icon: FileText,
     },
-    { id: "doubts", label: "Ask a Doubt", short: "Doubts", icon: MessageSquare },
-    { id: "progress", label: "Mastery & Report", short: "Mastery", icon: Trophy },
     { id: "account", label: "Settings & Profile", short: "Settings", icon: User },
   ];
 
@@ -893,7 +853,7 @@ export default function DashboardPage() {
                   {/* MICRO-TOPIC PACKS LAUNCHER (LISTEN · FLASHCARDS · WORD RAIN · QUIZ) */}
                   <Link
                     href="/packs"
-                    className="group block rounded-[24px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] p-5 sm:p-6 text-white shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5"
+                    className="group block rounded-[24px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] p-5 sm:p-6 text-white shadow-sm hover:shadow-md transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1.5">
@@ -917,13 +877,13 @@ export default function DashboardPage() {
                   {/* 4 INTERACTIVE SPOTLIGHT KPI CARDS */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <SpotlightCard
-                      maxTilt={5}
-                      onClick={() => setActiveTab("progress")}
+                      maxTilt={0}
+                      onClick={() => setActiveTab("curriculum")}
                       className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                          <span>Mastery Progress</span>
+                          <span>Course Progress</span>
                           <span className="h-8 w-8 rounded-xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center">
                             <Trophy className="h-4 w-4" />
                           </span>
@@ -944,7 +904,7 @@ export default function DashboardPage() {
                     </SpotlightCard>
 
                     <SpotlightCard
-                      maxTilt={5}
+                      maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
                       className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
@@ -971,7 +931,7 @@ export default function DashboardPage() {
                     </SpotlightCard>
 
                     <SpotlightCard
-                      maxTilt={5}
+                      maxTilt={0}
                       onClick={() => setActiveTab("notes")}
                       className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
@@ -1003,7 +963,7 @@ export default function DashboardPage() {
                     </SpotlightCard>
 
                     <SpotlightCard
-                      maxTilt={5}
+                      maxTilt={0}
                       onClick={() => setActiveTab("account")}
                       className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
@@ -1035,160 +995,31 @@ export default function DashboardPage() {
 
                   {/* MAIN 12-COLUMN STUDIO BENTO */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    {/* LEFT (8 COLS): 3D MASTERY RADAR & CONSISTENCY PULSE */}
-                    <SpotlightCard
-                      maxTilt={2}
-                      className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7"
-                    >
-                      <div className="h-full flex flex-col justify-between gap-6">
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
-                          <div>
-                            <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
-                              3D Subject Mastery Telemetry
-                            </h2>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                              Live visual balance across your 2026 Current Affairs syllabus
-                            </p>
-                          </div>
-
-                          <div className="inline-flex items-center rounded-full bg-[#F2F3F7] dark:bg-white/10 p-1 text-[11px] font-bold">
-                            <button
-                              type="button"
-                              onClick={() => setChartMode("radar")}
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${
-                                chartMode === "radar"
-                                  ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
-                                  : "text-slate-500"
-                              }`}
-                            >
-                              <Compass className="h-3 w-3" /> 3D Radar
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setChartMode("bars")}
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all cursor-pointer ${
-                                chartMode === "bars"
-                                  ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
-                                  : "text-slate-500"
-                              }`}
-                            >
-                              <BarChart2 className="h-3 w-3" /> Skill Bars
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                          {/* Left Telemetry Stats & 7-Day Rhythm */}
-                          <div className="md:col-span-6 space-y-5">
-                            <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] p-4 space-y-3">
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-slate-500">
-                                  Weekly Study Rhythm
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2563EB] dark:text-[#C9F269]">
-                                  <Flame className="h-3.5 w-3.5" /> Active Momentum
-                                </span>
-                              </div>
-                              <div className="grid grid-cols-7 gap-1.5">
-                                {["M", "T", "W", "T", "F", "S", "S"].map((day, idx) => {
-                                  const lit = idx <= Math.max(2, completedCount % 7);
-                                  return (
-                                    <div
-                                      key={`${day}-${idx}`}
-                                      className={`h-9 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold transition-all ${
-                                        lit
-                                          ? "bg-gradient-to-b from-[#2563EB] to-[#141B5E] text-white shadow-xs"
-                                          : "bg-white dark:bg-white/5 text-slate-400 border border-black/[0.05] dark:border-white/10"
-                                      }`}
-                                    >
-                                      <span>{day}</span>
-                                      {lit && (
-                                        <span className="h-1 w-1 rounded-full bg-[#C9F269] mt-0.5" />
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            <div className="space-y-2.5 text-xs sm:text-sm">
-                              <div className="flex items-center justify-between py-1 border-b border-black/[0.04] dark:border-white/[0.06]">
-                                <span className="text-slate-500">Average Watch Depth</span>
-                                <span className="font-mono font-bold text-[#141B5E] dark:text-white">
-                                  {avgWatchPct}%
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between py-1 border-b border-black/[0.04] dark:border-white/[0.06]">
-                                <span className="text-slate-500">Slide Decks Paired</span>
-                                <span className="font-mono font-bold text-[#141B5E] dark:text-white">
-                                  {totalSlides} Slides
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between py-1">
-                                <span className="text-slate-500">Synced Revision Notes</span>
-                                <span className="font-mono font-bold text-[#2563EB] dark:text-[#C9F269]">
-                                  {savedNotesCount} Saved
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Right 3D Cobalt Radar or Skill Bars */}
-                          <div className="md:col-span-6 flex items-center justify-center">
-                            {chartMode === "radar" ? (
-                              <RadarMastery3D axes={radarAxes} />
-                            ) : (
-                              <div className="w-full space-y-3.5 px-2 animate-fade-slide-up">
-                                {radarAxes.map((axis) => (
-                                  <div key={axis.label} className="space-y-1">
-                                    <div className="flex items-center justify-between text-xs">
-                                      <span className="font-bold text-[#141B5E] dark:text-white">
-                                        {axis.label}
-                                      </span>
-                                      <span className="font-mono font-bold text-[#2563EB]">
-                                        {axis.value}%
-                                      </span>
-                                    </div>
-                                    <div className="h-2.5 w-full rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
-                                      <div
-                                        className="h-full rounded-full bg-gradient-to-r from-[#141B5E] via-[#2563EB] to-[#38BDF8] transition-all duration-500"
-                                        style={{ width: `${axis.value}%` }}
-                                      />
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </SpotlightCard>
-
-                    {/* RIGHT (4 COLS): 4 JEWEL-TONED 3D TILT STUDY HUBS */}
-                    <div className="lg:col-span-4 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
+                    {/* FULL-WIDTH STUDY HUBS */}
+                    <div className="lg:col-span-12 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
                       <div>
                         <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
-                          3D Study Hubs
+                          Study Hubs
                         </h2>
                         <p className="text-xs text-slate-400 mt-0.5">
                           Launch any active-recall mode in 1 click
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3.5 flex-1">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 flex-1">
                         <Link
                           href={resumePart ? `/course/${resumePart.id}` : "/course"}
                           className="block group"
                         >
                           <Tilt3DCard
-                            maxTilt={11}
+                            maxTilt={0}
                             className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#141B5E] via-[#1E3A8A] to-[#2563EB] text-white shadow-[0_14px_28px_-10px_rgba(37,99,235,0.55)] cursor-pointer"
                           >
                             <div className="flex items-center justify-between">
                               <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
                                 <PlayCircle className="h-4 w-4 text-[#C9F269]" />
                               </span>
-                              <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
+                              <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                             </div>
                             <div>
                               <p className="font-bold text-sm leading-tight">HD Video Class</p>
@@ -1204,14 +1035,14 @@ export default function DashboardPage() {
                           className="block group"
                         >
                           <Tilt3DCard
-                            maxTilt={11}
+                            maxTilt={0}
                             className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#065F46] via-[#059669] to-[#10B981] text-white shadow-[0_14px_28px_-10px_rgba(16,185,129,0.45)] cursor-pointer"
                           >
                             <div className="flex items-center justify-between">
                               <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
                                 <BookOpen className="h-4 w-4 text-white" />
                               </span>
-                              <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
+                              <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                             </div>
                             <div>
                               <p className="font-bold text-sm leading-tight">Slide E-Books</p>
@@ -1225,14 +1056,14 @@ export default function DashboardPage() {
                         {hasPurchased ? (
                           <Link href="/word-rain" className="block group">
                             <Tilt3DCard
-                              maxTilt={11}
+                              maxTilt={0}
                               className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)] cursor-pointer"
                             >
                               <div className="flex items-center justify-between">
                                 <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
                                   <Gamepad2 className="h-4 w-4 text-[#C9F269]" />
                                 </span>
-                                <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
+                                <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                               </div>
                               <div>
                                 <p className="font-bold text-sm leading-tight">Word Rain</p>
@@ -1249,7 +1080,7 @@ export default function DashboardPage() {
                             className="text-left block group cursor-pointer"
                           >
                             <Tilt3DCard
-                              maxTilt={11}
+                              maxTilt={0}
                               className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)]"
                             >
                               <div className="flex items-center justify-between">
@@ -1273,14 +1104,14 @@ export default function DashboardPage() {
                         {hasPurchased ? (
                           <Link href="/flashcards" className="block group">
                             <Tilt3DCard
-                              maxTilt={11}
+                              maxTilt={0}
                               className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md cursor-pointer"
                             >
                               <div className="flex items-center justify-between">
                                 <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
                                   <Sparkles className="h-4 w-4 text-amber-300" />
                                 </span>
-                                <ArrowRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
+                                <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                               </div>
                               <div>
                                 <p className="font-bold text-sm leading-tight">3D Flashcards</p>
@@ -1297,7 +1128,7 @@ export default function DashboardPage() {
                             className="text-left block group cursor-pointer"
                           >
                             <Tilt3DCard
-                              maxTilt={11}
+                              maxTilt={0}
                               className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md"
                             >
                               <div className="flex items-center justify-between">
@@ -1647,7 +1478,7 @@ export default function DashboardPage() {
 
                     {/* BOTTOM-RIGHT (4 COLS): DEDICATED COURSES & BENEFITS COLUMN */}
                     <SpotlightCard
-                      maxTilt={4}
+                      maxTilt={0}
                       className={`lg:col-span-4 rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${
                         hasPurchased
                           ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#121A2B] dark:to-[#121A2B] border-amber-400/50"
@@ -1741,10 +1572,10 @@ export default function DashboardPage() {
                               ) : (
                                 <button
                                   type="button"
-                                  onClick={() => setActiveTab("progress")}
+                                  onClick={() => setActiveTab("notes")}
                                   className="h-10 rounded-2xl bg-[#F2F3F7] dark:bg-white/10 text-xs font-bold text-[#141B5E] dark:text-white cursor-pointer"
                                 >
-                                  Star Ladder
+                                  My Notes
                                 </button>
                               )}
                             </div>
@@ -1894,7 +1725,7 @@ export default function DashboardPage() {
 
                   {/* 3D VIRAL STUDENT REFERRAL CARD */}
                   <Tilt3DCard
-                    maxTilt={3}
+                    maxTilt={0}
                     className="rounded-[28px] bg-gradient-to-r from-[#0F172A] via-[#141B5E] to-[#2563EB] p-6 sm:p-7 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5"
                   >
                     <div className="space-y-1.5 max-w-xl">
@@ -2288,7 +2119,7 @@ export default function DashboardPage() {
                         return (
                           <SpotlightCard
                             key={pt.id}
-                            maxTilt={3}
+                            maxTilt={0}
                             className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-5 shadow-sm"
                           >
                             <div className="h-full flex flex-col justify-between gap-3">
@@ -2397,110 +2228,6 @@ export default function DashboardPage() {
                           </SpotlightCard>
                         );
                       })}
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 4: ASK A DOUBT (PREMIUM MENTOR SUPPORT) */}
-              {activeTab === "doubts" && (
-                <div className="animate-fade-slide-up">
-                  <StudentDoubtsPanel
-                    hasPurchased={hasPurchased}
-                    priceInr={course.priceInr}
-                    lessonTitles={allParts.map((p) => p.title)}
-                    onUnlockClick={() => setCheckoutOpen(true)}
-                  />
-                </div>
-              )}
-
-              {/* TAB 5: STAR LADDER, WEEKLY REPORT CARD & MASTERY MILESTONES */}
-              {activeTab === "progress" && (
-                <div className="space-y-6 animate-fade-slide-up">
-                  {/* #27 SHAREABLE WEEKLY PROGRESS REPORT CARD */}
-                  <WeeklyReportCard
-                    studentName={displayName}
-                    hasPurchased={hasPurchased}
-                    completedCount={completedCount}
-                    totalParts={totalParts}
-                    progressPct={progressPct}
-                    savedNotesCount={savedNotesCount}
-                    watchLaterCount={watchLaterIds.length}
-                    referralCode={profile?.referralCode || "IKA-2026"}
-                  />
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    <div className="lg:col-span-7">
-                      <StarLadder
-                        completedCount={Math.max(1, completedCount)}
-                        totalCount={Math.max(1, totalParts)}
-                      />
-                    </div>
-
-                    {/* 3D Completion Milestone Card */}
-                    <Tilt3DCard
-                      maxTilt={5}
-                      className="lg:col-span-5 rounded-[28px] bg-gradient-to-br from-[#141B5E] via-[#1B2B7C] to-[#2563EB] text-white p-6 sm:p-7 shadow-xl border border-white/15 flex flex-col justify-between gap-5"
-                    >
-                      <div className="space-y-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-0.5 text-[11px] font-bold">
-                          <Trophy className="h-3.5 w-3.5" /> 2026 Mastery Milestone
-                        </span>
-                        <h3 className="font-serif text-2xl sm:text-3xl font-bold leading-tight">
-                          {progressPct === 100
-                            ? "2026 Year-End Scholar Unlocked!"
-                            : `${100 - progressPct}% Away From Full 2026 Mastery`}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                          Complete every video sprint and paired Slide E-Book to reach 100% Exam-Ready status across all 2026 Current Affairs modules.
-                        </p>
-                      </div>
-
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-mono text-[#C9F269]">
-                          <span>
-                            {completedCount} / {totalParts} Sprints Completed
-                          </span>
-                          <span>{progressPct}%</span>
-                        </div>
-                        <div className="h-2.5 rounded-full bg-white/15 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#C9F269] transition-all duration-700"
-                            style={{ width: `${Math.max(6, progressPct)}%` }}
-                          />
-                        </div>
-                      </div>
-                    </Tilt3DCard>
-                  </div>
-
-                  <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-5 shadow-sm">
-                    <h3 className="text-xl font-bold text-[#141B5E] dark:text-white">
-                      Chapter-by-Chapter Breakdown
-                    </h3>
-                    <div className="space-y-4">
-                      {course.chapters.map((ch) => {
-                        const done = ch.parts.filter((p) => progressMap[p.id]?.completed).length;
-                        const pct =
-                          ch.parts.length > 0 ? Math.round((done / ch.parts.length) * 100) : 0;
-                        return (
-                          <div key={ch.id} className="space-y-1.5">
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="font-bold text-[#141B5E] dark:text-white">
-                                {ch.title}
-                              </span>
-                              <span className="font-mono text-xs font-bold text-[#2563EB]">
-                                {done}/{ch.parts.length} ({pct}%)
-                              </span>
-                            </div>
-                            <div className="h-2.5 w-full rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#141B5E] via-[#2563EB] to-[#38BDF8] transition-all"
-                                style={{ width: `${Math.max(4, pct)}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
                   </div>
                 </div>
               )}
