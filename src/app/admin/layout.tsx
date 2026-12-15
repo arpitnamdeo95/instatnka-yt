@@ -22,6 +22,7 @@ import {
   HelpCircle,
   ClipboardCheck,
   FileSpreadsheet,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -39,6 +40,7 @@ const ADMIN_GROUPS: { title: string; items: AdminNavItem[] }[] = [
     title: "Daily Work",
     items: [
       { href: "/admin", label: "Admin Home", short: "Home", icon: LayoutGrid },
+      { href: "/admin/packs", label: "Micro-Topic Packs", short: "Packs", icon: Sparkles },
       { href: "/admin/course", label: "Courses & Content", short: "Courses", icon: BookOpen },
       { href: "/admin/questions", label: "Quizzes & MCQs", short: "Quizzes", icon: HelpCircle },
       { href: "/admin/mock-tests", label: "Full Mock Tests", short: "Mocks", icon: ClipboardCheck },

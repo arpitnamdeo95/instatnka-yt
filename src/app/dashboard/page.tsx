@@ -890,6 +890,30 @@ export default function DashboardPage() {
                     totalParts={totalParts}
                   />
 
+                  {/* MICRO-TOPIC PACKS LAUNCHER (LISTEN · FLASHCARDS · WORD RAIN · QUIZ) */}
+                  <Link
+                    href="/packs"
+                    className="group block rounded-[24px] bg-gradient-to-r from-[#EC135F] via-[#C2185B] to-[#1C141F] p-5 sm:p-6 text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFC107] text-[#140E16] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                          <Sparkles className="h-3 w-3" /> New 5-Step Micro-Topic Packs
+                        </span>
+                        <h3 className="text-lg sm:text-xl font-black tracking-tight">
+                          Listen (Free AI Voice) · Flashcards · Word Rain · Quiz
+                        </h3>
+                        <p className="text-xs sm:text-sm text-white/85 max-w-2xl">
+                          Master bite-sized exam topics in 10 minutes with interactive visuals,
+                          hands-free voice narration, spaced flashcards, and Word Rain sprints.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FFC107] group-hover:bg-amber-300 text-[#140E16] px-5 py-3 text-xs sm:text-sm font-black shrink-0 transition-colors">
+                        Open Micro-Packs <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </Link>
+
                   {/* 4 INTERACTIVE SPOTLIGHT KPI CARDS */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <SpotlightCard

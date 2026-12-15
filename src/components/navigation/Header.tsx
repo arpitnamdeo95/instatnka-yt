@@ -19,13 +19,18 @@ export function Header() {
   const isAppWorkspace =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/partner");
+    pathname.startsWith("/partner") ||
+    pathname.startsWith("/packs");
 
   if (isExamRunner || isAppWorkspace) return null;
 
   const navLinks = user
-    ? [{ href: "/dashboard", label: "Dashboard" }]
+    ? [
+        { href: "/packs", label: "Micro-Packs" },
+        { href: "/dashboard", label: "Dashboard" },
+      ]
     : [
+        { href: "/packs", label: "Micro-Packs" },
         { href: "/#curriculum", label: "Syllabus" },
         { href: "/blog", label: "Blog" },
         { href: "/#buy", label: "Enroll" },
