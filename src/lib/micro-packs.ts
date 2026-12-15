@@ -61,6 +61,164 @@ export const MICRO_PACKS_SETTINGS_KEY = "micro_topic_packs";
 
 export const DEFAULT_MICRO_PACKS: MicroTopicPack[] = [
   {
+    id: "pack-kerala-renaissance",
+    slug: "kerala-renaissance-social-reformers",
+    breadcrumb: "Kerala PSC · LDC & Degree Level › History › Micro-topic 1 of 3",
+    title: "Kerala Renaissance & Social Reformers",
+    subject: "Kerala PSC",
+    estimatedMinutes: 8,
+    accentColor: "#2563EB",
+    published: true,
+    isFreePreview: true,
+    sortOrder: 1,
+    footnote:
+      "Curated for Kerala PSC LDC, LGS & Degree Level Prelims. Concise 9:16 mobile e-book + flashcards + quiz.",
+    slides: [
+      {
+        id: "kr-s1",
+        heading: "Sree Narayana Guru (1856–1928)",
+        bullets: [
+          "Born at **Chempazhanthy** (Thiruvananthapuram) in 1856",
+          "Famous message: **“One Caste, One Religion, One God for Mankind”**",
+          "Founded **SNDP Yogam** in **1903** (Aruvippuram Consecration in 1888)",
+          "Key works: **Atmopadesa Satakam**, **Daiva Dasakam**",
+        ],
+        narrationScript:
+          "Sree Narayana Guru was born at Chempazhanthy in 1856. His timeless message is One Caste, One Religion, One God for Mankind. He consecrated the Shiva idol at Aruvippuram in 1888 and founded SNDP Yogam in 1903.",
+        visualType: "concept-card",
+        visualCaption: "1888 Aruvippuram · 1903 SNDP Yogam",
+      },
+      {
+        id: "kr-s2",
+        heading: "Ayyankali (1863–1941)",
+        bullets: [
+          "Born at **Venganoor** (Thiruvananthapuram) in 1863",
+          "Led the famous **Villuvandi Samaram** (Bullock Cart Strike) in **1893**",
+          "Founded **Sadhujana Paripalana Sangham (SJPS)** in **1907**",
+          "First Dalit member nominated to the **Sree Moolam Praja Sabha**",
+        ],
+        narrationScript:
+          "Ayyankali led the historic Villuvandi Samaram in 1893 to demand equal road access. In 1907 he founded Sadhujana Paripalana Sangham and championed education for all.",
+        visualType: "concept-card",
+        visualCaption: "1893 Villuvandi · 1907 SJPS",
+      },
+      {
+        id: "kr-s3",
+        heading: "Chattampi Swamikal & Mannathu Padmanabhan",
+        bullets: [
+          "**Chattampi Swamikal**: Known as **Vidhyadhiraja**; wrote **Pracheena Malayalam** & **Vedadhikara Nirupanam**",
+          "**Mannathu Padmanabhan**: Founded **Nair Service Society (NSS)** in **1914** at Perunna",
+          "Mannathu Padmanabhan led the **Savarna Jatha** during the **Vaikom Satyagraha (1924)**",
+        ],
+        narrationScript:
+          "Chattampi Swamikal wrote Pracheena Malayalam and Vedadhikara Nirupanam. Mannathu Padmanabhan founded the Nair Service Society in 1914 and led the Savarna Jatha in 1924.",
+        visualType: "concept-card",
+        visualCaption: "1914 NSS · 1924 Savarna Jatha",
+      },
+      {
+        id: "kr-s4",
+        heading: "Vakkam Abdul Khader Moulavi & Poykayil Yohannan",
+        bullets: [
+          "**Vakkam Moulavi**: Father of Muslim Renaissance in Kerala; started **Swadeshabhimani** newspaper (1905)",
+          "**Poykayil Yohannan** (Kumara Gurudevan): Founded **PRDS** (Prathyaksha Raksha Daiva Sabha) in **1909**",
+          "Both fought against superstition and promoted modern education",
+        ],
+        narrationScript:
+          "Vakkam Abdul Khader Moulavi launched the Swadeshabhimani newspaper in 1905. Poykayil Yohannan founded PRDS in 1909.",
+        visualType: "concept-card",
+        visualCaption: "1905 Swadeshabhimani · 1909 PRDS",
+      },
+      {
+        id: "kr-s5",
+        heading: "Temple Entry & Key Milestones",
+        bullets: [
+          "**Vaikom Satyagraha**: **1924–1925** (led by T.K. Madhavan, K. Kelappan, Mannathu Padmanabhan)",
+          "**Guruvayur Satyagraha**: **1931–1932** (K. Kelappan — Kerala Gandhi)",
+          "**Temple Entry Proclamation**: **12 November 1936** by **Sree Chithira Thirunal Balarama Varma**",
+        ],
+        narrationScript:
+          "Vaikom Satyagraha took place in 1924, Guruvayur Satyagraha in 1931, and the historic Temple Entry Proclamation was signed on 12 November 1936 by Sree Chithira Thirunal Balarama Varma.",
+        visualType: "concept-card",
+        visualCaption: "1924 Vaikom · 1931 Guruvayur · 1936 Proclamation",
+      },
+    ],
+    flashcards: [
+      {
+        id: "kr-fc1",
+        tag: "SNDP & Sree Narayana Guru",
+        question: "In which year was SNDP Yogam founded, and who was its first President?",
+        answer: "1903 · Sree Narayana Guru (Permanent President); Kumaran Asan was first General Secretary",
+        memoryTrick: "1903 = 1-9-0-3 (Guru's 3-word motto: One Caste, One Religion, One God)",
+      },
+      {
+        id: "kr-fc2",
+        tag: "Ayyankali",
+        question: "What was Villuvandi Samaram (1893) and who led it?",
+        answer: "Bullock Cart Strike led by Ayyankali in Venganoor demanding freedom to use public roads",
+        memoryTrick: "1893 = Ayyankali rode a Villuvandi (bullock cart) in style",
+      },
+      {
+        id: "kr-fc3",
+        tag: "NSS & Vaikom",
+        question: "Who led the Savarna Jatha during the Vaikom Satyagraha (1924)?",
+        answer: "Mannathu Padmanabhan (Founder of NSS in 1914)",
+        memoryTrick: "Vaikom 1924 → Mannam walked from Vaikom to Thiruvananthapuram",
+      },
+      {
+        id: "kr-fc4",
+        tag: "Press & Reform",
+        question: "Who started the 'Swadeshabhimani' newspaper in 1905?",
+        answer: "Vakkam Abdul Khader Moulavi (edited by Swadeshabhimani Ramakrishna Pillai)",
+        memoryTrick: "Vakkam = Voice of Swadeshabhimani (1905)",
+      },
+      {
+        id: "kr-fc5",
+        tag: "Temple Entry",
+        question: "On which exact date was the Temple Entry Proclamation issued in Travancore?",
+        answer: "12 November 1936 (by Maharaja Sree Chithira Thirunal Balarama Varma)",
+        memoryTrick: "12-11-36: 12 Nov 1936 — Magna Carta of Travancore",
+      },
+    ],
+    wordRain: [],
+    quiz: [
+      {
+        id: "kr-q1",
+        question: "Who founded the Sadhujana Paripalana Sangham (SJPS) in 1907?",
+        options: ["Sree Narayana Guru", "Ayyankali", "Chattampi Swamikal", "Poykayil Yohannan"],
+        correctIndex: 1,
+        explanation: "Ayyankali founded Sadhujana Paripalana Sangham in 1907 to uplift depressed classes.",
+      },
+      {
+        id: "kr-q2",
+        question: "The historic Temple Entry Proclamation of Travancore was issued on:",
+        options: ["12 November 1936", "1 November 1956", "30 March 1924", "15 August 1947"],
+        correctIndex: 0,
+        explanation: "Maharaja Sree Chithira Thirunal Balarama Varma issued it on 12 November 1936.",
+      },
+      {
+        id: "kr-q3",
+        question: "Who is the author of 'Vedadhikara Nirupanam' and 'Pracheena Malayalam'?",
+        options: ["Mannathu Padmanabhan", "Vakkam Moulavi", "Chattampi Swamikal", "Kumaran Asan"],
+        correctIndex: 2,
+        explanation: "Chattampi Swamikal (Vidhyadhiraja) authored both landmark texts.",
+      },
+      {
+        id: "kr-q4",
+        question: "Which reformer founded the Nair Service Society (NSS) in 1914?",
+        options: ["K. Kelappan", "Mannathu Padmanabhan", "T.K. Madhavan", "A.K. Gopalan"],
+        correctIndex: 1,
+        explanation: "Mannathu Padmanabhan founded NSS on 31 October 1914 at Perunna.",
+      },
+      {
+        id: "kr-q5",
+        question: "Who started the 'Swadeshabhimani' newspaper in 1905?",
+        options: ["Vakkam Abdul Khader Moulavi", "K.P. Kesava Menon", "Sahodaran Ayyappan", "Vagbhatananda"],
+        correctIndex: 0,
+        explanation: "Vakkam Moulavi founded Swadeshabhimani in 1905 from Anchuthengu.",
+      },
+    ],
+  },
+  {
     id: "pack-indus-rivers",
     slug: "indus-and-five-tributaries",
     breadcrumb: "SSC · Railway GK › Geography › Rivers › Micro-topic 1 of 3",

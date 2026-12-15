@@ -923,14 +923,15 @@ export default function DashboardPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1.5">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                          <Sparkles className="h-3 w-3" /> 5-Step Micro-Topic Packs
+                          <Sparkles className="h-3 w-3" /> 9:16 Mobile E-Book Packs
                         </span>
                         <h3 className="font-serif text-lg sm:text-xl font-bold tracking-tight">
-                          Listen (Free AI Voice) · Flashcards · Word Rain · Quiz
+                          9:16 Mobile E-Book · Flashcards · Quiz · Strong &amp; Weak Analysis
                         </h3>
                         <p className="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
-                          Master bite-sized exam topics in 10 minutes with interactive visuals,
-                          hands-free voice narration, spaced flashcards, and Word Rain sprints.
+                          Simple mobile-first micro-topic packs for Kerala PSC &amp; competitive exams —
+                          swipe 9:16 e-book pages, revise flashcards, take quizzes, and see your
+                          strong &amp; weak areas.
                         </p>
                       </div>
                       <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#C9F269] group-hover:bg-white text-[#141B5E] px-5 py-3 text-xs sm:text-sm font-extrabold shrink-0 transition-colors">

@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Clock,
-  CloudRain,
   HelpCircle,
   Layers,
   Search,
@@ -92,7 +91,7 @@ export default function MicroPacksHubPage() {
   return (
     <StudentDockShell
       pageTitle="Micro-Topic Packs"
-      pageSubtitle="Listen · Flashcards · Word Rain · Quiz · Review"
+      pageSubtitle="9:16 Mobile E-Book · Flashcards · Quiz · Analysis"
       backHref="/dashboard"
       backLabel="Dashboard"
     >
@@ -102,14 +101,15 @@ export default function MicroPacksHubPage() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2 max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-extrabold">
-                <Sparkles className="h-3.5 w-3.5" /> 5-Step Micro-Topic Packs
+                <Sparkles className="h-3.5 w-3.5" /> 9:16 Mobile-First Micro E-Books
               </span>
               <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight">
-                Listen · Flashcards · Word Rain · Quiz
+                E-Book · Flashcards · Quiz · Analysis
               </h1>
               <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
-                Master high-yield exam topics in 10 minutes with our free AI Voice Assistant,
-                spaced flashcards, Word Rain sprints, and quick quizzes.
+                Simple, mobile-first 9:16 study packs built for Kerala PSC &amp; competitive exams —
+                read or listen on the go, revise with flashcards, take quick quizzes, and spot your
+                strong &amp; weak areas.
               </p>
             </div>
 
@@ -119,8 +119,8 @@ export default function MicroPacksHubPage() {
                 <p className="text-xl font-black text-white">{packs.length}</p>
               </div>
               <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 border border-white/15">
-                <p className="text-[11px] text-blue-100/80 font-semibold">Method</p>
-                <p className="text-xl font-black text-[#C9F269]">5-Step</p>
+                <p className="text-[11px] text-blue-100/80 font-semibold">Format</p>
+                <p className="text-xl font-black text-[#C9F269]">9:16</p>
               </div>
             </div>
           </div>
@@ -226,18 +226,14 @@ export default function MicroPacksHubPage() {
                       </h2>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5">
                         <Volume2 className="h-3.5 w-3.5 text-[#2563EB] shrink-0" />
-                        {pack.slides.length} slides
+                        {pack.slides.length} pages
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5">
                         <Layers className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                         {pack.flashcards.length} cards
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5">
-                        <CloudRain className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                        {pack.wordRain.length || pack.flashcards.length} rain
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5">
                         <HelpCircle className="h-3.5 w-3.5 text-violet-500 shrink-0" />
