@@ -103,12 +103,12 @@ export function CramSheetWidget({ userId }: { userId: string }) {
   return (
     <SpotlightCard
       maxTilt={0}
-      className="h-full rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.09)] p-6"
+      className="h-full rounded-[28px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.09)] p-6"
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white flex items-center gap-2">
+            <h2 className="text-lg font-bold text-[#142620] dark:text-white flex items-center gap-2">
               <span className="h-7 w-7 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
                 <BookmarkCheck className="h-4 w-4" />
               </span>
@@ -122,7 +122,7 @@ export function CramSheetWidget({ userId }: { userId: string }) {
             type="button"
             onClick={handleCopyAll}
             title="Copy Cram Sheet to clipboard"
-            className="inline-flex items-center gap-1 rounded-full bg-[#F2F3F7] dark:bg-white/10 hover:bg-[#141B5E] hover:text-white px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-[#F7F6F2] dark:bg-white/10 hover:bg-[#142620] hover:text-white px-3 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
           >
             {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
             {copied ? "Copied!" : "Copy Sheet"}
@@ -144,7 +144,7 @@ export function CramSheetWidget({ userId }: { userId: string }) {
                 onClick={() => setFilter(chip.id)}
                 className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                   active
-                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
+                    ? "bg-[#142620] dark:bg-[#0F5C4C] text-white"
                     : "bg-[#F6F7FA] dark:bg-white/[0.05] text-slate-500 dark:text-slate-300 hover:bg-slate-200/70"
                 }`}
               >
@@ -158,7 +158,7 @@ export function CramSheetWidget({ userId }: { userId: string }) {
           <select
             value={newTag}
             onChange={(e) => setNewTag(e.target.value)}
-            className="h-9 px-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs font-semibold shrink-0"
+            className="h-9 px-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#0E1217] text-xs font-semibold shrink-0"
           >
             {TOPIC_TAGS.map((t) => (
               <option key={t} value={t}>
@@ -171,11 +171,11 @@ export function CramSheetWidget({ userId }: { userId: string }) {
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             placeholder="Add a date, article, or scheme..."
-            className="flex-1 h-9 px-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs focus:outline-none focus:border-[#2563EB]"
+            className="flex-1 h-9 px-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#0E1217] text-xs focus:outline-none focus:border-[#0F5C4C]"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1 h-9 px-3.5 rounded-xl bg-[#141B5E] dark:bg-[#2563EB] text-white text-xs font-bold hover:bg-[#2563EB] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1 h-9 px-3.5 rounded-xl bg-[#142620] dark:bg-[#0F5C4C] text-white text-xs font-bold hover:bg-[#0F5C4C] transition-colors cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" /> Add
           </button>
@@ -190,10 +190,10 @@ export function CramSheetWidget({ userId }: { userId: string }) {
             visible.map((f) => (
               <div
                 key={f.id}
-                className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] px-3.5 py-2.5 flex items-start justify-between gap-2.5 hover:border-[#2563EB]/30 transition-colors"
+                className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] px-3.5 py-2.5 flex items-start justify-between gap-2.5 hover:border-[#0F5C4C]/30 transition-colors"
               >
                 <div className="space-y-1 min-w-0">
-                  <span className="inline-block rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:text-blue-300 px-2 py-0.5 text-[10px] font-bold">
+                  <span className="inline-block rounded-full bg-[#0F5C4C]/10 text-[#0F5C4C] dark:text-blue-300 px-2 py-0.5 text-[10px] font-bold">
                     {f.tag}
                   </span>
                   <p className="text-xs text-[#181A1F] dark:text-slate-200 leading-relaxed">

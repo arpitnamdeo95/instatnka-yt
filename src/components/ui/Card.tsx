@@ -16,7 +16,7 @@ export function Card({
     <div
       className={`rounded-[24px] border border-black/[0.05] dark:border-white/[0.08] ${glass ? "bg-cream-2/85 backdrop-blur-md" : "bg-cream-2"
         } shadow-[0_10px_34px_-14px_rgba(15,23,42,0.09),0_2px_6px_-2px_rgba(15,23,42,0.04)] ${hover
-          ? "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.16)] hover:border-blue-500/25"
+          ? "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-14px_rgba(15, 92, 76,0.16)] hover:border-blue-500/25"
           : ""
         } ${className}`}
       {...props}
@@ -39,7 +39,7 @@ export function Badge({
     default: "bg-sand text-ink border border-black/[0.06] dark:border-white/10",
     violet: "bg-blue-500/12 text-blue-700 dark:text-blue-300 border border-blue-500/25",
     teal: "bg-[#181A1F] dark:bg-blue-600 text-white border border-transparent",
-    amber: "bg-[#C9F269] text-[#181A1F] border border-[#b6e050]",
+    amber: "bg-[#FCD34D] text-[#181A1F] border border-[#b6e050]",
     danger: "bg-red-500/12 text-red-700 dark:text-red-300 border border-red-500/25",
     success: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25",
   };

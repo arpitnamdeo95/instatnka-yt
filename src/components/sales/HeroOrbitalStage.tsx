@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Play,
@@ -8,8 +8,6 @@ import {
   BookOpen,
   Clock,
   ArrowRight,
-  Radar,
-  Orbit,
   Landmark,
   IndianRupee,
   Rocket,
@@ -17,7 +15,6 @@ import {
   Shield,
   Trophy,
 } from "lucide-react";
-import { RadarMastery3D } from "@/components/dashboard/RadarMastery3D";
 import { Button } from "@/components/ui/Button";
 
 interface OrbitalTopic {
@@ -29,7 +26,7 @@ interface OrbitalTopic {
   hook: string;
   mins: number;
   slides: number;
-  color: string;
+  badgeCls: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -43,7 +40,7 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "3-2-4 = 3 Commissioners • 24×7 Fair Polls",
     mins: 16,
     slides: 12,
-    color: "from-blue-600 to-indigo-600",
+    badgeCls: "bg-emerald-700 text-white",
     icon: Landmark,
   },
   {
@@ -55,19 +52,19 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "Surya = Sun → 300 Free Units / Month",
     mins: 18,
     slides: 14,
-    color: "from-emerald-600 to-teal-600",
+    badgeCls: "bg-[#B45309] text-white",
     icon: IndianRupee,
   },
   {
     id: "space",
     short: "ISRO",
     quarter: "MAY–JUN",
-    title: "ISRO Missions, Space & Frontier AI",
+    title: "ISRO Missions, Space & Frontier Tech",
     fact: "Aditya-L1 stationed at Sun–Earth Lagrange Point L1 (1.5M km) aboard PSLV-C57.",
     hook: "Aditya (Sun) parked at L1 Spot",
     mins: 15,
     slides: 11,
-    color: "from-violet-600 to-purple-600",
+    badgeCls: "bg-[#5B21B6] text-white",
     icon: Rocket,
   },
   {
@@ -79,7 +76,7 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "Host + Theme + Declaration = Guaranteed Marks",
     mins: 17,
     slides: 13,
-    color: "from-sky-600 to-blue-600",
+    badgeCls: "bg-teal-700 text-white",
     icon: Globe2,
   },
   {
@@ -91,7 +88,7 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "Name Prefix = Partner Nation Code",
     mins: 16,
     slides: 10,
-    color: "from-amber-500 to-orange-600",
+    badgeCls: "bg-[#C2410C] text-white",
     icon: Shield,
   },
   {
@@ -103,18 +100,9 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "T = Thomas (Men) • U = Uber (Women)",
     mins: 15,
     slides: 12,
-    color: "from-rose-500 to-pink-600",
+    badgeCls: "bg-rose-700 text-white",
     icon: Trophy,
   },
-];
-
-const HERO_RADAR_AXES = [
-  { label: "Polity", value: 94, detail: "Key Bills & Acts" },
-  { label: "Economy", value: 88, detail: "Budget & RBI" },
-  { label: "Sci-Tech", value: 91, detail: "ISRO & AI" },
-  { label: "Awards", value: 95, detail: "Padma & Sports" },
-  { label: "Summits", value: 87, detail: "G20 & Global" },
-  { label: "Revision", value: 97, detail: "Slide E-Book" },
 ];
 
 export function HeroOrbitalStage({
@@ -124,201 +112,126 @@ export function HeroOrbitalStage({
   previewHref: string;
   firstPartTitle: string;
 }) {
-  const stageRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [mode, setMode] = useState<"orbit" | "radar">("orbit");
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   useEffect(() => {
-    if (paused || mode !== "orbit") return;
+    if (paused) return;
     const id = setInterval(() => {
       setActiveIdx((i) => (i + 1) % ORBITAL_TOPICS.length);
-    }, 3200);
+    }, 3600);
     return () => clearInterval(id);
-  }, [paused, mode]);
-
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -py * 10, ry: px * 12 });
-  };
-
-  const onLeave = () => {
-    setPaused(false);
-    setTilt({ rx: 0, ry: 0 });
-  };
+  }, [paused]);
 
   const active = ORBITAL_TOPICS[activeIdx];
   const ActiveIcon = active.icon;
 
   return (
     <div
-      ref={stageRef}
       onMouseEnter={() => setPaused(true)}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      className="h-full rounded-[32px] bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#1D3587] text-white p-5 sm:p-7 shadow-[0_28px_70px_-16px_rgba(20,27,94,0.55)] border border-white/15 relative overflow-hidden flex flex-col justify-between gap-5"
+      onMouseLeave={() => setPaused(false)}
+      className="h-full rounded-[28px] bg-[#142620] text-white p-5 sm:p-7 shadow-sm border border-emerald-950/40 flex flex-col justify-between gap-5"
     >
-      {/* Animated Conic & Orbital Backdrop Rings */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -right-28 h-80 w-80 rounded-full border border-dashed border-white/15 animate-spin-slow"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full border border-dashed border-[#C9F269]/20 animate-spin-reverse-slow"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-64 rounded-full bg-[#2563EB]/35 blur-[80px]"
-      />
-
-      {/* Top Mode Switcher Bar */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
+      {/* Top Header Bar */}
+      <div className="flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C9F269] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#C9F269]" />
-          </span>
-          <span className="text-[11px] font-mono uppercase tracking-wider text-white/80 font-bold">
-            2026 Interactive Reactor
+          <span className="h-2 w-2 rounded-full bg-amber-400" />
+          <span className="text-[11px] uppercase tracking-wider text-emerald-100/80 font-bold">
+            2026 Syllabus Preview
           </span>
         </div>
+        <span className="text-[11px] font-semibold text-amber-300">
+          6 Core Modules
+        </span>
+      </div>
 
-        <div className="inline-flex rounded-full bg-white/10 p-1 border border-white/15 backdrop-blur-xs">
-          <button
-            type="button"
-            onClick={() => setMode("orbit")}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
-              mode === "orbit"
-                ? "bg-[#C9F269] text-[#141B5E] shadow-xs"
-                : "text-white/75 hover:text-white"
-            }`}
-          >
-            <Orbit className="h-3 w-3" /> 2026 Orbit
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("radar")}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
-              mode === "radar"
-                ? "bg-[#C9F269] text-[#141B5E] shadow-xs"
-                : "text-white/75 hover:text-white"
-            }`}
-          >
-            <Radar className="h-3 w-3" /> 3D Radar
-          </button>
+      <div className="space-y-4">
+        {/* 6 Multi-Color Module Selector Pills */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+          {ORBITAL_TOPICS.map((item, idx) => {
+            const Icon = item.icon;
+            const isSelected = idx === activeIdx;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                onMouseEnter={() => setActiveIdx(idx)}
+                className={`rounded-xl p-2 text-center transition-colors cursor-pointer border flex flex-col items-center gap-1 ${
+                  isSelected
+                    ? "bg-amber-300 text-[#142620] border-amber-300 font-bold"
+                    : "bg-white/[0.06] text-white/80 border-white/10 hover:bg-white/12"
+                }`}
+              >
+                <Icon
+                  className={`h-3.5 w-3.5 ${
+                    isSelected ? "text-[#142620]" : "text-amber-300"
+                  }`}
+                />
+                <span className="text-[11px] font-bold leading-none">{item.short}</span>
+                <span
+                  className={`text-[9px] font-mono ${
+                    isSelected ? "text-[#142620]/75" : "text-white/50"
+                  }`}
+                >
+                  {item.quarter}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Module Preview Card */}
+        <div
+          key={active.id}
+          className="rounded-2xl bg-white/[0.08] border border-white/15 p-5 space-y-3.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-lg ${active.badgeCls} px-2.5 py-1 text-[11px] font-bold`}
+            >
+              <ActiveIcon className="h-3.5 w-3.5" />
+              {active.quarter}
+            </span>
+            <div className="flex items-center gap-2 text-[11px] text-emerald-100/80">
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3 text-amber-300" /> {active.mins}m
+              </span>
+              <span>•</span>
+              <span className="inline-flex items-center gap-1">
+                <BookOpen className="h-3 w-3 text-amber-300" /> {active.slides} slides
+              </span>
+            </div>
+          </div>
+
+          <h3 className="font-serif text-xl sm:text-2xl font-bold leading-snug text-white">
+            {active.title}
+          </h3>
+
+          <p className="text-xs sm:text-sm text-emerald-50/85 leading-relaxed">
+            {active.fact}
+          </p>
+
+          <div className="rounded-xl bg-black/25 border border-amber-300/30 px-3.5 py-2.5 flex items-center gap-2 text-xs">
+            <Sparkles className="h-4 w-4 text-amber-300 shrink-0" />
+            <span className="text-white/95">
+              <strong className="text-amber-300">Memory Trick:</strong> {active.hook}
+            </span>
+          </div>
         </div>
       </div>
 
-      {mode === "orbit" ? (
-        <div
-          style={{
-            transform: `perspective(1000px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-            transition: "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
-          className="relative z-10 space-y-4 will-change-transform"
-        >
-          {/* 6 Interactive Orbiting Capsule Nodes */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-            {ORBITAL_TOPICS.map((item, idx) => {
-              const Icon = item.icon;
-              const isSelected = idx === activeIdx;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveIdx(idx)}
-                  onMouseEnter={() => setActiveIdx(idx)}
-                  className={`rounded-2xl p-2 text-center transition-all cursor-pointer border flex flex-col items-center gap-1 ${
-                    isSelected
-                      ? "bg-white text-[#141B5E] border-white shadow-[0_10px_25px_rgba(201,242,105,0.3)] -translate-y-1 scale-[1.03]"
-                      : "bg-white/[0.07] text-white/80 border-white/10 hover:bg-white/15"
-                  }`}
-                >
-                  <Icon
-                    className={`h-3.5 w-3.5 ${
-                      isSelected ? "text-[#2563EB]" : "text-[#C9F269]"
-                    }`}
-                  />
-                  <span className="text-[11px] font-bold leading-none">{item.short}</span>
-                  <span
-                    className={`text-[9px] font-mono ${
-                      isSelected ? "text-slate-500" : "text-white/50"
-                    }`}
-                  >
-                    {item.quarter}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Central Levitating 3D Hologram Lesson Card */}
-          <div
-            key={active.id}
-            className="rounded-[24px] bg-white/[0.1] backdrop-blur-md border border-white/20 p-5 space-y-3.5 shadow-2xl animate-fade-slide-up"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r ${active.color} px-3 py-1 text-[11px] font-bold text-white shadow-sm`}
-              >
-                <ActiveIcon className="h-3.5 w-3.5" />
-                {active.quarter} • 2026 Module
-              </span>
-              <div className="flex items-center gap-2 text-[11px] font-mono text-white/80">
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3 w-3 text-[#C9F269]" /> {active.mins}m
-                </span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1">
-                  <BookOpen className="h-3 w-3 text-[#C9F269]" /> {active.slides} slides
-                </span>
-              </div>
-            </div>
-
-            <h3 className="font-serif text-xl sm:text-2xl font-bold leading-snug text-white">
-              {active.title}
-            </h3>
-
-            <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-              {active.fact}
-            </p>
-
-            {/* Instant Memory Hook Pill */}
-            <div className="rounded-xl bg-[#090E24]/70 border border-[#C9F269]/35 px-3.5 py-2.5 flex items-center gap-2 text-xs">
-              <Sparkles className="h-4 w-4 text-[#C9F269] shrink-0" />
-              <span className="text-white/95">
-                <strong className="text-[#C9F269]">Memory Hook:</strong> {active.hook}
-              </span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="relative z-10 rounded-[24px] bg-white text-[#141B5E] p-4 animate-fade-slide-up">
-          <RadarMastery3D axes={HERO_RADAR_AXES} />
-        </div>
-      )}
-
       {/* Bottom Free Sample Lesson Dock */}
-      <div className="relative z-10 rounded-2xl bg-black/30 border border-white/15 p-3.5 flex items-center justify-between gap-3">
+      <div className="rounded-xl bg-black/25 border border-white/15 p-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Link href={previewHref} className="relative shrink-0 group">
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 rounded-xl bg-[#C9F269]/60 animate-pulse-ring"
-            />
-            <span className="relative h-10 w-10 rounded-xl bg-[#C9F269] text-[#141B5E] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+          <Link href={previewHref} className="shrink-0">
+            <span className="h-10 w-10 rounded-xl bg-amber-300 text-[#142620] flex items-center justify-center shadow-xs">
               <Play className="h-4 w-4 fill-current ml-0.5" />
             </span>
           </Link>
           <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9F269] font-bold">
-              Free Sample Lesson + Slide Deck
+            <p className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">
+              Free Sample Lesson
             </p>
             <p className="text-xs font-bold text-white truncate">{firstPartTitle}</p>
           </div>
@@ -328,9 +241,9 @@ export function HeroOrbitalStage({
           <Button
             variant="secondary"
             size="sm"
-            className="bg-white text-[#141B5E] hover:bg-[#C9F269] border-none text-xs"
+            className="bg-white text-[#142620] hover:bg-amber-300 border-none text-xs font-bold"
           >
-            Watch <ArrowRight className="h-3.5 w-3.5" />
+            Open <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         </Link>
       </div>

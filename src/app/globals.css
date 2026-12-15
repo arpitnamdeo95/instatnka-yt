@@ -2,29 +2,29 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --cream: #f2f3f7;
+  --cream: #f7f6f2;
   --cream-2: #ffffff;
-  --sand: #e8eaee;
-  --forest: #181a1f;
-  --forest-2: #272a33;
-  --peacock: #2563eb;
-  --terracotta: #2563eb;
-  --gold: #f5b041;
-  --volt: #c9f269;
-  --plum: #7c3aed;
+  --sand: #eceae3;
+  --forest: #142620;
+  --forest-2: #1f3730;
+  --peacock: #0f766e;
+  --terracotta: #c2410c;
+  --gold: #d97706;
+  --volt: #fde68a;
+  --plum: #6d28d9;
   --sage: #cbd5e1;
-  --ink: #181a1f;
-  --muted: #64748b;
+  --ink: #18181b;
+  --muted: #57534e;
 }
 
 [data-theme="dark"] {
-  --cream: #0b101b;
-  --cream-2: #121a2b;
-  --sand: #1b253a;
+  --cream: #0e1217;
+  --cream-2: #151b23;
+  --sand: #1e2631;
   --forest: #f8fafc;
   --forest-2: #1e293b;
-  --peacock: #60a5fa;
-  --terracotta: #3b82f6;
+  --peacock: #14b8a6;
+  --terracotta: #fb923c;
   --ink: #f8fafc;
   --muted: #94a3b8;
 }

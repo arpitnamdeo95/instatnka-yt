@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { isStudentWorkspacePath } from "@/components/navigation/StudentSidebar";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -17,7 +18,7 @@ export function Header() {
 
   const isExamRunner = pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests";
   const isAppWorkspace =
-    pathname.startsWith("/dashboard") ||
+    isStudentWorkspacePath(pathname) ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/partner");
 
@@ -56,7 +57,7 @@ export function Header() {
                 href={item.href}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
                   active
-                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white font-semibold shadow-xs"
+                    ? "bg-[#142620] dark:bg-[#0D9488] text-white font-semibold shadow-xs"
                     : "text-forest/80 hover:text-forest hover:bg-forest/5"
                 }`}
               >

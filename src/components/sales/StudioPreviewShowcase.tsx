@@ -58,21 +58,21 @@ export function StudioPreviewShowcase({
   const [tab, setTab] = useState<TabId>("player");
 
   return (
-    <div className="rounded-[34px] bg-gradient-to-br from-[#0F172A] via-[#141B5E] to-[#1E3A8A] p-6 sm:p-10 text-white shadow-[0_28px_70px_-20px_rgba(20,27,94,0.55)] border border-white/10 relative overflow-hidden">
+    <div className="rounded-[34px] bg-gradient-to-br from-[#0F172A] via-[#142620] to-[#1D3B32] p-6 sm:p-10 text-white shadow-[0_28px_70px_-20px_rgba(20, 38, 32,0.55)] border border-white/10 relative overflow-hidden">
       {/* Ambient glow inside dark showcase */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#2563EB]/35 blur-[90px]"
+        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#0F5C4C]/35 blur-[90px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#C9F269]/20 blur-[90px]"
+        className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#FCD34D]/20 blur-[90px]"
       />
 
       <div className="relative z-10 space-y-7">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <Badge className="bg-[#C9F269] text-[#141B5E] border-none">
+            <Badge className="bg-[#FCD34D] text-[#142620] border-none">
               <Sparkles className="h-3.5 w-3.5" /> Peek Inside Your Student Dashboard
             </Badge>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold leading-tight">
@@ -84,7 +84,7 @@ export function StudioPreviewShowcase({
             variant="secondary"
             size="md"
             onClick={onEnrollClick}
-            className="bg-[#C9F269] text-[#141B5E] hover:bg-white border-none shrink-0"
+            className="bg-[#FCD34D] text-[#142620] hover:bg-white border-none shrink-0"
           >
             Unlock Full Studio <ArrowRight className="h-4 w-4" />
           </Button>
@@ -102,7 +102,7 @@ export function StudioPreviewShowcase({
                 onClick={() => setTab(t.id)}
                 className={`rounded-2xl p-3.5 text-left transition-all cursor-pointer border ${
                   active
-                    ? "bg-white text-[#141B5E] border-white shadow-lg -translate-y-0.5"
+                    ? "bg-white text-[#142620] border-white shadow-lg -translate-y-0.5"
                     : "bg-white/[0.07] text-white/85 border-white/10 hover:bg-white/[0.12]"
                 }`}
               >
@@ -110,8 +110,8 @@ export function StudioPreviewShowcase({
                   <span
                     className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${
                       active
-                        ? "bg-[#2563EB] text-white"
-                        : "bg-white/10 text-[#C9F269]"
+                        ? "bg-[#0F5C4C] text-white"
+                        : "bg-white/10 text-[#FCD34D]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -135,7 +135,7 @@ export function StudioPreviewShowcase({
         {/* 3D Interactive Studio Window Frame */}
         <Tilt3DCard
           maxTilt={4}
-          className="rounded-[26px] bg-[#0B101B]/90 border border-white/15 shadow-2xl overflow-hidden"
+          className="rounded-[26px] bg-[#0E1217]/90 border border-white/15 shadow-2xl overflow-hidden"
         >
           {/* Fake Studio Window Header */}
           <div className="flex items-center justify-between px-4 sm:px-5 py-3 bg-white/[0.05] border-b border-white/10">
@@ -157,15 +157,15 @@ export function StudioPreviewShowcase({
           <div key={tab} className="p-5 sm:p-7 animate-fade-slide-up">
             {tab === "player" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-br from-[#141B5E] to-[#2563EB]/80 border border-white/15 p-5 space-y-4">
+                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-br from-[#142620] to-[#0F5C4C]/80 border border-white/15 p-5 space-y-4">
                   <div className="flex items-center justify-between text-xs text-white/80">
-                    <span className="rounded-full bg-[#C9F269] text-[#141B5E] px-2.5 py-0.5 font-bold text-[10px]">
+                    <span className="rounded-full bg-[#FCD34D] text-[#142620] px-2.5 py-0.5 font-bold text-[10px]">
                       HD 1080p • 1.25x Speed
                     </span>
                     <span className="font-mono">08:42 / 16:00</span>
                   </div>
                   <div className="py-6 flex flex-col items-center justify-center text-center gap-2">
-                    <span className="h-14 w-14 rounded-full bg-white text-[#2563EB] flex items-center justify-center shadow-xl">
+                    <span className="h-14 w-14 rounded-full bg-white text-[#0F5C4C] flex items-center justify-center shadow-xl">
                       <PlayCircle className="h-8 w-8" />
                     </span>
                     <p className="font-bold text-base">
@@ -176,12 +176,12 @@ export function StudioPreviewShowcase({
                     </p>
                   </div>
                   <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
-                    <div className="h-full w-[55%] rounded-full bg-[#C9F269]" />
+                    <div className="h-full w-[55%] rounded-full bg-[#FCD34D]" />
                   </div>
                 </div>
 
                 <div className="lg:col-span-5 rounded-2xl bg-white/[0.06] border border-white/10 p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#C9F269]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#FCD34D]">
                     <BookOpen className="h-4 w-4" /> Paired Slide E-Book (Slide 4 / 12)
                   </div>
                   <p className="text-sm font-bold text-white">
@@ -189,15 +189,15 @@ export function StudioPreviewShowcase({
                   </p>
                   <ul className="space-y-2 text-xs text-white/80">
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#C9F269] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#FCD34D] shrink-0 mt-0.5" />
                       <span>Bullet-only slides built for 3-minute mobile swipe revision</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#C9F269] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#FCD34D] shrink-0 mt-0.5" />
                       <span>Private revision notes saved directly below each slide</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#C9F269] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#FCD34D] shrink-0 mt-0.5" />
                       <span>Dynamic watermark &amp; 2-device protected access</span>
                     </li>
                   </ul>
@@ -208,7 +208,7 @@ export function StudioPreviewShowcase({
             {tab === "radar" && (
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-7 space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#C9F269]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#FCD34D]">
                     Live Subject-Wise Mastery Telemetry
                   </p>
                   <h3 className="font-serif text-2xl font-bold">
@@ -220,7 +220,7 @@ export function StudioPreviewShowcase({
                 </div>
                 <div className="md:col-span-5 space-y-2.5">
                   {[
-                    { topic: "Polity & Constitution", pct: 94, color: "bg-[#C9F269]" },
+                    { topic: "Polity & Constitution", pct: 94, color: "bg-[#FCD34D]" },
                     { topic: "Union Budget & RBI", pct: 86, color: "bg-sky-400" },
                     { topic: "ISRO & Space 2026", pct: 91, color: "bg-blue-400" },
                     { topic: "Awards & Sports", pct: 97, color: "bg-emerald-400" },
@@ -228,7 +228,7 @@ export function StudioPreviewShowcase({
                     <div key={bar.topic} className="space-y-1">
                       <div className="flex justify-between text-xs font-semibold">
                         <span className="text-white/90">{bar.topic}</span>
-                        <span className="font-mono text-[#C9F269]">{bar.pct}%</span>
+                        <span className="font-mono text-[#FCD34D]">{bar.pct}%</span>
                       </div>
                       <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                         <div
@@ -246,7 +246,7 @@ export function StudioPreviewShowcase({
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#C9F269]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#FCD34D]">
                       One-Click Starred Revision Vault
                     </p>
                     <h3 className="font-serif text-2xl font-bold mt-0.5">
@@ -276,7 +276,7 @@ export function StudioPreviewShowcase({
                       key={c.tag}
                       className="rounded-2xl bg-white/[0.06] border border-white/10 p-4 space-y-2"
                     >
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C9F269]">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FCD34D]">
                         <Star className="h-3 w-3 fill-current" /> {c.tag}
                       </span>
                       <p className="text-xs text-white/85 leading-relaxed">{c.fact}</p>
@@ -302,7 +302,7 @@ export function StudioPreviewShowcase({
                 <div className="md:col-span-5 rounded-2xl bg-white/[0.07] border border-white/10 p-4 space-y-2.5">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span>Today&apos;s Drill</span>
-                    <span className="text-[#C9F269]">5 / 5 Correct</span>
+                    <span className="text-[#FCD34D]">5 / 5 Correct</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {["M", "T", "W", "T", "F", "S", "S"].map((d, idx) => (
@@ -310,7 +310,7 @@ export function StudioPreviewShowcase({
                         key={`${d}-${idx}`}
                         className={`h-8 flex-1 rounded-xl flex items-center justify-center text-xs font-bold ${
                           idx < 5
-                            ? "bg-[#C9F269] text-[#141B5E]"
+                            ? "bg-[#FCD34D] text-[#142620]"
                             : "bg-white/10 text-white/50"
                         }`}
                       >

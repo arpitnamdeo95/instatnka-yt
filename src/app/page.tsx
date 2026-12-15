@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Play,
-  Clock,
   ShieldCheck,
   ChevronDown,
   MessageCircle,
@@ -133,8 +132,6 @@ const FAQS = [
 
 export default function SalesLandingPage() {
   const { user } = useAuth();
-  const heroRef = useRef<HTMLElement>(null);
-  const [heroSpot, setHeroSpot] = useState({ x: 500, y: 260, active: false });
   const [course, setCourse] = useState<SingleCourseData>(DEMO_SINGLE_COURSE);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
@@ -237,36 +234,24 @@ export default function SalesLandingPage() {
     setCheckoutOpen(true);
   };
 
-  const handleHeroPointerMove = (e: React.MouseEvent<HTMLElement>) => {
-    const el = heroRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    setHeroSpot({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      active: true,
-    });
-  };
-
   return (
-    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 pb-24 md:pb-16 transition-colors overflow-x-clip">
+    <div className="min-h-screen bg-[#F7F6F2] dark:bg-[#0E1217] text-[#18181B] dark:text-slate-100 pb-24 md:pb-16 transition-colors overflow-x-clip">
       <ScrollProgressBar />
 
-      {/* FLOATING QUICK-JUMP GLASS PILL DOCK (DESKTOP) */}
+      {/* FLOATING QUICK-JUMP PILL DOCK (DESKTOP) */}
       <div
-        className={`hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-full bg-[#141B5E]/90 dark:bg-[#121A2B]/95 backdrop-blur-xl border border-white/15 px-3 py-1.5 shadow-[0_18px_45px_rgba(20,27,94,0.45)] text-white transition-all duration-500 ${showFloatingDock
+        className={`hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-full bg-[#142620]/95 dark:bg-[#151B23]/95 backdrop-blur-xl border border-white/15 px-3 py-1.5 shadow-xl text-white transition-all duration-500 ${showFloatingDock
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-8 pointer-events-none"
           }`}
       >
-        <span className="inline-flex items-center gap-1 px-2.5 text-[11px] font-mono text-[#C9F269] font-bold">
+        <span className="inline-flex items-center gap-1 px-2.5 text-[11px] font-mono text-amber-300 font-bold">
           <Compass className="h-3.5 w-3.5" /> Explore
         </span>
         {[
+          { href: "/packs", label: "Micro-Packs" },
           { href: "#reel", label: "2026 Time-Reel" },
           { href: "#planner", label: "Study Planner" },
-          { href: "#studio", label: "3D Studio" },
-          { href: "#mobile-slides", label: "3D Phone" },
           { href: "#quiz", label: "Live Quiz" },
           { href: "#curriculum", label: "Syllabus" },
         ].map((nav) => (
@@ -281,165 +266,129 @@ export default function SalesLandingPage() {
         <button
           type="button"
           onClick={openCheckout}
-          className="ml-1 rounded-full bg-[#C9F269] text-[#141B5E] px-3.5 py-1 text-xs font-bold hover:bg-white transition-colors cursor-pointer"
+          className="ml-1 rounded-full bg-amber-300 text-[#142620] px-3.5 py-1 text-xs font-bold hover:bg-white transition-colors cursor-pointer"
         >
           Enroll ₹{activePriceInr}
         </button>
       </div>
 
-      {/* SECTION 1: CURSOR-REACTIVE KINETIC 3D HERO */}
-      <section
-        ref={heroRef}
-        onMouseMove={handleHeroPointerMove}
-        onMouseLeave={() => setHeroSpot((s) => ({ ...s, active: false }))}
-        className="relative overflow-hidden pt-7 pb-10 sm:pt-11 sm:pb-14 bg-hero-grid"
-      >
-        {/* Cursor-Tracking Interactive Ambient Spotlight */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-          style={{
-            opacity: heroSpot.active ? 1 : 0,
-            background: `radial-gradient(560px circle at ${heroSpot.x}px ${heroSpot.y}px, rgba(37, 99, 235, 0.13), transparent 70%)`,
-          }}
-        />
-
-        {/* Ambient Floating Studio Orbs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/5 h-96 w-96 rounded-full bg-blue-500/18 blur-[110px] animate-orb-slow"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-20 right-1/6 h-80 w-80 rounded-full bg-[#C9F269]/35 blur-[110px] animate-orb-reverse"
-        />
-
+      {/* SECTION 1: EDITORIAL MULTI-COLOR HERO */}
+      <section className="relative overflow-hidden pt-7 pb-10 sm:pt-11 sm:pb-14 bg-editorial-dots">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* LEFT KINETIC HERO STAGE (7 COLS) */}
+            {/* LEFT HERO STAGE (7 COLS) */}
             <SpotlightCard
-              maxTilt={2}
-              className="lg:col-span-7 rounded-[34px] bg-white/95 dark:bg-[#121A2B]/95 backdrop-blur-md border border-black/[0.06] dark:border-white/[0.08] shadow-[0_24px_64px_-20px_rgba(20,27,94,0.16)] p-7 sm:p-10"
+              maxTilt={0}
+              className="lg:col-span-7 rounded-[28px] bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] shadow-sm p-7 sm:p-10"
             >
               <div className="h-full flex flex-col justify-between gap-7">
                 <div className="space-y-5">
-                  {/* Live Pulse Badges */}
+                  {/* Editorial Badges */}
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3.5 py-1 text-xs font-bold shadow-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-500/30 text-[#92400E] dark:text-amber-300 px-3.5 py-1 text-xs font-bold">
                       <Zap className="h-3.5 w-3.5 fill-current" /> 2026 Year-End Edition
                     </span>
-                    <a
-                      href="#reel"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#141B5E]/5 dark:bg-white/10 hover:bg-[#2563EB]/10 px-3 py-1 text-xs font-bold text-[#141B5E] dark:text-slate-200 transition-colors"
+                    <Link
+                      href="/packs"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#C2410C]/10 hover:bg-[#C2410C]/15 px-3 py-1 text-xs font-bold text-[#C2410C] dark:text-orange-300 transition-colors"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] animate-pulse" />
-                      Jan–Dec 2026 Interactive Reel ↓
-                    </a>
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" />
+                      Try 5-Step Micro-Topic Packs →
+                    </Link>
                   </div>
 
-                  {/* 3D Flip-Word Kinetic Display Headline */}
-                  <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.08] text-[#141B5E] dark:text-white">
+                  {/* Editorial Serif Display Headline */}
+                  <h1 className="font-serif text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-[1.1] text-[#18181B] dark:text-white">
                     Master 2026{" "}
                     <span
                       key={wordIdx}
-                      className="animate-word-flip inline-block rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white px-3.5 py-0.5 shadow-[0_10px_25px_-8px_rgba(37,99,235,0.65)]"
+                      className="animate-word-flip inline-block rounded-xl bg-[#C2410C] text-white px-3.5 py-0.5 shadow-xs"
                     >
                       {KINETIC_FLIP_WORDS[wordIdx]}
                     </span>{" "}
-                    in Crisp 15–20 Min Visual Sprints
+                    in 10–15 Min Guided Sprints
                   </h1>
 
-                  <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                    Ditch 3-hour boring marathons and 400-page Telegram PDFs. Every high-yield video lesson pairs with a{" "}
-                    <strong className="text-[#141B5E] dark:text-white">
-                      swipeable mobile Slide E-Book
+                  <p className="text-base sm:text-lg text-stone-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                    Skip 3-hour marathons and 400-page PDFs. Learn every topic through{" "}
+                    <strong className="text-[#18181B] dark:text-white">
+                      5-Step Micro-Topic Packs (Listen · Flashcards · Word Rain · Quiz)
                     </strong>
-                    , Daily 5-MCQ streak, and a 1-page Exam-Eve Cram Sheet.
+                    , HD video classes, and mobile Slide E-Books.
                   </p>
 
-                  {/* Magnetic Primary CTA + Free Preview CTA */}
-                  <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                    <MagneticWrap strength={0.22}>
-                      <Button
-                        variant="primary"
-                        size="lg"
-                        onClick={openCheckout}
-                        className="relative overflow-hidden group shadow-[0_14px_32px_-8px_rgba(37,99,235,0.6)]"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-btn-shimmer"
-                        />
-                        <span className="relative z-10 inline-flex items-center gap-2">
-                          Enroll Now — ₹{activePriceInr}
-                          {course.originalPriceInr > activePriceInr && (
-                            <span className="text-xs line-through opacity-75">
-                              ₹{course.originalPriceInr}
-                            </span>
-                          )}
-                          <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                        </span>
-                      </Button>
-                    </MagneticWrap>
+                  {/* Primary CTA + Free Micro-Pack CTA */}
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={openCheckout}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        Enroll Now — ₹{activePriceInr}
+                        {course.originalPriceInr > activePriceInr && (
+                          <span className="text-xs line-through opacity-75">
+                            ₹{course.originalPriceInr}
+                          </span>
+                        )}
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </Button>
 
-                    <Link href={previewHref}>
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        className="hover:-translate-y-0.5 transition-transform bg-white dark:bg-transparent"
-                      >
-                        <Play className="h-4 w-4 fill-current text-[#2563EB]" />
-                        Watch Free Sample
+                    <Link href="/packs">
+                      <Button variant="outline" size="lg">
+                        <Play className="h-4 w-4 fill-current text-[#C2410C]" />
+                        Try Free Micro-Pack
                       </Button>
                     </Link>
                   </div>
 
                   {/* Micro Trust Row */}
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-stone-500 dark:text-slate-400">
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       Instant Razorpay Unlock
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                      3D Studio GST Invoice
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      Official GST Tax Invoice
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       UPSC • SSC • Banking • PSC
                     </span>
                   </div>
                 </div>
 
-                {/* Bottom 3 Tactile Feature Capsules */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-black/[0.05] dark:border-white/[0.08]">
-                  <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] p-3.5 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
-                    <span className="h-9 w-9 rounded-xl bg-blue-600/10 text-blue-600 flex items-center justify-center shrink-0">
-                      <Clock className="h-4 w-4" />
+                {/* Bottom 3 Multi-Color Feature Capsules */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-stone-200/80 dark:border-white/[0.08]">
+                  <div className="rounded-xl bg-[#FAF9F5] dark:bg-white/[0.04] border border-stone-200/60 dark:border-white/[0.06] p-3.5 flex items-center gap-3">
+                    <span className="h-9 w-9 rounded-lg bg-orange-500/12 text-[#C2410C] flex items-center justify-center shrink-0">
+                      <Sparkles className="h-4 w-4" />
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-[#181A1F] dark:text-white">
-                        {totalParts} Focused Parts
+                      <p className="text-xs font-bold text-[#18181B] dark:text-white">
+                        Micro-Topic Packs
                       </p>
-                      <p className="text-[11px] text-slate-500">{totalMinutes} mins zero-fluff</p>
+                      <p className="text-[11px] text-stone-500">Voice · Cards · Rain</p>
                     </div>
                   </div>
-                  <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] p-3.5 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
-                    <span className="h-9 w-9 rounded-xl bg-emerald-500/12 text-emerald-600 flex items-center justify-center shrink-0">
+                  <div className="rounded-xl bg-[#FAF9F5] dark:bg-white/[0.04] border border-stone-200/60 dark:border-white/[0.06] p-3.5 flex items-center gap-3">
+                    <span className="h-9 w-9 rounded-lg bg-emerald-600/12 text-[#0F5C4C] dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <BookOpen className="h-4 w-4" />
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-[#181A1F] dark:text-white">Slide E-Book</p>
-                      <p className="text-[11px] text-slate-500">Paired with every part</p>
+                      <p className="text-xs font-bold text-[#18181B] dark:text-white">Slide E-Books</p>
+                      <p className="text-[11px] text-stone-500">Paired with {totalParts} lessons</p>
                     </div>
                   </div>
-                  <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] p-3.5 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
-                    <span className="h-9 w-9 rounded-xl bg-violet-500/12 text-violet-600 flex items-center justify-center shrink-0">
+                  <div className="rounded-xl bg-[#FAF9F5] dark:bg-white/[0.04] border border-stone-200/60 dark:border-white/[0.06] p-3.5 flex items-center gap-3">
+                    <span className="h-9 w-9 rounded-lg bg-amber-500/15 text-[#B45309] dark:text-amber-300 flex items-center justify-center shrink-0">
                       <ShieldCheck className="h-4 w-4" />
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-[#181A1F] dark:text-white">1-Year Access</p>
-                      <p className="text-[11px] text-slate-500">Phone + Laptop synced</p>
+                      <p className="text-xs font-bold text-[#18181B] dark:text-white">1-Year Access</p>
+                      <p className="text-[11px] text-stone-500">Phone + Laptop synced</p>
                     </div>
                   </div>
                 </div>
@@ -463,7 +412,7 @@ export default function SalesLandingPage() {
                 value: 12,
                 suffix: " Months",
                 label: "Complete Jan–Dec 2026",
-                accent: "text-[#2563EB] bg-blue-600/10",
+                accent: "text-[#C2410C] bg-orange-500/12",
               },
               {
                 icon: Layers,
@@ -491,20 +440,20 @@ export default function SalesLandingPage() {
               return (
                 <SpotlightCard
                   key={stat.label}
-                  maxTilt={5}
-                  className="rounded-[24px] bg-white/95 dark:bg-[#121A2B]/95 border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs"
+                  maxTilt={0}
+                  className="rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-4 sm:p-5 shadow-2xs"
                 >
                   <div className="flex items-center gap-3.5">
                     <span
-                      className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${stat.accent}`}
+                      className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${stat.accent}`}
                     >
                       <Icon className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white leading-none">
+                      <p className="font-serif text-2xl sm:text-3xl font-bold text-[#18181B] dark:text-white leading-none">
                         <AnimatedCounter target={stat.value} suffix={stat.suffix} />
                       </p>
-                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                      <p className="text-[11px] sm:text-xs text-stone-500 dark:text-slate-400 mt-1 font-medium">
                         {stat.label}
                       </p>
                     </div>
@@ -516,32 +465,30 @@ export default function SalesLandingPage() {
         </div>
       </section>
 
-      {/* SECTION 2: DUAL-VELOCITY COUNTER-ANGLED KINETIC TICKER RIBBONS */}
+      {/* SECTION 2: DUAL-VELOCITY TICKER RIBBONS */}
       <section aria-label="Exam & Topic Coverage Ticker" className="py-5 overflow-hidden space-y-2.5">
-        {/* Top Royal Navy + Lime Volt Ribbon (-0.7deg) */}
-        <div className="-rotate-1 scale-[1.02] bg-[#141B5E] text-white py-3 shadow-md border-y border-white/10 overflow-hidden">
+        <div className="-rotate-1 scale-[1.02] bg-[#142620] text-white py-3 shadow-sm border-y border-white/10 overflow-hidden">
           <div className="flex w-max animate-marquee gap-6 items-center">
             {[...RIBBON_EXAMS, ...RIBBON_EXAMS, ...RIBBON_EXAMS].map((tag, i) => (
               <span
                 key={`ex-${i}`}
                 className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap"
               >
-                <Zap className="h-3.5 w-3.5 text-[#C9F269] fill-[#C9F269]" />
+                <Zap className="h-3.5 w-3.5 text-amber-300 fill-amber-300" />
                 <span>{tag}</span>
               </span>
             ))}
           </div>
         </div>
 
-        {/* Bottom Crisp Glass RibbonScrolling Opposite Direction (+0.6deg) */}
-        <div className="rotate-1 scale-[1.02] bg-white dark:bg-[#121A2B] py-3 shadow-xs border-y border-black/[0.06] dark:border-white/10 overflow-hidden">
+        <div className="rotate-1 scale-[1.02] bg-white dark:bg-[#151B23] py-3 shadow-2xs border-y border-stone-200/80 dark:border-white/10 overflow-hidden">
           <div className="flex w-max animate-marquee-reverse gap-5 items-center">
             {[...RIBBON_THEMES, ...RIBBON_THEMES, ...RIBBON_THEMES].map((topic, i) => (
               <span
                 key={`th-${i}`}
-                className="inline-flex items-center gap-2 rounded-full bg-[#F2F3F7] dark:bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#141B5E] dark:text-slate-200 whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full bg-stone-100 dark:bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#18181B] dark:text-slate-200 whitespace-nowrap"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" />
                 {topic}
               </span>
             ))}
@@ -580,13 +527,13 @@ export default function SalesLandingPage() {
       {/* SECTION 7: 3D FLOATING SMARTPHONE SLIDE SIMULATOR & 3D FLIP FLASHCARDS */}
       <section id="mobile-slides" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <RevealOnScroll>
-          <div className="rounded-[34px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-sm">
+          <div className="rounded-[34px] bg-white dark:bg-[#151B23] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-sm">
             <HomeSlidePreview />
           </div>
         </RevealOnScroll>
 
         <RevealOnScroll>
-          <div className="rounded-[34px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-sm">
+          <div className="rounded-[34px] bg-white dark:bg-[#151B23] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-sm">
             <InteractiveFlashcardShowcase />
           </div>
         </RevealOnScroll>
@@ -605,19 +552,19 @@ export default function SalesLandingPage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <Badge variant="amber">Everything Unlocked After Enrollment</Badge>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white mt-2">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white mt-2">
                 What You Get Inside the 2026 Course
               </h2>
             </div>
             {user ? (
               <Link
                 href="/dashboard"
-                className="text-sm font-semibold text-[#2563EB] hover:underline"
+                className="text-sm font-semibold text-[#0F5C4C] hover:underline"
               >
                 Open My Dashboard →
               </Link>
             ) : (
-              <Link href="/login" className="text-sm font-semibold text-[#2563EB] hover:underline">
+              <Link href="/login" className="text-sm font-semibold text-[#0F5C4C] hover:underline">
                 Sign In to Access Your Account →
               </Link>
             )}
@@ -667,7 +614,7 @@ export default function SalesLandingPage() {
                 <RevealOnScroll key={feat.title} delayMs={i * 65}>
                   <SpotlightCard
                     maxTilt={6}
-                    className="h-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-6 shadow-sm"
+                    className="h-full rounded-[26px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] p-6 shadow-sm"
                   >
                     <div className="space-y-3">
                       <span
@@ -675,7 +622,7 @@ export default function SalesLandingPage() {
                       >
                         <Icon className="h-5 w-5" />
                       </span>
-                      <h3 className="text-lg font-bold text-[#141B5E] dark:text-white">
+                      <h3 className="text-lg font-bold text-[#142620] dark:text-white">
                         {feat.title}
                       </h3>
                       <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -696,7 +643,7 @@ export default function SalesLandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <Badge variant="amber">Full Syllabus Included</Badge>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white mt-2">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white mt-2">
                 Inside the 2026 Year-End Course
               </h2>
             </div>
@@ -711,7 +658,7 @@ export default function SalesLandingPage() {
               return (
                 <div
                   key={ch.id}
-                  className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-sm overflow-hidden transition-all"
+                  className="rounded-[26px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] shadow-sm overflow-hidden transition-all"
                 >
                   <button
                     type="button"
@@ -719,7 +666,7 @@ export default function SalesLandingPage() {
                     className="w-full p-5 sm:px-7 flex items-center justify-between text-left hover:bg-[#F8F9FB] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
                   >
                     <div>
-                      <h3 className="text-lg sm:text-xl font-bold text-[#141B5E] dark:text-white">
+                      <h3 className="text-lg sm:text-xl font-bold text-[#142620] dark:text-white">
                         {ch.title}
                       </h3>
                       <p className="text-xs text-slate-500 mt-0.5">
@@ -741,7 +688,7 @@ export default function SalesLandingPage() {
                         >
                           <div className="flex items-center gap-3">
                             {pt.isFreePreview ? (
-                              <PlayCircle className="h-5 w-5 text-[#2563EB] shrink-0" />
+                              <PlayCircle className="h-5 w-5 text-[#0F5C4C] shrink-0" />
                             ) : (
                               <Lock className="h-5 w-5 text-slate-400 shrink-0" />
                             )}
@@ -784,29 +731,30 @@ export default function SalesLandingPage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <Tilt3DCard
-              maxTilt={8}
-              className="lg:col-span-6 rounded-[28px] bg-gradient-to-br from-[#141B5E] via-[#2563EB] to-[#0F172A] p-7 sm:p-8 text-white shadow-xl flex flex-col justify-between gap-6"
+              maxTilt={0}
+              className="lg:col-span-6 rounded-[28px] bg-[#142620] p-7 sm:p-8 text-white shadow-sm border border-emerald-950/30 flex flex-col justify-between gap-6"
             >
               <div className="space-y-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-bold">
-                  <Gamepad2 className="h-3.5 w-3.5" /> Premium Revision Arcade
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 text-[#142620] px-3 py-1 text-xs font-bold">
+                  <Gamepad2 className="h-3.5 w-3.5" /> Word Rain &amp; Micro-Packs
                 </span>
                 <h2 className="font-serif text-3xl font-bold leading-tight">
-                  Play Word Rain — 60-Second GK &amp; Vocab Sprint
+                  Play Word Rain — 60-Second GK &amp; Fact Sprint
                 </h2>
-                <p className="text-sm text-white/80 leading-relaxed">
-                  Included exclusively for Premium members inside your Student Dashboard. Catch the right answers before they hit the ground.
+                <p className="text-sm text-emerald-100/85 leading-relaxed">
+                  Built into every 5-Step Micro-Topic Pack and your Student Workspace. Catch the right answers before they hit the ground.
                 </p>
               </div>
               <div>
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  onClick={openCheckout}
-                  className="bg-white text-[#141B5E] hover:bg-[#C9F269]"
-                >
-                  Unlock Word Rain with Premium <ArrowRight className="h-4 w-4" />
-                </Button>
+                <Link href="/packs">
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="bg-amber-300 text-[#142620] hover:bg-white font-bold"
+                  >
+                    Play Inside Micro-Packs <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
             </Tilt3DCard>
 
@@ -822,7 +770,7 @@ export default function SalesLandingPage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <Badge variant="violet">Built for Focused Aspirants</Badge>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white">
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white">
               Why Aspirants Prefer Crisp 15-Minute Mastery
             </h2>
           </div>
@@ -832,7 +780,7 @@ export default function SalesLandingPage() {
               <RevealOnScroll key={voice.name} delayMs={idx * 80}>
                 <SpotlightCard
                   maxTilt={6}
-                  className="h-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-6 shadow-sm"
+                  className="h-full rounded-[26px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] p-6 shadow-sm"
                 >
                   <div className="h-full flex flex-col justify-between gap-5">
                     <div className="space-y-4">
@@ -847,7 +795,7 @@ export default function SalesLandingPage() {
                     </div>
 
                     <div className="space-y-3 pt-3 border-t border-black/[0.05] dark:border-white/[0.08]">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269]/40 dark:bg-[#C9F269]/15 text-[#141B5E] dark:text-[#C9F269] px-3 py-1 text-[11px] font-bold">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCD34D]/40 dark:bg-[#FCD34D]/15 text-[#142620] dark:text-[#FCD34D] px-3 py-1 text-[11px] font-bold">
                         <Sparkles className="h-3 w-3" /> {voice.highlight}
                       </span>
                       <div className="flex items-center gap-3">
@@ -857,7 +805,7 @@ export default function SalesLandingPage() {
                           {voice.initials}
                         </span>
                         <div>
-                          <p className="text-sm font-bold text-[#141B5E] dark:text-white">
+                          <p className="text-sm font-bold text-[#142620] dark:text-white">
                             {voice.name}
                           </p>
                           <p className="text-[11px] text-slate-500">{voice.exam}</p>
@@ -872,20 +820,14 @@ export default function SalesLandingPage() {
         </section>
       </RevealOnScroll>
 
-      {/* SECTION 13: ROTATING ELECTRIC BORDER-BEAM FLAGSHIP PRICING CARD */}
+      {/* SECTION 13: FLAGSHIP PRICING CARD */}
       <RevealOnScroll>
         <section id="buy" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="relative p-[2.5px] rounded-[34px] overflow-hidden shadow-[0_28px_72px_-20px_rgba(37,99,235,0.32)]">
-            {/* Rotating Conic Electric Border Beam */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-[100%] bg-[conic-gradient(from_0deg,#2563EB_0deg,#C9F269_120deg,transparent_220deg,#38BDF8_300deg,#2563EB_360deg)] animate-border-beam"
-            />
-
-            <div className="relative rounded-[32px] bg-white dark:bg-[#121A2B] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="rounded-[32px] border-2 border-[#0F5C4C]/35 dark:border-teal-500/35 overflow-hidden shadow-md">
+            <div className="relative rounded-[30px] bg-white dark:bg-[#151B23] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7 space-y-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-bold">
+                  <span className="rounded-full bg-amber-400/20 border border-amber-500/30 text-[#92400E] dark:text-amber-300 px-3 py-1 text-xs font-bold">
                     <Zap className="h-3.5 w-3.5 inline mr-1" />
                     Save {savingsPct}% Launch Offer
                   </span>
@@ -894,7 +836,7 @@ export default function SalesLandingPage() {
                   </span>
                 </div>
 
-                <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white">
+                <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white">
                   {course.title}
                 </h2>
 
@@ -922,8 +864,8 @@ export default function SalesLandingPage() {
                       { v: timeLeft.mins, l: "Min" },
                       { v: timeLeft.secs, l: "Sec" },
                     ].map((t) => (
-                      <div key={t.l} className="rounded-xl bg-white dark:bg-[#121A2B] py-2 shadow-xs">
-                        <p className="font-mono text-lg font-bold text-[#141B5E] dark:text-white">
+                      <div key={t.l} className="rounded-xl bg-white dark:bg-[#151B23] py-2 shadow-xs">
+                        <p className="font-mono text-lg font-bold text-[#142620] dark:text-white">
                           {String(t.v).padStart(2, "0")}
                         </p>
                         <p className="text-[10px] text-slate-400 uppercase">{t.l}</p>
@@ -934,7 +876,7 @@ export default function SalesLandingPage() {
 
                 <div>
                   <div className="flex items-baseline justify-center gap-2.5">
-                    <span className="text-4xl sm:text-5xl font-bold text-[#141B5E] dark:text-white">
+                    <span className="text-4xl sm:text-5xl font-bold text-[#142620] dark:text-white">
                       ₹{activePriceInr}
                     </span>
                     {course.originalPriceInr > activePriceInr && (
@@ -964,7 +906,7 @@ export default function SalesLandingPage() {
                 </MagneticWrap>
 
                 <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
-                  <Award className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <Award className="h-3.5 w-3.5 text-[#0F5C4C]" />
                   <span>UPI, Cards, NetBanking via Razorpay</span>
                 </div>
               </div>
@@ -981,13 +923,13 @@ export default function SalesLandingPage() {
               <Badge variant="amber">
                 <Newspaper className="h-3.5 w-3.5" /> Free Current Affairs Briefs
               </Badge>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white mt-2">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white mt-2">
                 Read High-Yield 2026 Exam Guides
               </h2>
             </div>
             <Link
               href="/blog"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F5C4C] hover:underline"
             >
               Explore All 10 Study Guides <ArrowRight className="h-4 w-4" />
             </Link>
@@ -999,7 +941,7 @@ export default function SalesLandingPage() {
                 <Link href={`/blog/${post.slug}`} className="block h-full group">
                   <Tilt3DCard
                     maxTilt={6}
-                    className="h-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden shadow-sm flex flex-col justify-between"
+                    className="h-full rounded-[26px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden shadow-sm flex flex-col justify-between"
                   >
                     <div>
                       <div
@@ -1013,7 +955,7 @@ export default function SalesLandingPage() {
                         </span>
                       </div>
                       <div className="p-5 space-y-2.5">
-                        <h3 className="font-bold text-base text-[#141B5E] dark:text-white leading-snug group-hover:text-[#2563EB] transition-colors line-clamp-2">
+                        <h3 className="font-bold text-base text-[#142620] dark:text-white leading-snug group-hover:text-[#0F5C4C] transition-colors line-clamp-2">
                           {post.title}
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">
@@ -1022,7 +964,7 @@ export default function SalesLandingPage() {
                       </div>
                     </div>
                     <div className="px-5 pb-5">
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB]">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F5C4C]">
                         Read Guide{" "}
                         <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                       </span>
@@ -1038,7 +980,7 @@ export default function SalesLandingPage() {
       {/* SECTION 15: FAQ BENTO */}
       <RevealOnScroll>
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
-          <h2 className="font-serif text-3xl font-bold text-center text-[#141B5E] dark:text-white">
+          <h2 className="font-serif text-3xl font-bold text-center text-[#142620] dark:text-white">
             Frequently Asked Questions
           </h2>
           <div className="space-y-3">
@@ -1047,7 +989,7 @@ export default function SalesLandingPage() {
               return (
                 <div
                   key={item.q}
-                  className="rounded-[22px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden shadow-xs transition-all"
+                  className="rounded-[22px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden shadow-xs transition-all"
                 >
                   <button
                     type="button"
@@ -1077,7 +1019,7 @@ export default function SalesLandingPage() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.08] px-5 py-2.5 text-xs font-semibold text-[#181A1F] dark:text-white hover:border-emerald-500 transition-colors shadow-xs"
+              className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#151B23] border border-black/[0.08] px-5 py-2.5 text-xs font-semibold text-[#181A1F] dark:text-white hover:border-emerald-500 transition-colors shadow-xs"
             >
               <MessageCircle className="h-4 w-4 text-emerald-500" />
               Still have questions? Chat on WhatsApp
@@ -1087,7 +1029,7 @@ export default function SalesLandingPage() {
       </RevealOnScroll>
 
       {/* Sticky Mobile Buy Bar */}
-      <div className="md:hidden fixed bottom-3 inset-x-3 z-40 rounded-2xl bg-[#141B5E] text-white p-3 shadow-2xl flex items-center justify-between gap-3">
+      <div className="md:hidden fixed bottom-3 inset-x-3 z-40 rounded-2xl bg-[#142620] text-white p-3 shadow-2xl flex items-center justify-between gap-3">
         <div>
           <p className="text-xs text-white/70">2026 Course</p>
           <p className="font-bold text-base">

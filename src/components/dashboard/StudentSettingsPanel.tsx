@@ -195,7 +195,7 @@ export function StudentSettingsPanel({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-[#141B5E] dark:text-white">
+        <h2 className="text-2xl font-bold text-[#142620] dark:text-white">
           {hasPurchased ? "Premium Member Profile & Settings" : "My Profile & Account"}
         </h2>
         <p className="text-sm text-slate-500">
@@ -209,7 +209,7 @@ export function StudentSettingsPanel({
       {hasPurchased ? (
         <Tilt3DCard
           maxTilt={0}
-          className="rounded-[30px] bg-gradient-to-br from-[#0F172A] via-[#141B5E] to-[#1E3A8A] border-2 border-amber-400/60 p-6 sm:p-8 text-white shadow-[0_24px_60px_-16px_rgba(245,176,65,0.3)] relative overflow-hidden"
+          className="rounded-[30px] bg-gradient-to-br from-[#0F172A] via-[#142620] to-[#1D3B32] border-2 border-amber-400/60 p-6 sm:p-8 text-white shadow-[0_24px_60px_-16px_rgba(245,176,65,0.3)] relative overflow-hidden"
         >
           <div
             aria-hidden="true"
@@ -218,7 +218,7 @@ export function StudentSettingsPanel({
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 text-[#141B5E] px-3.5 py-1 text-xs font-extrabold shadow-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 text-[#142620] px-3.5 py-1 text-xs font-extrabold shadow-md">
                   <Crown className="h-3.5 w-3.5 fill-current" /> PREMIUM VIP MEMBER
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-3 py-1 text-xs font-bold">
@@ -264,7 +264,7 @@ export function StudentSettingsPanel({
                   href={`/api/invoice/${purchase.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] px-5 py-2.5 text-xs font-extrabold hover:from-white hover:to-white transition-all shadow-lg"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 text-[#142620] px-5 py-2.5 text-xs font-extrabold hover:from-white hover:to-white transition-all shadow-lg"
                 >
                   <Download className="h-4 w-4" /> Download GST Invoice
                 </a>
@@ -279,12 +279,12 @@ export function StudentSettingsPanel({
           </div>
         </Tilt3DCard>
       ) : (
-        <div className="rounded-[30px] bg-gradient-to-br from-[#141B5E] via-[#1B2B7C] to-[#2563EB] p-6 sm:p-8 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="rounded-[30px] bg-gradient-to-br from-[#142620] via-[#1D3B32] to-[#0F5C4C] p-6 sm:p-8 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
-                  trial?.expired ? "bg-rose-500 text-white" : "bg-[#C9F269] text-[#141B5E]"
+                  trial?.expired ? "bg-rose-500 text-white" : "bg-[#FCD34D] text-[#142620]"
                 }`}
               >
                 <Timer className="h-3.5 w-3.5" />
@@ -312,7 +312,7 @@ export function StudentSettingsPanel({
               variant="secondary"
               size="lg"
               onClick={onUnlockClick}
-              className="bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] hover:from-white hover:to-white border-none font-extrabold shadow-xl"
+              className="bg-gradient-to-r from-amber-300 to-yellow-400 text-[#142620] hover:from-white hover:to-white border-none font-extrabold shadow-xl"
             >
               <Crown className="h-4 w-4" />
               Buy Premium — ₹{coursePriceInr}
@@ -327,10 +327,10 @@ export function StudentSettingsPanel({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* CARD 1: EDIT PROFILE */}
-        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
+        <div className="rounded-[28px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-[#141B5E] dark:text-white flex items-center gap-2">
-              <User className="h-4 w-4 text-[#2563EB]" /> Profile Details
+            <h3 className="text-lg font-bold text-[#142620] dark:text-white flex items-center gap-2">
+              <User className="h-4 w-4 text-[#0F5C4C]" /> Profile Details
             </h3>
             <Badge variant="violet">{displayRole.toUpperCase()}</Badge>
           </div>
@@ -386,9 +386,9 @@ export function StudentSettingsPanel({
         </div>
 
         {/* CARD 2: LEARNING & PLAYER PREFERENCES */}
-        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
+        <div className="rounded-[28px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-[#141B5E] dark:text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold text-[#142620] dark:text-white flex items-center gap-2">
               <Sliders className="h-4 w-4 text-emerald-600" /> Learning &amp; App Preferences
             </h3>
             <ThemeToggle />
@@ -466,9 +466,9 @@ export function StudentSettingsPanel({
         </div>
 
         {/* CARD 3: REGISTERED DEVICES & LOGIN SECURITY */}
-        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
+        <div className="rounded-[28px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-[#141B5E] dark:text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold text-[#142620] dark:text-white flex items-center gap-2">
               <Smartphone className="h-4 w-4 text-violet-600" /> Active Devices (Max 2)
             </h3>
             <Badge variant="default">{devices.length} / 2 Used</Badge>
@@ -512,14 +512,14 @@ export function StudentSettingsPanel({
             <Button type="button" variant="outline" size="sm" onClick={handleSendFreshLink}>
               <Mail className="h-3.5 w-3.5" /> Email Me a Fresh Sign-In Link
             </Button>
-            {magicSentMsg && <p className="text-xs font-semibold text-[#2563EB]">{magicSentMsg}</p>}
+            {magicSentMsg && <p className="text-xs font-semibold text-[#0F5C4C]">{magicSentMsg}</p>}
           </div>
         </div>
 
         {/* CARD 4: ENROLLMENT, GST INVOICE & PRIVACY */}
-        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
+        <div className="rounded-[28px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-[#141B5E] dark:text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold text-[#142620] dark:text-white flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-600" /> Billing, Invoice &amp; Privacy
             </h3>
             <Badge variant={hasPurchased ? "success" : "amber"}>
@@ -573,7 +573,7 @@ export function StudentSettingsPanel({
               </Button>
             </Link>
           </div>
-          {dpdpMsg && <p className="text-xs font-semibold text-[#2563EB]">{dpdpMsg}</p>}
+          {dpdpMsg && <p className="text-xs font-semibold text-[#0F5C4C]">{dpdpMsg}</p>}
         </div>
       </div>
     </div>

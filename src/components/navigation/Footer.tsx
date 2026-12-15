@@ -6,14 +6,15 @@ import { usePathname } from "next/navigation";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { isStudentWorkspacePath } from "@/components/navigation/StudentSidebar";
 
 export function Footer() {
   const pathname = usePathname();
   const { user } = useAuth();
   if (
+    isStudentWorkspacePath(pathname) ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/partner") ||
-    pathname.startsWith("/dashboard") ||
     (pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests")
   ) {
     return null;
