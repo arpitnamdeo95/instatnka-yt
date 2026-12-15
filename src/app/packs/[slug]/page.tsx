@@ -30,7 +30,7 @@ function MicroPackDetailInner() {
         const found = list.find((p) => p.slug === slug) || null;
         setPack(found);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setLoading(false);
       });

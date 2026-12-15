@@ -41,7 +41,7 @@ export default function MicroPacksHubPage() {
           setPacks(d.packs);
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -134,11 +134,10 @@ export default function MicroPacksHubPage() {
                 key={subj}
                 type="button"
                 onClick={() => setSubjectFilter(subj)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  subjectFilter === subj
-                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
-                    : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
-                }`}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${subjectFilter === subj
+                  ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
+                  : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
+                  }`}
               >
                 {subj}
               </button>
@@ -191,15 +190,15 @@ export default function MicroPacksHubPage() {
               const prog = progressBySlug[pack.slug];
               const pct = prog
                 ? Math.min(
-                    100,
-                    Math.round(
-                      (((prog.listened || 0) / Math.max(1, prog.totalSlides || 1) +
-                        (prog.remembered || 0) / Math.max(1, prog.totalCards || 1) +
-                        (prog.quizScore || 0) / Math.max(1, prog.totalQuiz || 1)) /
-                        3) *
-                        100
-                    )
+                  100,
+                  Math.round(
+                    (((prog.listened || 0) / Math.max(1, prog.totalSlides || 1) +
+                      (prog.remembered || 0) / Math.max(1, prog.totalCards || 1) +
+                      (prog.quizScore || 0) / Math.max(1, prog.totalQuiz || 1)) /
+                      3) *
+                    100
                   )
+                )
                 : 0;
               return (
                 <Link

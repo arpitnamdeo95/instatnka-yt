@@ -976,13 +976,13 @@ export default function DashboardPage() {
                     >
                       <div className="space-y-2.5 flex-1 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                          <span>Sprint Runtime</span>
+                          <span>Study Modules</span>
                           <span className="h-8 w-8 rounded-xl bg-emerald-500/12 text-emerald-600 flex items-center justify-center shrink-0">
                             <Clock className="h-4 w-4" />
                           </span>
                         </div>
                         <p className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white leading-none">
-                          {totalMinutes}m
+                          {totalParts}
                         </p>
                         <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                           <div
@@ -1059,20 +1059,18 @@ export default function DashboardPage() {
                     </SpotlightCard>
                   </div>
 
-                  {/* MAIN 12-COLUMN STUDIO BENTO */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    {/* FULL-WIDTH STUDY HUBS */}
-                    <div className="lg:col-span-12 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
-                      <div>
-                        <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
-                          Study Hubs
-                        </h2>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          Launch any active-recall mode in 1 click
-                        </p>
-                      </div>
+                  {/* FULL-WIDTH STUDY HUBS (OWN ROW SO IT NEVER COLLAPSES) */}
+                  <div className="w-full rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 space-y-4">
+                    <div>
+                      <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
+                        Study Hubs
+                      </h2>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Launch any active-recall mode in 1 click
+                      </p>
+                    </div>
 
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                         <Link
                           href="/packs"
                           className="w-full h-full flex group"
@@ -1217,6 +1215,8 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
+                  {/* MAIN 12-COLUMN STUDIO BENTO (8 COLS + 4 COLS) */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     {/* BOTTOM-LEFT (8 COLS): FILTERABLE COURSE LESSONS & PROGRESS BARS */}
                     <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 flex flex-col justify-between gap-5">
                       <div className="space-y-5">
@@ -1448,7 +1448,7 @@ export default function DashboardPage() {
                                       )}
                                     </div>
                                     <div className="flex items-center gap-3 mt-1 text-[11px] text-slate-500">
-                                      <span>{Math.round(pt.durationSeconds / 60)} min video</span>
+                                      <span>{Math.round(pt.durationSeconds / 60)} min read</span>
                                       <span>•</span>
                                       <span>{pt.ebookPagesCount} slides</span>
                                       {!isLocked && (
@@ -1477,8 +1477,8 @@ export default function DashboardPage() {
                                     onClick={() => toggleWatchLater(pt.id)}
                                     title={
                                       watchLaterIds.includes(pt.id)
-                                        ? "Remove from Watch Later Queue"
-                                        : "Save to Watch Later Queue"
+                                        ? "Remove from Saved Queue"
+                                        : "Save for Later"
                                     }
                                     className={`h-8 w-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                                       watchLaterIds.includes(pt.id)
@@ -1512,12 +1512,12 @@ export default function DashboardPage() {
                                     >
                                       {isDone ? (
                                         <>
-                                          <CheckCircle2 className="h-3.5 w-3.5" /> Rewatch
+                                          <CheckCircle2 className="h-3.5 w-3.5" /> Review
                                         </>
                                       ) : (
                                         <>
-                                          <PlayCircle className="h-3.5 w-3.5" />{" "}
-                                          {pct > 0 ? "Resume" : "Watch"}
+                                          <BookOpen className="h-3.5 w-3.5" />{" "}
+                                          {pct > 0 ? "Resume" : "Open"}
                                         </>
                                       )}
                                     </Link>
