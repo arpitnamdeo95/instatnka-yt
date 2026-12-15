@@ -16,6 +16,12 @@ export function MobileBottomNav() {
     pathname.startsWith("/partner") ||
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/packs") ||
+    pathname.startsWith("/mock-tests") ||
+    pathname.startsWith("/daily") ||
+    pathname.startsWith("/flashcards") ||
+    pathname.startsWith("/word-rain") ||
+    pathname.startsWith("/weak-topics") ||
+    pathname.startsWith("/account") ||
     (pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests")
   ) {
     return null;

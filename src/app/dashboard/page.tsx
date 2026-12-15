@@ -1072,25 +1072,25 @@ export default function DashboardPage() {
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 flex-1">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                         <Link
-                          href={resumePart ? `/course/${resumePart.id}` : "/course"}
-                          className="block group"
+                          href="/packs"
+                          className="w-full h-full flex group"
                         >
                           <Tilt3DCard
                             maxTilt={0}
-                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#141B5E] via-[#1E3A8A] to-[#2563EB] text-white shadow-[0_14px_28px_-10px_rgba(37,99,235,0.55)] cursor-pointer"
+                            className="w-full h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#141B5E] via-[#1E3A8A] to-[#2563EB] text-white shadow-[0_14px_28px_-10px_rgba(37,99,235,0.55)] cursor-pointer"
                           >
                             <div className="flex items-center justify-between">
                               <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
-                                <PlayCircle className="h-4 w-4 text-[#C9F269]" />
+                                <Sparkles className="h-4 w-4 text-[#C9F269]" />
                               </span>
                               <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                             </div>
                             <div>
-                              <p className="font-bold text-sm leading-tight">HD Video Class</p>
+                              <p className="font-bold text-sm leading-tight">9:16 Micro E-Books</p>
                               <p className="text-[11px] text-white/75 mt-0.5">
-                                {totalParts} crisp sprints
+                                E-Book · Flashcards · Quiz
                               </p>
                             </div>
                           </Tilt3DCard>
@@ -1098,11 +1098,11 @@ export default function DashboardPage() {
 
                         <Link
                           href={resumePart ? `/course/${resumePart.id}` : "/course"}
-                          className="block group"
+                          className="w-full h-full flex group"
                         >
                           <Tilt3DCard
                             maxTilt={0}
-                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#065F46] via-[#059669] to-[#10B981] text-white shadow-[0_14px_28px_-10px_rgba(16,185,129,0.45)] cursor-pointer"
+                            className="w-full h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#065F46] via-[#059669] to-[#10B981] text-white shadow-[0_14px_28px_-10px_rgba(16,185,129,0.45)] cursor-pointer"
                           >
                             <div className="flex items-center justify-between">
                               <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
@@ -1120,68 +1120,20 @@ export default function DashboardPage() {
                         </Link>
 
                         {hasPurchased ? (
-                          <Link href="/word-rain" className="block group">
+                          <Link href="/flashcards" className="w-full h-full flex group">
                             <Tilt3DCard
                               maxTilt={0}
-                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)] cursor-pointer"
+                              className="w-full h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)] cursor-pointer"
                             >
                               <div className="flex items-center justify-between">
                                 <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
-                                  <Gamepad2 className="h-4 w-4 text-[#C9F269]" />
-                                </span>
-                                <ArrowRight className="h-3.5 w-3.5 text-white/60" />
-                              </div>
-                              <div>
-                                <p className="font-bold text-sm leading-tight">Word Rain</p>
-                                <p className="text-[11px] text-white/80 mt-0.5">
-                                  60s reflex arcade
-                                </p>
-                              </div>
-                            </Tilt3DCard>
-                          </Link>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setCheckoutOpen(true)}
-                            className="text-left block group cursor-pointer"
-                          >
-                            <Tilt3DCard
-                              maxTilt={0}
-                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)]"
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
-                                  <Gamepad2 className="h-4 w-4 text-amber-300" />
-                                </span>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-[#141B5E] px-2 py-0.5 text-[9px] font-extrabold">
-                                  <Lock className="h-2.5 w-2.5" /> PRO
-                                </span>
-                              </div>
-                              <div>
-                                <p className="font-bold text-sm leading-tight">Word Rain</p>
-                                <p className="text-[11px] text-amber-200 mt-0.5">
-                                  Premium only
-                                </p>
-                              </div>
-                            </Tilt3DCard>
-                          </button>
-                        )}
-
-                        {hasPurchased ? (
-                          <Link href="/flashcards" className="block group">
-                            <Tilt3DCard
-                              maxTilt={0}
-                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md cursor-pointer"
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
-                                  <Sparkles className="h-4 w-4 text-amber-300" />
+                                  <Zap className="h-4 w-4 text-[#C9F269]" />
                                 </span>
                                 <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                               </div>
                               <div>
                                 <p className="font-bold text-sm leading-tight">3D Flashcards</p>
-                                <p className="text-[11px] text-white/75 mt-0.5">
+                                <p className="text-[11px] text-white/80 mt-0.5">
                                   Spaced memory deck
                                 </p>
                               </div>
@@ -1191,15 +1143,15 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => setCheckoutOpen(true)}
-                            className="text-left block group cursor-pointer"
+                            className="w-full h-full text-left flex group cursor-pointer"
                           >
                             <Tilt3DCard
                               maxTilt={0}
-                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md"
+                              className="w-full h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)]"
                             >
                               <div className="flex items-center justify-between">
                                 <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
-                                  <Sparkles className="h-4 w-4 text-amber-300" />
+                                  <Zap className="h-4 w-4 text-amber-300" />
                                 </span>
                                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-[#141B5E] px-2 py-0.5 text-[9px] font-extrabold">
                                   <Lock className="h-2.5 w-2.5" /> PRO
@@ -1207,6 +1159,54 @@ export default function DashboardPage() {
                               </div>
                               <div>
                                 <p className="font-bold text-sm leading-tight">3D Flashcards</p>
+                                <p className="text-[11px] text-amber-200 mt-0.5">
+                                  Premium only
+                                </p>
+                              </div>
+                            </Tilt3DCard>
+                          </button>
+                        )}
+
+                        {hasPurchased ? (
+                          <Link href="/weak-topics" className="w-full h-full flex group">
+                            <Tilt3DCard
+                              maxTilt={0}
+                              className="w-full h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md cursor-pointer"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <AlertTriangle className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5 text-white/60" />
+                              </div>
+                              <div>
+                                <p className="font-bold text-sm leading-tight">Weak &amp; Strong Analysis</p>
+                                <p className="text-[11px] text-white/75 mt-0.5">
+                                  Mistake diagnostics
+                                </p>
+                              </div>
+                            </Tilt3DCard>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setCheckoutOpen(true)}
+                            className="w-full h-full text-left flex group cursor-pointer"
+                          >
+                            <Tilt3DCard
+                              maxTilt={0}
+                              className="w-full h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <AlertTriangle className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-[#141B5E] px-2 py-0.5 text-[9px] font-extrabold">
+                                  <Lock className="h-2.5 w-2.5" /> PRO
+                                </span>
+                              </div>
+                              <div>
+                                <p className="font-bold text-sm leading-tight">Weak &amp; Strong Analysis</p>
                                 <p className="text-[11px] text-amber-200 mt-0.5">
                                   Premium only
                                 </p>
@@ -1224,11 +1224,11 @@ export default function DashboardPage() {
                         <div>
                           <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
                             {searchQuery.trim()
-                              ? `Matching Sprints (${filteredParts.length})`
-                              : "2026 Video Sprints & Slide Decks"}
+                              ? `Matching Modules (${filteredParts.length})`
+                              : "2026 Micro E-Books & Slide Decks"}
                           </h2>
                           <p className="text-xs text-slate-400">
-                            Every lesson opens your HD video player + synced Slide E-Book
+                            Every module opens your interactive Slide E-Book &amp; practice deck
                           </p>
                         </div>
 
@@ -1581,10 +1581,12 @@ export default function DashboardPage() {
                             </p>
                             <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-200">
                               {[
-                                `All ${totalParts} HD 15–20 min video lessons`,
+                                "9:16 Mobile-First Micro E-Books (Kerala PSC & GK)",
                                 `${totalSlides || 60}+ mobile swipeable Slide E-Books`,
+                                "Spaced Flashcards & Topic MCQ Quizzes",
+                                "Weak & Strong Areas Performance Analysis",
                                 "Daily 5-MCQ drills & Exam-Eve Cram Sheet",
-                                "1 full year access on Phone + Laptop",
+                                "1 full year access on Mobile & Web",
                                 "VIP Premium Profile badge & GST Invoice",
                                 "All new 2026 updates included free",
                               ].map((benefit) => (
@@ -1888,7 +1890,7 @@ export default function DashboardPage() {
                           href={`/course?courseId=${selectedCourse.id}`}
                           className="inline-flex items-center gap-2 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-bold transition-colors"
                         >
-                          <PlayCircle className="h-4 w-4" /> Open Video Lessons ({selectedCourse.partsCount})
+                          <BookOpen className="h-4 w-4" /> Open Slide E-Books ({selectedCourse.partsCount})
                         </Link>
                       </div>
 
@@ -1901,8 +1903,8 @@ export default function DashboardPage() {
                             <BookOpen className="h-5 w-5" />
                           </span>
                           <div>
-                            <p className="text-sm font-bold text-[#141B5E] dark:text-white">Lessons &amp; Slide E-Books</p>
-                            <p className="text-xs text-slate-500 mt-0.5">Watch HD classes &amp; swipe slides</p>
+                            <p className="text-sm font-bold text-[#141B5E] dark:text-white">Slide E-Books &amp; Modules</p>
+                            <p className="text-xs text-slate-500 mt-0.5">Read &amp; swipe 9:16 mobile slides</p>
                           </div>
                         </Link>
                         {practiceLinks.map((pl) => {
@@ -2056,7 +2058,7 @@ export default function DashboardPage() {
                               {ch.title}
                             </h3>
                             <p className="text-xs text-slate-500 mt-0.5">
-                              {ch.parts.length} video sprints + paired mobile slide decks
+                              {ch.parts.length} micro modules + paired mobile slide decks
                             </p>
                           </div>
                           <span className="rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-bold">

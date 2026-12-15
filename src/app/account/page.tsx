@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { StudentDockShell } from "@/components/navigation/StudentDockShell";
 
 interface DeviceRow {
   id: string;
@@ -67,8 +68,8 @@ function AccountContentInner() {
   };
 
   return (
-    <div className="min-h-screen bg-cream bg-editorial-dots">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
+    <StudentDockShell pageTitle="My Account" backHref="/dashboard" backLabel="Dashboard">
+      <div className="mx-auto max-w-4xl space-y-6">
         <h1 className="font-serif text-2xl sm:text-3xl text-forest">
           My Account
         </h1>
@@ -159,7 +160,7 @@ function AccountContentInner() {
           </div>
         </Card>
       </div>
-    </div>
+    </StudentDockShell>
   );
 }
 

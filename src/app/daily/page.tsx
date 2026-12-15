@@ -7,6 +7,7 @@ import { DEMO_QUESTIONS } from "@/lib/demo-data";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { SpeakButton } from "@/components/ui/SpeakButton";
+import { StudentDockShell } from "@/components/navigation/StudentDockShell";
 
 export default function DailyQuizPage() {
   const { locale, t } = useLocale();
@@ -49,8 +50,8 @@ export default function DailyQuizPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream bg-editorial-dots">
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 space-y-6">
+    <StudentDockShell pageTitle="Daily 5-MCQ Quiz" backHref="/dashboard" backLabel="Dashboard">
+      <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-serif text-2xl sm:text-3xl text-forest">
@@ -170,6 +171,6 @@ export default function DailyQuizPage() {
           </Card>
         )}
       </div>
-    </div>
+    </StudentDockShell>
   );
 }

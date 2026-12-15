@@ -8,6 +8,7 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PremiumFeatureGate } from "@/components/course/PremiumFeatureGate";
+import { StudentDockShell } from "@/components/navigation/StudentDockShell";
 
 export default function WeakTopicsPage() {
   const { locale } = useLocale();
@@ -54,12 +55,12 @@ export default function WeakTopicsPage() {
   };
 
   return (
+    <StudentDockShell pageTitle="Weak & Strong Analysis" backHref="/dashboard" backLabel="Dashboard">
     <PremiumFeatureGate
       featureName="Weak Topic Diagnostics"
       description="See exactly which Current Affairs topics you make the most mistakes on and run 1-Click Fix Quizzes."
     >
-      <div className="min-h-screen bg-cream bg-editorial-dots">
-        <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
+      <div className="mx-auto max-w-4xl space-y-6">
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
@@ -193,7 +194,7 @@ export default function WeakTopicsPage() {
           </div>
         )}
       </div>
-    </div>
     </PremiumFeatureGate>
+    </StudentDockShell>
   );
 }

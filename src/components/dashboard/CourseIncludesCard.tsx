@@ -51,17 +51,17 @@ export function CourseIncludesCard({
     actionLabel: string;
   }> = [
     {
-      icon: PlayCircle,
-      title: `${totalParts} Focused HD Video Lessons`,
-      detail: `${totalMinutes} mins of crisp 15–20 min classes with auto-resume playback.`,
+      icon: Sparkles,
+      title: "9:16 Mobile-First Micro E-Books",
+      detail: "Swipeable 9:16 Kerala PSC & GK micro-topics with optional voice read-aloud.",
       unlocked: hasPurchased,
-      href: "/course",
-      actionLabel: "Open Lessons",
+      href: "/packs",
+      actionLabel: "Open Micro E-Books",
     },
     {
       icon: BookOpen,
       title: `Paired Slide E-Books (${totalSlides || 60}+ Slides)`,
-      detail: "Swipe-friendly mobile revision decks right beneath every video part.",
+      detail: "Swipe-friendly mobile revision decks designed for fast daily reading.",
       unlocked: hasPurchased,
       onClick: onGoLessons,
       href: onGoLessons ? undefined : "/course",
@@ -69,11 +69,11 @@ export function CourseIncludesCard({
     },
     {
       icon: Flame,
-      title: "Word Rain Arcade & 3D Flashcards",
-      detail: "Premium-only 60s revision game & spaced-repetition flashcards for instant recall.",
+      title: "Spaced Flashcards, Quizzes & Weak Analysis",
+      detail: "Active-recall flashcards, topic MCQs, and Weak & Strong Areas diagnostics.",
       unlocked: hasPurchased,
-      href: "/word-rain",
-      actionLabel: "Play Now",
+      href: "/flashcards",
+      actionLabel: "Practice Now",
     },
     {
       icon: FileText,
@@ -95,7 +95,7 @@ export function CourseIncludesCard({
     {
       icon: Award,
       title: "Official GST Tax Invoice & Free 2026 Updates",
-      detail: "Instant 3D printable PDF invoice + every new 2026 lesson added free.",
+      detail: "Instant 3D printable PDF invoice + every new 2026 update added free.",
       unlocked: hasPurchased,
       href: purchaseId ? `/api/invoice/${purchaseId}` : undefined,
       onClick: purchaseId ? undefined : onGoAccount,

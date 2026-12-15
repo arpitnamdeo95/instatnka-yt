@@ -6,6 +6,7 @@ import { Clock, Award, AlertCircle, ArrowRight, ArrowLeft, ListChecks, Loader2, 
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PremiumFeatureGate } from "@/components/course/PremiumFeatureGate";
+import { StudentDockShell } from "@/components/navigation/StudentDockShell";
 
 type MockItem = {
   id: string;
@@ -46,12 +47,12 @@ export default function MockTestsPage() {
   const titleFor = (id: string) => mocks.find((m) => m.id === id)?.title || "Mock Test";
 
   return (
+    <StudentDockShell pageTitle="Full-Length Mock Tests" backHref="/dashboard" backLabel="Dashboard">
     <PremiumFeatureGate
       featureName="Full-Length Timed Mock Tests"
       description="Attempt SSC, Railway & UPSC pattern timed mock tests with negative marking, section-wise scores, answer review, and result history."
     >
-      <div className="min-h-screen bg-cream bg-editorial-dots">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
@@ -147,8 +148,8 @@ export default function MockTestsPage() {
               </div>
             </Card>
           )}
-        </div>
       </div>
     </PremiumFeatureGate>
+    </StudentDockShell>
   );
 }
