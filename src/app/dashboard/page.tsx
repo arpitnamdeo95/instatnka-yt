@@ -1869,158 +1869,58 @@ export default function DashboardPage() {
                     </p>
                   </div>
 
-                  {/* Unified Course & Premium Features Hub ("All Features in One Place") */}
-                  {selectedCourse && (
-                    <div
-                      className={`rounded-[28px] bg-white dark:bg-[#121A2B] border p-6 space-y-5 shadow-sm ${
-                        selectedCourse.owned
-                          ? "border-emerald-500/25"
-                          : "border-amber-300/60 dark:border-amber-400/25"
-                      }`}
-                    >
+                  {/* Selected Course Study Hub ("What do you want to do?") */}
+                  {selectedCourse && selectedCourse.owned && (
+                    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-emerald-500/25 p-6 space-y-5 shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/10">
                         <div>
-                          {selectedCourse.owned ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-0.5 text-[11px] font-bold">
-                              <CheckCircle2 className="h-3.5 w-3.5" /> Premium Course Active
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300 text-[#141B5E] px-3 py-0.5 text-[11px] font-extrabold">
-                              <Crown className="h-3.5 w-3.5" /> All Features Included in Premium
-                            </span>
-                          )}
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-0.5 text-[11px] font-bold">
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Active Course Selected
+                          </span>
                           <h3 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1.5">
                             {selectedCourse.title}
                           </h3>
                           <p className="text-xs text-slate-500">
-                            Everything in one place — 9:16 Micro E-Books, Video Lessons, Flashcards, Quizzes &amp; Weak/Strong Analysis.
+                            Choose what you want to practice or study in this course:
                           </p>
                         </div>
-
-                        {selectedCourse.owned ? (
-                          <Link
-                            href={`/course?courseId=${selectedCourse.id}`}
-                            className="inline-flex items-center gap-2 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-bold transition-colors"
-                          >
-                            <PlayCircle className="h-4 w-4" /> Open Video Lessons ({selectedCourse.partsCount})
-                          </Link>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCheckoutTarget({
-                                courseId: selectedCourse.id,
-                                title: selectedCourse.title,
-                                priceInr: selectedCourse.priceInr,
-                                originalPriceInr: selectedCourse.originalPriceInr,
-                              });
-                              setCheckoutOpen(true);
-                            }}
-                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white px-5 h-10 text-xs font-extrabold shadow-sm transition-all cursor-pointer"
-                          >
-                            <Crown className="h-4 w-4" /> Unlock All Features — ₹{selectedCourse.priceInr}
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-stretch">
-                        {/* Primary Feature: 9:16 Micro-Topic E-Books */}
-                        <Link
-                          href="/packs"
-                          className="h-full rounded-2xl border border-[#2563EB]/30 bg-blue-600/[0.04] dark:bg-blue-500/[0.08] p-4 hover:border-[#2563EB] transition-all flex items-start justify-between gap-3"
-                        >
-                          <div className="flex items-start gap-3 min-w-0">
-                            <span className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-[#C9F269] flex items-center justify-center shrink-0">
-                              <Sparkles className="h-5 w-5" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="text-sm font-bold text-[#141B5E] dark:text-white">
-                                9:16 Micro E-Books
-                              </p>
-                              <p className="text-xs text-slate-500 mt-0.5">
-                                E-Book · Flashcards · Quiz · Weak &amp; Strong Analysis
-                              </p>
-                            </div>
-                          </div>
-                          {!selectedCourse.owned && (
-                            <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-bold shrink-0">
-                              Preview
-                            </span>
-                          )}
-                        </Link>
-
-                        {/* Lessons & Slide E-Books */}
                         <Link
                           href={`/course?courseId=${selectedCourse.id}`}
-                          className="h-full rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start justify-between gap-3"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-bold transition-colors"
                         >
-                          <div className="flex items-start gap-3 min-w-0">
-                            <span className="h-10 w-10 rounded-xl bg-blue-500/12 text-[#2563EB] flex items-center justify-center shrink-0">
-                              <BookOpen className="h-5 w-5" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="text-sm font-bold text-[#141B5E] dark:text-white">
-                                Lessons &amp; Slide E-Books
-                              </p>
-                              <p className="text-xs text-slate-500 mt-0.5">
-                                Watch HD classes &amp; swipe slides
-                              </p>
-                            </div>
-                          </div>
-                          {!selectedCourse.owned && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/30 text-amber-800 dark:text-amber-300 px-2 py-0.5 text-[10px] font-extrabold shrink-0">
-                              <Lock className="h-2.5 w-2.5" /> PRO
-                            </span>
-                          )}
+                          <PlayCircle className="h-4 w-4" /> Open Video Lessons ({selectedCourse.partsCount})
                         </Link>
+                      </div>
 
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        <Link
+                          href={`/course?courseId=${selectedCourse.id}`}
+                          className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start gap-3"
+                        >
+                          <span className="h-10 w-10 rounded-xl bg-blue-500/12 text-[#2563EB] flex items-center justify-center shrink-0">
+                            <BookOpen className="h-5 w-5" />
+                          </span>
+                          <div>
+                            <p className="text-sm font-bold text-[#141B5E] dark:text-white">Lessons &amp; Slide E-Books</p>
+                            <p className="text-xs text-slate-500 mt-0.5">Watch HD classes &amp; swipe slides</p>
+                          </div>
+                        </Link>
                         {practiceLinks.map((pl) => {
                           const Icon = pl.icon;
-                          if (selectedCourse.owned) {
-                            return (
-                              <Link
-                                key={pl.href}
-                                href={pl.href}
-                                className="h-full rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start gap-3"
-                              >
-                                <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${pl.tone}`}>
-                                  <Icon className="h-5 w-5" />
-                                </span>
-                                <div className="min-w-0">
-                                  <p className="text-sm font-bold text-[#141B5E] dark:text-white">{pl.label}</p>
-                                  <p className="text-xs text-slate-500 mt-0.5">{pl.desc}</p>
-                                </div>
-                              </Link>
-                            );
-                          }
                           return (
-                            <button
+                            <Link
                               key={pl.href}
-                              type="button"
-                              onClick={() => {
-                                setCheckoutTarget({
-                                  courseId: selectedCourse.id,
-                                  title: selectedCourse.title,
-                                  priceInr: selectedCourse.priceInr,
-                                  originalPriceInr: selectedCourse.originalPriceInr,
-                                });
-                                setCheckoutOpen(true);
-                              }}
-                              className="h-full text-left rounded-2xl border border-amber-300/50 dark:border-amber-400/20 bg-amber-50/30 dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start justify-between gap-3 cursor-pointer"
+                              href={pl.href}
+                              className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start gap-3"
                             >
-                              <div className="flex items-start gap-3 min-w-0">
-                                <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${pl.tone}`}>
-                                  <Icon className="h-5 w-5" />
-                                </span>
-                                <div className="min-w-0">
-                                  <p className="text-sm font-bold text-[#141B5E] dark:text-white">{pl.label}</p>
-                                  <p className="text-xs text-slate-500 mt-0.5">{pl.desc}</p>
-                                </div>
-                              </div>
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/30 text-amber-800 dark:text-amber-300 px-2 py-0.5 text-[10px] font-extrabold shrink-0">
-                                <Lock className="h-2.5 w-2.5" /> PRO
+                              <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${pl.tone}`}>
+                                <Icon className="h-5 w-5" />
                               </span>
-                            </button>
+                              <div>
+                                <p className="text-sm font-bold text-[#141B5E] dark:text-white">{pl.label}</p>
+                                <p className="text-xs text-slate-500 mt-0.5">{pl.desc}</p>
+                              </div>
+                            </Link>
                           );
                         })}
                       </div>

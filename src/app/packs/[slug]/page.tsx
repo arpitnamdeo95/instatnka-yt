@@ -3,11 +3,10 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Crown, Lock } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { DEFAULT_MICRO_PACKS, type MicroTopicPack } from "@/lib/micro-packs";
 import { MicroPackPlayer } from "@/components/packs/MicroPackPlayer";
 import { StudentDockShell } from "@/components/navigation/StudentDockShell";
-import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 function MicroPackDetailInner() {
   const params = useParams<{ slug: string }>();
@@ -17,43 +16,21 @@ function MicroPackDetailInner() {
     return DEFAULT_MICRO_PACKS.find((p) => p.slug === slug) || null;
   });
   const [allPacks, setAllPacks] = useState<MicroTopicPack[]>(DEFAULT_MICRO_PACKS);
-  const [hasPurchased, setHasPurchased] = useState(false);
-  const [courseMeta, setCourseMeta] = useState<{
-    id?: string;
-    title?: string;
-    priceInr: number;
-    originalPriceInr: number;
-  }>({ priceInr: 499, originalPriceInr: 1499 });
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch("/api/micro-packs").then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch("/api/course/catalog").then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ])
-      .then(([packsRes, catalogRes]) => {
+    fetch("/api/micro-packs")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
         if (!active) return;
         const list: MicroTopicPack[] =
-          Array.isArray(packsRes?.packs) && packsRes.packs.length > 0
-            ? packsRes.packs
-            : DEFAULT_MICRO_PACKS;
+          Array.isArray(d?.packs) && d.packs.length > 0 ? d.packs : DEFAULT_MICRO_PACKS;
         setAllPacks(list);
         const found = list.find((p) => p.slug === slug) || null;
         setPack(found);
-        if (catalogRes) {
-          setHasPurchased(Boolean(catalogRes.hasPurchased));
-          if (catalogRes.course) {
-            setCourseMeta({
-              id: catalogRes.course.id,
-              title: catalogRes.course.title,
-              priceInr: catalogRes.course.priceInr || 499,
-              originalPriceInr: catalogRes.course.originalPriceInr || 1499,
-            });
-          }
-        }
       })
+      .catch(() => {})
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -104,8 +81,6 @@ function MicroPackDetailInner() {
     );
   }
 
-  const isLocked = !loading && !hasPurchased && !pack.isFreePreview;
-
   return (
     <StudentDockShell
       pageTitle={pack.title}
@@ -113,50 +88,7 @@ function MicroPackDetailInner() {
       backHref="/packs"
       backLabel="All Packs"
     >
-      {isLocked ? (
-        <div className="mx-auto max-w-xl rounded-[28px] bg-white dark:bg-[#121A2B] border border-amber-300/70 dark:border-amber-400/25 p-8 text-center space-y-5 shadow-sm">
-          <span className="mx-auto h-14 w-14 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-400 text-[#141B5E] flex items-center justify-center shadow-md">
-            <Lock className="h-7 w-7" />
-          </span>
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-3 py-0.5 text-xs font-extrabold">
-              <Crown className="h-3.5 w-3.5" /> Premium Course Feature
-            </span>
-            <h2 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white">
-              Unlock &ldquo;{pack.title}&rdquo;
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              All Micro-Topic E-Books, Flashcards, Quizzes, and Weak &amp; Strong Areas Analysis are included in your InstantKA Premium Course.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => setCheckoutOpen(true)}
-              className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#141B5E] hover:bg-[#2563EB] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <Crown className="h-4 w-4 text-amber-300" />
-              Buy Premium — ₹{courseMeta.priceInr}
-            </button>
-            <Link
-              href="/packs"
-              className="w-full sm:w-auto h-11 px-5 rounded-xl bg-slate-100 dark:bg-white/10 text-sm font-bold inline-flex items-center justify-center gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" /> Back to All Packs
-            </Link>
-          </div>
-          <CheckoutModal
-            open={checkoutOpen}
-            onClose={() => setCheckoutOpen(false)}
-            priceInr={courseMeta.priceInr}
-            originalPriceInr={courseMeta.originalPriceInr}
-            courseId={courseMeta.id}
-            courseTitle={courseMeta.title}
-          />
-        </div>
-      ) : (
-        <MicroPackPlayer pack={pack} allPacks={allPacks} />
-      )}
+      <MicroPackPlayer pack={pack} allPacks={allPacks} />
     </StudentDockShell>
   );
 }
