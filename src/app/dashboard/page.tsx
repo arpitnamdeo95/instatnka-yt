@@ -471,7 +471,7 @@ export default function DashboardPage() {
         </Link>
 
         {/* Center Navigation Icons with Micro-Badges */}
-        <nav className="flex flex-col items-center gap-2" aria-label="Dashboard Navigation">
+        <nav className="flex flex-col items-center gap-1.5 overflow-y-auto py-1" aria-label="Dashboard Navigation">
           {railItems.slice(0, 1).map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -941,16 +941,16 @@ export default function DashboardPage() {
                   </Link>
 
                   {/* 4 INTERACTIVE SPOTLIGHT KPI CARDS */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
-                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
+                      className="h-full rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5">
+                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                           <span>Course Progress</span>
-                          <span className="h-8 w-8 rounded-xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center">
+                          <span className="h-8 w-8 rounded-xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center shrink-0">
                             <Trophy className="h-4 w-4" />
                           </span>
                         </div>
@@ -972,12 +972,12 @@ export default function DashboardPage() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
-                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
+                      className="h-full rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5">
+                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                           <span>Sprint Runtime</span>
-                          <span className="h-8 w-8 rounded-xl bg-emerald-500/12 text-emerald-600 flex items-center justify-center">
+                          <span className="h-8 w-8 rounded-xl bg-emerald-500/12 text-emerald-600 flex items-center justify-center shrink-0">
                             <Clock className="h-4 w-4" />
                           </span>
                         </div>
@@ -999,12 +999,12 @@ export default function DashboardPage() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("notes")}
-                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
+                      className="h-full rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5">
+                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                           <span>Private Notes</span>
-                          <span className="h-8 w-8 rounded-xl bg-violet-500/12 text-violet-600 flex items-center justify-center">
+                          <span className="h-8 w-8 rounded-xl bg-violet-500/12 text-violet-600 flex items-center justify-center shrink-0">
                             <FileText className="h-4 w-4" />
                           </span>
                         </div>
@@ -1031,16 +1031,16 @@ export default function DashboardPage() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("account")}
-                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
+                      className="h-full rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5">
+                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                           <span>Account &amp; Billing</span>
-                          <span className="h-8 w-8 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
+                          <span className="h-8 w-8 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
                             <Award className="h-4 w-4" />
                           </span>
                         </div>
-                        <p className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white leading-none pt-1">
+                        <p className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white leading-none">
                           {hasPurchased ? "Pro Pass" : "Preview"}
                         </p>
                         <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
@@ -1060,7 +1060,7 @@ export default function DashboardPage() {
                   </div>
 
                   {/* MAIN 12-COLUMN STUDIO BENTO */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     {/* FULL-WIDTH STUDY HUBS */}
                     <div className="lg:col-span-12 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
                       <div>
@@ -1218,7 +1218,8 @@ export default function DashboardPage() {
                     </div>
 
                     {/* BOTTOM-LEFT (8 COLS): FILTERABLE COURSE LESSONS & PROGRESS BARS */}
-                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
+                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 flex flex-col justify-between gap-5">
+                      <div className="space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
@@ -1231,7 +1232,7 @@ export default function DashboardPage() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {(
                             [
                               { id: "all", label: "All" },
@@ -1540,12 +1541,13 @@ export default function DashboardPage() {
                           </button>
                         </div>
                       )}
+                      </div>
                     </div>
 
                     {/* BOTTOM-RIGHT (4 COLS): DEDICATED COURSES & BENEFITS COLUMN */}
                     <SpotlightCard
                       maxTilt={0}
-                      className={`lg:col-span-4 rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${
+                      className={`lg:col-span-4 h-full rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${
                         hasPurchased
                           ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#121A2B] dark:to-[#121A2B] border-amber-400/50"
                           : "bg-white dark:bg-[#121A2B] border-black/[0.05] dark:border-white/[0.08]"
@@ -1668,10 +1670,10 @@ export default function DashboardPage() {
                   {/* DAILY 5-MCQ CHECK-IN + EXAM-EVE CRAM SHEET (PREMIUM EXCLUSIVE) */}
                   {hasPurchased ? (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                      <div className="lg:col-span-7">
+                      <div className="lg:col-span-7 flex flex-col [&>*]:flex-1">
                         <DailyCheckInWidget userId={profile?.id || user?.id || "guest"} />
                       </div>
-                      <div className="lg:col-span-5">
+                      <div className="lg:col-span-5 flex flex-col [&>*]:flex-1">
                         <CramSheetWidget userId={profile?.id || user?.id || "guest"} />
                       </div>
                     </div>

@@ -157,7 +157,7 @@ export function StudentDockShell({
         </Link>
 
         {/* Center Navigation Icons */}
-        <nav className="flex flex-col items-center gap-2" aria-label="Student Workspace Navigation">
+        <nav className="flex flex-col items-center gap-1.5 overflow-y-auto py-1" aria-label="Student Workspace Navigation">
           {DOCK_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = item.match(pathname);
