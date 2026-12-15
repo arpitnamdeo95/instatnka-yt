@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { DEFAULT_MICRO_PACKS, type MicroTopicPack } from "@/lib/micro-packs";
 import { MicroPackPlayer } from "@/components/packs/MicroPackPlayer";
+import { StudentDockShell } from "@/components/navigation/StudentDockShell";
 
 function MicroPackDetailInner() {
   const params = useParams<{ slug: string }>();
@@ -41,38 +42,67 @@ function MicroPackDetailInner() {
 
   if (loading && !pack) {
     return (
-      <div className="min-h-screen bg-[#140E16] text-white flex items-center justify-center">
-        <p className="text-sm text-white/70 animate-pulse">Loading micro-topic pack…</p>
-      </div>
+      <StudentDockShell
+        pageTitle="Loading Micro-Topic Pack"
+        backHref="/packs"
+        backLabel="All Packs"
+      >
+        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-12 text-center">
+          <p className="text-sm text-slate-500 dark:text-slate-400 animate-pulse">
+            Loading micro-topic pack…
+          </p>
+        </div>
+      </StudentDockShell>
     );
   }
 
   if (!pack) {
     return (
-      <div className="min-h-screen bg-[#140E16] text-white flex flex-col items-center justify-center p-6 text-center space-y-4">
-        <h1 className="text-2xl font-black">Micro-topic pack not found</h1>
-        <p className="text-sm text-white/70">
-          This pack may have been unpublished or moved by the admin.
-        </p>
-        <Link
-          href="/packs"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFC107] text-[#140E16] font-extrabold text-sm"
-        >
-          <ArrowLeft className="h-4 w-4" /> Browse All Packs
-        </Link>
-      </div>
+      <StudentDockShell
+        pageTitle="Pack Not Found"
+        backHref="/packs"
+        backLabel="All Packs"
+      >
+        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-12 text-center space-y-4">
+          <h1 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white">
+            Micro-topic pack not found
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            This pack may have been unpublished or moved by the admin.
+          </p>
+          <Link
+            href="/packs"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#141B5E] hover:bg-[#2563EB] text-white font-bold text-sm transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" /> Browse All Packs
+          </Link>
+        </div>
+      </StudentDockShell>
     );
   }
 
-  return <MicroPackPlayer pack={pack} allPacks={allPacks} />;
+  return (
+    <StudentDockShell
+      pageTitle={pack.title}
+      pageSubtitle={pack.breadcrumb}
+      backHref="/packs"
+      backLabel="All Packs"
+    >
+      <MicroPackPlayer pack={pack} allPacks={allPacks} />
+    </StudentDockShell>
+  );
 }
 
 export default function MicroPackDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#140E16] text-white flex items-center justify-center">
-          <p className="text-sm text-white/70 animate-pulse">Loading micro-topic pack…</p>
+        <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] flex items-center justify-center p-6">
+          <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] px-10 py-8 text-center shadow-xs">
+            <p className="text-sm text-slate-500 dark:text-slate-400 animate-pulse">
+              Loading micro-topic pack…
+            </p>
+          </div>
         </div>
       }
     >

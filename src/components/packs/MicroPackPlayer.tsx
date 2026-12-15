@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   ChevronLeft,
@@ -470,66 +469,95 @@ export function MicroPackPlayer({
   }, [allPacks, pack.slug]);
 
   const cardDisplayNumber = Math.min(pack.flashcards.length, rememberedIds.size + 1);
+  const stepMeta: Record<StepId, { sub: string; done: boolean }> = {
+    listen: {
+      sub: `${listenedSlides.size}/${pack.slides.length}`,
+      done: listenedSlides.size >= pack.slides.length && pack.slides.length > 0,
+    },
+    flashcards: {
+      sub: `${rememberedIds.size}/${pack.flashcards.length}`,
+      done: rememberedIds.size >= pack.flashcards.length && pack.flashcards.length > 0,
+    },
+    "word-rain": {
+      sub: rainFinished ? `${rainScore} pts` : `${Math.min(rainIdx + 1, rainItems.length)}/${rainItems.length}`,
+      done: rainFinished,
+    },
+    quiz: {
+      sub: `${quizScore}/${pack.quiz.length}`,
+      done: quizFinished,
+    },
+    review: {
+      sub: quizFinished ? "Ready" : "Summary",
+      done: quizFinished && rememberedIds.size >= pack.flashcards.length,
+    },
+  };
 
   return (
-    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 py-6 sm:py-8 px-4 sm:px-6 lg:px-8 transition-colors">
-      <div className="mx-auto max-w-6xl space-y-5">
+    <div className="w-full space-y-5">
         {/* TOP BRAND HERO CARD (InstantKA Native Navy-to-Blue) */}
         <header className="rounded-[28px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] text-white p-5 sm:p-7 shadow-md">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Link
-                  href="/packs"
-                  className="inline-flex items-center gap-1 rounded-full bg-white/15 hover:bg-white/25 px-3 py-1 text-xs font-bold text-white transition-colors"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" /> All Packs
-                </Link>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#C9F269] text-[#141B5E] px-2.5 py-0.5 text-[11px] font-extrabold">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-0.5 text-[11px] font-extrabold">
                   {pack.subject}
                 </span>
+                <span className="text-xs font-medium text-blue-100/90 truncate">
+                  {pack.breadcrumb}
+                </span>
               </div>
-              <p className="text-xs sm:text-sm font-medium text-blue-100/90">{pack.breadcrumb}</p>
               <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                 {pack.title}
               </h1>
             </div>
 
-            <div className="text-left sm:text-right text-xs sm:text-sm font-semibold text-blue-50 shrink-0">
-              <p className="text-[#C9F269] font-bold">About {pack.estimatedMinutes} minutes</p>
-              <p className="text-blue-100/85 font-medium">
-                {pack.slides.length} slides · {pack.flashcards.length} cards · {rainItems.length}{" "}
-                rain · {pack.quiz.length} questions
-              </p>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-2.5 text-left lg:text-right">
+                <p className="text-xs font-extrabold text-[#C9F269]">
+                  About {pack.estimatedMinutes} minutes
+                </p>
+                <p className="text-[11px] text-blue-100/85 font-medium mt-0.5">
+                  {pack.slides.length} slides · {pack.flashcards.length} cards · {rainItems.length} rain · {pack.quiz.length} quiz
+                </p>
+              </div>
             </div>
           </div>
         </header>
 
         {/* 5-STEP HORIZONTAL STEPPER */}
-        <nav className="rounded-2xl bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-2 shadow-xs">
-          <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+        <nav className="rounded-[22px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-2 shadow-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
             {STEPS.map((s) => {
               const active = step === s.id;
+              const meta = stepMeta[s.id];
               return (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setStep(s.id)}
-                  className={`rounded-xl px-2 py-2.5 text-center transition-all cursor-pointer ${
+                  className={`rounded-xl px-3 py-2.5 text-left sm:text-center transition-all cursor-pointer flex sm:flex-col items-center justify-between sm:justify-center gap-1 ${
                     active
                       ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-sm"
                       : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
                   }`}
                 >
                   <span
-                    className={`block text-[10px] sm:text-[11px] font-bold leading-none ${
+                    className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold leading-none ${
                       active ? "text-[#C9F269]" : "text-slate-400 dark:text-slate-500"
                     }`}
                   >
                     {s.number}
+                    {meta.done && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
                   </span>
-                  <span className="block text-xs sm:text-sm font-bold mt-1 truncate">
+                  <span className="text-xs sm:text-sm font-bold truncate">
                     {s.label}
+                  </span>
+                  <span
+                    className={`hidden sm:inline-block text-[10px] font-semibold ${
+                      active ? "text-blue-100/90" : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
+                    {meta.sub}
                   </span>
                 </button>
               );
@@ -540,26 +568,42 @@ export function MicroPackPlayer({
         {/* ══════════════════ STEP 1: LISTEN ══════════════════ */}
         {step === "listen" && currentSlide && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-6">
-              <PackVisualPanel
-                visualType={currentSlide.visualType}
-                imageUrl={currentSlide.visualImageUrl}
-                highlightKey={currentSlide.visualHighlightKey}
-                caption={currentSlide.visualCaption}
-                title={currentSlide.heading}
-              />
+            <div className="lg:col-span-6 flex">
+              <div className="w-full h-full">
+                <PackVisualPanel
+                  visualType={currentSlide.visualType}
+                  imageUrl={currentSlide.visualImageUrl}
+                  highlightKey={currentSlide.visualHighlightKey}
+                  caption={currentSlide.visualCaption}
+                  title={currentSlide.heading}
+                />
+              </div>
             </div>
 
             <div className="lg:col-span-6 rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-7 shadow-xs flex flex-col justify-between gap-5">
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#141B5E] dark:text-white leading-snug">
-                    {currentSlide.heading}
-                  </h2>
-                  <span className="text-xs font-bold text-slate-400 shrink-0 pt-1">
-                    {slideIdx + 1} / {pack.slides.length}
-                  </span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-400">
+                    <span>
+                      Slide {slideIdx + 1} of {pack.slides.length}
+                    </span>
+                    <span className="text-[#2563EB] dark:text-[#C9F269] font-bold">
+                      {Math.round(((slideIdx + 1) / Math.max(1, pack.slides.length)) * 100)}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB] transition-all duration-300"
+                      style={{
+                        width: `${Math.round(((slideIdx + 1) / Math.max(1, pack.slides.length)) * 100)}%`,
+                      }}
+                    />
+                  </div>
                 </div>
+
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#141B5E] dark:text-white leading-snug">
+                  {currentSlide.heading}
+                </h2>
 
                 <ul className="space-y-2 text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">
                   {currentSlide.bullets.map((b, i) => (
@@ -759,24 +803,37 @@ export function MicroPackPlayer({
 
         {/* ══════════════════ STEP 2: FLASHCARDS ══════════════════ */}
         {step === "flashcards" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-6 rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs min-h-[340px] flex flex-col justify-between gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-6 rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs min-h-[400px] flex flex-col justify-between gap-6">
               {activeCard ? (
                 <>
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                      <span className="inline-flex items-center gap-2">
-                        Card {cardDisplayNumber} of {pack.flashcards.length}
-                        {activeCard.tag && (
-                          <span className="px-2 py-0.5 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-blue-300 text-[10px] font-bold">
-                            {activeCard.tag}
-                          </span>
-                        )}
-                      </span>
-                      <span>{cardQueue.length} left</span>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span className="inline-flex items-center gap-2">
+                          Card {cardDisplayNumber} of {pack.flashcards.length}
+                          {activeCard.tag && (
+                            <span className="px-2 py-0.5 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-blue-300 text-[10px] font-bold">
+                              {activeCard.tag}
+                            </span>
+                          )}
+                        </span>
+                        <span>{cardQueue.length} left</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB] transition-all duration-300"
+                          style={{
+                            width: `${Math.max(
+                              6,
+                              Math.round((rememberedIds.size / Math.max(1, pack.flashcards.length)) * 100)
+                            )}%`,
+                          }}
+                        />
+                      </div>
                     </div>
 
-                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white leading-snug">
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white leading-snug pt-1">
                       {activeCard.question}
                     </h2>
 
@@ -880,7 +937,7 @@ export function MicroPackPlayer({
               )}
             </div>
 
-            <div className="lg:col-span-6 space-y-3">
+            <div className="lg:col-span-6 rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
               <PackVisualPanel
                 visualType={
                   activeCard?.visualImageUrl
@@ -892,9 +949,9 @@ export function MicroPackPlayer({
                 caption={activeCard?.tag ? `Focus: ${activeCard.tag}` : pack.title}
                 title={pack.title}
               />
-              <div className="flex items-center justify-between px-2">
-                <p className="text-base font-bold text-[#141B5E] dark:text-white">
-                  <span className="text-2xl font-black text-[#2563EB] dark:text-[#C9F269] mr-1">
+              <div className="flex items-center justify-between pt-2 border-t border-black/[0.05] dark:border-white/[0.08]">
+                <p className="text-sm font-bold text-[#141B5E] dark:text-white">
+                  <span className="text-xl font-black text-[#2563EB] dark:text-[#C9F269] mr-1">
                     {rememberedIds.size}
                   </span>
                   / {pack.flashcards.length} remembered
@@ -902,9 +959,9 @@ export function MicroPackPlayer({
                 <button
                   type="button"
                   onClick={() => setStep("word-rain")}
-                  className="text-xs font-bold text-[#2563EB] dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="rounded-xl bg-blue-600/10 hover:bg-[#2563EB] text-[#2563EB] hover:text-white dark:text-blue-300 px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  Jump to Word Rain <ArrowRight className="h-3.5 w-3.5" />
+                  Next: Word Rain <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -913,7 +970,7 @@ export function MicroPackPlayer({
 
         {/* ══════════════════ STEP 3: WORD RAIN ══════════════════ */}
         {step === "word-rain" && (
-          <div className="mx-auto max-w-3xl rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-7 shadow-xs space-y-5">
+          <div className="w-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-7 shadow-xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="h-10 w-10 rounded-xl bg-blue-600/10 text-[#2563EB] dark:text-blue-400 flex items-center justify-center">
@@ -1077,22 +1134,35 @@ export function MicroPackPlayer({
 
         {/* ══════════════════ STEP 4: QUIZ ══════════════════ */}
         {step === "quiz" && currentQuiz && (
-          <div className="max-w-2xl rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500">
-              <span>
-                Question {quizIdx + 1} of {pack.quiz.length}
-              </span>
-              <span>Score: {quizScore}</span>
+          <div className="w-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500">
+                <span>
+                  Question {quizIdx + 1} of {pack.quiz.length}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-[#C9F269] font-bold">
+                  Score: {quizScore} / {pack.quiz.length}
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB] transition-all duration-300"
+                  style={{
+                    width: `${Math.round(((quizIdx + 1) / Math.max(1, pack.quiz.length)) * 100)}%`,
+                  }}
+                />
+              </div>
             </div>
 
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white leading-snug">
               {currentQuiz.question}
             </h2>
 
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {currentQuiz.options.map((opt, i) => {
                 const isSelected = quizSelected === i;
                 const isCorrect = i === currentQuiz.correctIndex;
+                const letter = String.fromCharCode(65 + i);
                 let cls =
                   "bg-slate-50 dark:bg-white/[0.03] border-slate-200 dark:border-white/15 hover:border-[#2563EB] text-slate-800 dark:text-white";
                 if (quizSelected !== null) {
@@ -1113,9 +1183,14 @@ export function MicroPackPlayer({
                     type="button"
                     disabled={quizSelected !== null}
                     onClick={() => handleQuizSelect(i)}
-                    className={`w-full text-left px-5 py-4 rounded-2xl border font-semibold text-sm sm:text-base flex items-center justify-between gap-3 transition-all cursor-pointer disabled:cursor-default ${cls}`}
+                    className={`w-full text-left px-4 py-4 rounded-2xl border font-semibold text-sm sm:text-base flex items-center justify-between gap-3 transition-all cursor-pointer disabled:cursor-default ${cls}`}
                   >
-                    <span>{opt}</span>
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className="h-7 w-7 rounded-lg bg-white dark:bg-white/10 border border-black/[0.06] dark:border-white/10 text-xs font-extrabold flex items-center justify-center shrink-0">
+                        {letter}
+                      </span>
+                      <span className="min-w-0">{opt}</span>
+                    </span>
                     {quizSelected !== null && isCorrect && (
                       <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
                     )}
@@ -1151,7 +1226,7 @@ export function MicroPackPlayer({
 
         {/* ══════════════════ STEP 5: REVIEW ══════════════════ */}
         {step === "review" && (
-          <div className="max-w-4xl rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="w-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2563EB]">
@@ -1285,11 +1360,10 @@ export function MicroPackPlayer({
         )}
 
         {pack.footnote && (
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-4xl leading-relaxed px-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed px-1">
             {pack.footnote}
           </p>
         )}
-      </div>
     </div>
   );
 }

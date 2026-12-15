@@ -197,13 +197,23 @@ export default function DashboardPage() {
     });
   };
 
-  // Auto-open Razorpay Checkout if redirected from /login?next=/dashboard?buy=1
+  // Auto-open Razorpay Checkout or deep-linked tab from query params
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         if (params.get("buy") === "1") {
           setCheckoutOpen(true);
+        }
+        const tabParam = params.get("tab");
+        if (
+          tabParam === "overview" ||
+          tabParam === "courses" ||
+          tabParam === "curriculum" ||
+          tabParam === "notes" ||
+          tabParam === "account"
+        ) {
+          setActiveTab(tabParam);
         }
       }
     });
@@ -462,7 +472,55 @@ export default function DashboardPage() {
 
         {/* Center Navigation Icons with Micro-Badges */}
         <nav className="flex flex-col items-center gap-2" aria-label="Dashboard Navigation">
-          {railItems.map((item) => {
+          {railItems.slice(0, 1).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={item.label}
+                onClick={() => setActiveTab(item.id)}
+                className="relative flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
+              >
+                <span
+                  className={`relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 ${
+                    active
+                      ? "bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white shadow-[0_10px_22px_-5px_rgba(37,99,235,0.55)] scale-105"
+                      : "text-slate-500 dark:text-slate-400 bg-transparent group-hover:bg-[#F2F3F7] dark:group-hover:bg-white/10 group-hover:text-[#141B5E] dark:group-hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span
+                  className={`text-[10px] font-bold transition-colors ${
+                    active
+                      ? "text-[#141B5E] dark:text-white"
+                      : "text-slate-400 group-hover:text-[#141B5E] dark:group-hover:text-white"
+                  }`}
+                >
+                  {item.short}
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Micro-Topic Packs Primary Feature Link */}
+          <Link
+            href="/packs"
+            title="Micro-Topic Packs (Listen · Flashcards · Word Rain · Quiz)"
+            className="relative flex flex-col items-center gap-1 group focus:outline-none"
+          >
+            <span className="relative h-11 w-11 rounded-2xl bg-blue-600/10 text-[#2563EB] dark:text-blue-300 group-hover:bg-gradient-to-br group-hover:from-[#141B5E] group-hover:to-[#2563EB] group-hover:text-white flex items-center justify-center transition-all duration-200">
+              <Sparkles className="h-[18px] w-[18px]" />
+              <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-[#C9F269] ring-2 ring-white dark:ring-[#121A2B]" />
+            </span>
+            <span className="text-[10px] font-bold text-[#2563EB] dark:text-blue-300 group-hover:text-[#141B5E] dark:group-hover:text-white transition-colors">
+              Packs
+            </span>
+          </Link>
+
+          {railItems.slice(1).map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -695,6 +753,13 @@ export default function DashboardPage() {
 
           {/* Mobile Tab Strip */}
           <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-3">
+            <Link
+              href="/packs"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap bg-blue-600/10 text-[#2563EB] dark:text-blue-300 border border-[#2563EB]/20"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Packs
+            </Link>
             {railItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
