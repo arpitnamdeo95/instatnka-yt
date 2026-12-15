@@ -20,6 +20,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Sparkles,
   Trophy,
   Volume2,
   VolumeX,
@@ -41,50 +42,6 @@ import {
 
 type StepId = "listen" | "flashcards" | "word-rain" | "quiz" | "review";
 
-const STEPS: Array<{
-  id: StepId;
-  number: string;
-  label: string;
-  activeCls: string;
-  dotCls: string;
-}> = [
-  {
-    id: "listen",
-    number: "Step 1",
-    label: "Listen",
-    activeCls: "bg-[#0F5C4C] text-white",
-    dotCls: "bg-emerald-600",
-  },
-  {
-    id: "flashcards",
-    number: "Step 2",
-    label: "Flashcards",
-    activeCls: "bg-[#B45309] text-white",
-    dotCls: "bg-amber-600",
-  },
-  {
-    id: "word-rain",
-    number: "Step 3",
-    label: "Word Rain",
-    activeCls: "bg-[#C2410C] text-white",
-    dotCls: "bg-orange-600",
-  },
-  {
-    id: "quiz",
-    number: "Step 4",
-    label: "Quiz",
-    activeCls: "bg-[#5B21B6] text-white",
-    dotCls: "bg-violet-600",
-  },
-  {
-    id: "review",
-    number: "Step 5",
-    label: "Review",
-    activeCls: "bg-[#18181B] dark:bg-slate-700 text-white",
-    dotCls: "bg-stone-700",
-  },
-];
-
 function HighlightedBullet({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return (
@@ -92,7 +49,10 @@ function HighlightedBullet({ text }: { text: string }) {
       {parts.map((part, i) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
-            <strong key={i} className="font-bold text-[#0F5C4C] dark:text-teal-300">
+            <strong
+              key={i}
+              className="font-bold text-[#4F46E5] dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-1 rounded"
+            >
               {part.slice(2, -2)}
             </strong>
           );
@@ -102,6 +62,8 @@ function HighlightedBullet({ text }: { text: string }) {
     </span>
   );
 }
+
+const OPTION_LETTERS = ["A", "B", "C", "D"];
 
 export function MicroPackPlayer({
   pack,
@@ -167,10 +129,20 @@ export function MicroPackPlayer({
 
   // ── STEP 4: QUIZ STATE ──
   const [quizIdx, setQuizIdx] = useState(0);
-  const [quizSelected, setQuizSelected] = useState<number | null>(null);
-  const [quizScore, setQuizScore] = useState(0);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizFinished, setQuizFinished] = useState(false);
-  const [quizMissedIds, setQuizMissedIds] = useState<string[]>([]);
+
+  const quizScore = useMemo(() => {
+    return pack.quiz.reduce((acc, q) => {
+      return quizAnswers[q.id] === q.correctIndex ? acc + 1 : acc;
+    }, 0);
+  }, [pack.quiz, quizAnswers]);
+
+  const quizMissedIds = useMemo(() => {
+    return pack.quiz
+      .filter((q) => quizAnswers[q.id] !== undefined && quizAnswers[q.id] !== q.correctIndex)
+      .map((q) => q.id);
+  }, [pack.quiz, quizAnswers]);
 
   useEffect(() => {
     if (!isSpeechSynthesisSupported()) return;
@@ -387,7 +359,7 @@ export function MicroPackPlayer({
     const intervalMs = rainSpeed === "calm" ? 130 : rainSpeed === "rush" ? 55 : 85;
     const timer = setInterval(() => {
       setRainDropY((y) => {
-        if (y >= 86) {
+        if (y >= 84) {
           setRainFeedback("miss");
           setRainStreak(0);
           setRainMissed((prev) =>
@@ -403,7 +375,7 @@ export function MicroPackPlayer({
             return 0;
           }
           setRainFinished(true);
-          return 86;
+          return 84;
         }
         return y + 2;
       });
@@ -471,21 +443,19 @@ export function MicroPackPlayer({
   };
 
   const currentQuiz = pack.quiz[quizIdx];
+  const currentQuizSelected = currentQuiz ? (quizAnswers[currentQuiz.id] ?? null) : null;
 
   const handleQuizSelect = (optIdx: number) => {
-    if (quizSelected !== null || !currentQuiz) return;
-    setQuizSelected(optIdx);
-    if (optIdx === currentQuiz.correctIndex) {
-      setQuizScore((s) => s + 1);
-    } else {
-      setQuizMissedIds((prev) => (prev.includes(currentQuiz.id) ? prev : [...prev, currentQuiz.id]));
+    if (!currentQuiz || currentQuizSelected !== null) return;
+    setQuizAnswers((prev) => ({ ...prev, [currentQuiz.id]: optIdx }));
+    if (Object.keys(quizAnswers).length + 1 >= pack.quiz.length) {
+      setQuizFinished(true);
     }
   };
 
   const handleNextQuiz = () => {
     if (quizIdx < pack.quiz.length - 1) {
       setQuizIdx((i) => i + 1);
-      setQuizSelected(null);
     } else {
       setQuizFinished(true);
       setStep("review");
@@ -494,10 +464,8 @@ export function MicroPackPlayer({
 
   const resetQuiz = () => {
     setQuizIdx(0);
-    setQuizSelected(null);
-    setQuizScore(0);
+    setQuizAnswers({});
     setQuizFinished(false);
-    setQuizMissedIds([]);
   };
 
   const nextPack = useMemo(() => {
@@ -508,96 +476,188 @@ export function MicroPackPlayer({
 
   const cardDisplayNumber = Math.min(pack.flashcards.length, rememberedIds.size + 1);
 
-  const isStepDone = (id: StepId): boolean => {
-    if (id === "listen") return listenedSlides.size >= pack.slides.length && pack.slides.length > 0;
-    if (id === "flashcards")
-      return rememberedIds.size >= pack.flashcards.length && pack.flashcards.length > 0;
-    if (id === "word-rain") return rainFinished && rainLives > 0;
-    if (id === "quiz") return quizFinished;
-    return false;
-  };
+  const stepsMeta: Array<{
+    id: StepId;
+    num: string;
+    label: string;
+    sub: string;
+    icon: React.ComponentType<{ className?: string }>;
+    barColor: string;
+    activeText: string;
+    activeBg: string;
+    done: boolean;
+  }> = [
+    {
+      id: "listen",
+      num: "01",
+      label: "Listen",
+      sub: `${slideIdx + 1}/${pack.slides.length} slides`,
+      icon: Volume2,
+      barColor: "bg-emerald-500",
+      activeText: "text-emerald-700 dark:text-emerald-300",
+      activeBg: "bg-emerald-50/70 dark:bg-emerald-500/10",
+      done: listenedSlides.size >= pack.slides.length && pack.slides.length > 0,
+    },
+    {
+      id: "flashcards",
+      num: "02",
+      label: "Flashcards",
+      sub: `${rememberedIds.size}/${pack.flashcards.length} mastered`,
+      icon: Layers,
+      barColor: "bg-amber-500",
+      activeText: "text-amber-700 dark:text-amber-300",
+      activeBg: "bg-amber-50/70 dark:bg-amber-500/10",
+      done: rememberedIds.size >= pack.flashcards.length && pack.flashcards.length > 0,
+    },
+    {
+      id: "word-rain",
+      num: "03",
+      label: "Word Rain",
+      sub: `${rainScore} pts`,
+      icon: CloudRain,
+      barColor: "bg-rose-500",
+      activeText: "text-rose-700 dark:text-rose-300",
+      activeBg: "bg-rose-50/70 dark:bg-rose-500/10",
+      done: rainFinished && rainLives > 0,
+    },
+    {
+      id: "quiz",
+      num: "04",
+      label: "Quiz",
+      sub: `${quizScore}/${pack.quiz.length} score`,
+      icon: HelpCircle,
+      barColor: "bg-indigo-600",
+      activeText: "text-indigo-700 dark:text-indigo-300",
+      activeBg: "bg-indigo-50/70 dark:bg-indigo-500/10",
+      done: quizFinished,
+    },
+    {
+      id: "review",
+      num: "05",
+      label: "Review",
+      sub: "Report",
+      icon: Trophy,
+      barColor: "bg-slate-800 dark:bg-slate-300",
+      activeText: "text-slate-900 dark:text-white",
+      activeBg: "bg-slate-100/90 dark:bg-white/10",
+      done: false,
+    },
+  ];
+
+  const completedStagesCount = stepsMeta.filter((s) => s.done).length;
 
   return (
-    <div className="min-h-full bg-[#F7F6F2] dark:bg-[#0E1217] text-[#18181B] dark:text-slate-100 p-4 sm:p-6 lg:p-8 transition-colors">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-slate-100 p-4 sm:p-6 lg:p-7 transition-colors">
       <div className="mx-auto max-w-[1240px] space-y-5">
-        {/* EDITORIAL FOREST HEADER BANNER */}
-        <header className="rounded-2xl bg-[#142620] text-white p-5 sm:p-7 border border-emerald-950/30 shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="space-y-2">
+        {/* ═══════════════════════════════════════════════════════════
+            UNIFIED LOCKED HEADER + ATTACHED 5-STEP WORKSPACE BAR
+            ═══════════════════════════════════════════════════════════ */}
+        <section className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
+          {/* Top Title & Metadata Row */}
+          <div className="px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href="/packs"
-                  className="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 text-xs font-semibold text-white transition-colors"
+                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" /> All Micro-Packs
+                  <ArrowLeft className="h-3.5 w-3.5" /> All Packs
                 </Link>
-                <span className="inline-flex items-center rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-200 px-2.5 py-1 text-xs font-bold">
+                <span className="inline-flex items-center rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-300 px-2.5 py-1 text-xs font-bold">
                   {pack.subject}
                 </span>
+                <span className="hidden sm:inline text-xs text-slate-400 truncate">
+                  {pack.breadcrumb}
+                </span>
               </div>
-              <p className="text-xs font-medium text-emerald-100/75">{pack.breadcrumb}</p>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+              <h1 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold tracking-tight text-[#0F172A] dark:text-white leading-snug truncate">
                 {pack.title}
               </h1>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-amber-200">
-                <Clock className="h-3.5 w-3.5" /> ~{pack.estimatedMinutes} min
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <Clock className="h-3.5 w-3.5 text-indigo-500" /> ~{pack.estimatedMinutes} min
               </span>
-              <span className="rounded-lg bg-white/10 px-3 py-1.5 text-emerald-100">
-                {pack.slides.length} slides · {pack.flashcards.length} cards · {rainItems.length}{" "}
-                rain · {pack.quiz.length} quiz
-              </span>
+              <div className="rounded-xl bg-slate-100 dark:bg-slate-800/90 px-3.5 py-2 flex items-center gap-2.5">
+                <div className="text-right">
+                  <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-none">
+                    {completedStagesCount} / 4 Stages
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">Pack Progress</p>
+                </div>
+                <div className="w-16 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                    style={{ width: `${Math.max(10, (completedStagesCount / 4) * 100)}%` }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
-        </header>
 
-        {/* MULTI-COLOR 5-STEP PROGRESS BAR */}
-        <nav
-          aria-label="Micro-topic steps"
-          className="rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-1.5 shadow-2xs"
-        >
-          <div className="grid grid-cols-5 gap-1.5">
-            {STEPS.map((s) => {
+          {/* Attached 5-Step Segmented Bar (exact full width, zero jumping) */}
+          <nav
+            aria-label="Micro-topic steps"
+            className="grid grid-cols-5 border-t border-slate-200 dark:border-slate-800 divide-x divide-slate-200/80 dark:divide-slate-800"
+          >
+            {stepsMeta.map((s) => {
+              const Icon = s.icon;
               const active = step === s.id;
-              const done = isStepDone(s.id);
               return (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setStep(s.id)}
-                  className={`rounded-xl px-2.5 py-2.5 text-center transition-colors cursor-pointer relative ${
+                  className={`relative px-2 sm:px-4 py-3 text-left transition-colors cursor-pointer flex items-center justify-center sm:justify-between gap-2 ${
                     active
-                      ? `${s.activeCls} shadow-xs`
-                      : "text-stone-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-white/[0.05]"
+                      ? s.activeBg
+                      : "bg-slate-50/50 dark:bg-slate-900/30 hover:bg-slate-100/70 dark:hover:bg-slate-800/50"
                   }`}
                 >
-                  <span
-                    className={`flex items-center justify-center gap-1 text-[10px] sm:text-[11px] font-bold leading-none ${
-                      active ? "text-white/85" : "text-stone-400 dark:text-slate-500"
-                    }`}
-                  >
-                    {done ? (
-                      <Check className="h-3 w-3 text-emerald-500" />
-                    ) : (
-                      !active && <span className={`h-1.5 w-1.5 rounded-full ${s.dotCls}`} />
-                    )}
-                    <span>{s.number}</span>
-                  </span>
-                  <span className="block text-xs sm:text-sm font-bold mt-1 truncate">
-                    {s.label}
-                  </span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`hidden sm:flex h-7 w-7 rounded-lg items-center justify-center text-xs font-bold shrink-0 ${
+                        s.done
+                          ? "bg-emerald-500 text-white"
+                          : active
+                          ? `${s.barColor} text-white`
+                          : "bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                      }`}
+                    >
+                      {s.done ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
+                    </span>
+                    <div className="min-w-0 text-center sm:text-left">
+                      <p
+                        className={`text-xs sm:text-sm font-bold truncate leading-tight ${
+                          active ? s.activeText : "text-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        {s.label}
+                      </p>
+                      <p className="hidden md:block text-[11px] text-slate-400 truncate mt-0.5">
+                        {s.sub}
+                      </p>
+                    </div>
+                  </div>
+                  {active && (
+                    <span className={`absolute bottom-0 inset-x-0 h-[3px] ${s.barColor}`} />
+                  )}
                 </button>
               );
             })}
-          </div>
-        </nav>
+          </nav>
+        </section>
 
-        {/* ══════════════════ STEP 1: LISTEN ══════════════════ */}
+        {/* ═══════════════════════════════════════════════════════════
+            LOCKED 12-COLUMN FIXED-HEIGHT WORKSPACE STAGE (ALL 5 STEPS)
+            ═══════════════════════════════════════════════════════════ */}
+
+        {/* ── STEP 1: LISTEN (6 COLS VISUAL + 6 COLS NARRATION CARD, EQUAL 540px HEIGHT) ── */}
         {step === "listen" && currentSlide && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-6 flex flex-col">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[540px] items-stretch">
+            {/* Left 6 Cols: Locked Visual Card */}
+            <div className="lg:col-span-6 h-full min-h-[340px]">
               <PackVisualPanel
                 visualType={currentSlide.visualType}
                 imageUrl={currentSlide.visualImageUrl}
@@ -607,30 +667,116 @@ export function MicroPackPlayer({
               />
             </div>
 
-            <div className="lg:col-span-6 rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-5 sm:p-7 shadow-2xs flex flex-col justify-between gap-5 min-h-[380px]">
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#18181B] dark:text-white leading-snug">
-                    {currentSlide.heading}
-                  </h2>
-                  <span className="rounded-md bg-stone-100 dark:bg-white/10 px-2 py-0.5 text-xs font-bold text-stone-500 dark:text-slate-300 shrink-0">
-                    {slideIdx + 1} / {pack.slides.length}
+            {/* Right 6 Cols: Locked Slide & Voice Assistant Card */}
+            <div className="lg:col-span-6 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden min-h-[420px]">
+              {/* Top Voice Assistant Compact Bar */}
+              <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-xs font-bold">
+                    Slide {slideIdx + 1} of {pack.slides.length}
                   </span>
+                  <select
+                    value={selectedVoiceId}
+                    onChange={(e) => {
+                      stopAllAudio();
+                      setSelectedVoiceId(e.target.value);
+                    }}
+                    aria-label="Choose narrator voice"
+                    className="h-7 max-w-[155px] sm:max-w-[190px] rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-500"
+                  >
+                    {voices.length === 0 ? (
+                      <option value="">Default Voice</option>
+                    ) : (
+                      voices.slice(0, 16).map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name} ({v.lang})
+                        </option>
+                      ))
+                    )}
+                  </select>
                 </div>
 
-                <ul className="space-y-2 text-sm sm:text-[15px] text-stone-700 dark:text-slate-200 leading-relaxed">
+                <div className="flex items-center gap-1">
+                  {[1.0, 1.2, 1.4].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setSpeechRate(r)}
+                      className={`h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer ${
+                        speechRate === r
+                          ? "bg-[#4F46E5] text-white"
+                          : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                      }`}
+                    >
+                      {r}x
+                    </button>
+                  ))}
+
+                  {currentSlide.narrationScriptHi && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopAllAudio();
+                        setScriptLang((l) => (l === "en" ? "hi" : "en"));
+                      }}
+                      className="h-7 px-2 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold cursor-pointer"
+                    >
+                      {scriptLang.toUpperCase()}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setAutoAdvance((a) => !a)}
+                    title="Auto-play next slide"
+                    className={`h-7 px-2 rounded-md text-[11px] font-bold cursor-pointer ${
+                      autoAdvance
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                        : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500"
+                    }`}
+                  >
+                    Auto
+                  </button>
+
+                  {isVoiceCommandSupported() && (
+                    <button
+                      type="button"
+                      onClick={toggleVoiceCommands}
+                      title='Voice commands: say "next", "back", "repeat", "pause", "flashcards", "word rain", or "quiz"'
+                      className={`h-7 w-7 rounded-md flex items-center justify-center cursor-pointer ${
+                        micActive
+                          ? "bg-rose-600 text-white animate-pulse"
+                          : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                      }`}
+                    >
+                      {micActive ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Scrollable Middle Slide Content (prevents card height bouncing!) */}
+              <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white leading-snug">
+                  {currentSlide.heading}
+                </h2>
+
+                <ul className="space-y-2.5 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                   {currentSlide.bullets.map((b, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#0F5C4C] dark:bg-teal-400 shrink-0" />
+                    <li
+                      key={i}
+                      className="flex items-start gap-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 px-3.5 py-2.5"
+                    >
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                       <HighlightedBullet text={b} />
                     </li>
                   ))}
                 </ul>
 
-                <div className="border-l-[3px] border-amber-500 bg-amber-50/60 dark:bg-amber-500/[0.06] rounded-r-xl pl-4 pr-3 py-3 text-xs sm:text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
+                <div className="border-l-[3px] border-indigo-500 bg-indigo-50/50 dark:bg-indigo-500/[0.07] rounded-r-xl pl-4 pr-3.5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {isSpeaking && spokenCharIdx > 0 ? (
                     <>
-                      <span className="text-[#18181B] dark:text-white font-semibold">
+                      <span className="text-[#0F172A] dark:text-white font-semibold">
                         {activeScript.slice(0, spokenCharIdx)}
                       </span>
                       <span>{activeScript.slice(spokenCharIdx)}</span>
@@ -639,295 +785,226 @@ export function MicroPackPlayer({
                     activeScript
                   )}
                 </div>
+
+                {lastVoiceCmd && (
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                    Voice command: {lastVoiceCmd}
+                  </p>
+                )}
               </div>
 
-              <div className="space-y-4 pt-2 border-t border-stone-100 dark:border-white/[0.06]">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={slideIdx === 0}
-                      onClick={() => {
-                        stopAllAudio();
-                        setSlideIdx((i) => Math.max(0, i - 1));
-                      }}
-                      aria-label="Previous slide"
-                      className="h-10 w-10 rounded-xl bg-stone-100 dark:bg-white/10 hover:bg-stone-200 dark:hover:bg-white/15 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
+              {/* Fixed Bottom Playback Footer */}
+              <div className="px-5 sm:px-6 py-3.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={slideIdx === 0}
+                    onClick={() => {
+                      stopAllAudio();
+                      setSlideIdx((i) => Math.max(0, i - 1));
+                    }}
+                    aria-label="Previous slide"
+                    className="h-10 w-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 disabled:opacity-35 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => (isSpeaking ? stopAllAudio() : playSlideAudio(slideIdx))}
-                      className="h-10 px-5 rounded-xl bg-[#0F5C4C] hover:bg-[#0B463A] text-white font-bold text-sm inline-flex items-center gap-2 shadow-2xs transition-colors cursor-pointer"
-                    >
-                      {isSpeaking ? (
-                        <>
-                          <Pause className="h-4 w-4 fill-current" /> Pause Audio
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-4 w-4 fill-current" /> Play Audio
-                        </>
-                      )}
-                    </button>
+                  <button
+                    type="button"
+                    onClick={() => (isSpeaking ? stopAllAudio() : playSlideAudio(slideIdx))}
+                    className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-2xs transition-colors cursor-pointer"
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <Pause className="h-4 w-4 fill-current" /> Pause Narration
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4 fill-current" /> Play Narration
+                      </>
+                    )}
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopAllAudio();
-                        if (slideIdx < pack.slides.length - 1) {
-                          setSlideIdx((i) => i + 1);
-                        } else {
-                          setStep("flashcards");
-                        }
-                      }}
-                      aria-label="Next slide"
-                      className="h-10 w-10 rounded-xl bg-stone-100 dark:bg-white/10 hover:bg-stone-200 dark:hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    {pack.slides.map((s, i) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => {
-                          stopAllAudio();
-                          setSlideIdx(i);
-                        }}
-                        aria-label={`Slide ${i + 1}`}
-                        className="h-2 rounded-full transition-all cursor-pointer"
-                        style={{
-                          width: i === slideIdx ? 22 : 9,
-                          backgroundColor:
-                            i === slideIdx
-                              ? "#0F5C4C"
-                              : listenedSlides.has(s.id)
-                              ? "#D97706"
-                              : "rgba(148,163,184,0.35)",
-                        }}
-                      />
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopAllAudio();
+                      if (slideIdx < pack.slides.length - 1) {
+                        setSlideIdx((i) => i + 1);
+                      } else {
+                        setStep("flashcards");
+                      }
+                    }}
+                    aria-label="Next slide"
+                    className="h-10 w-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
 
-                {/* FREE VOICE ASSISTANT CONTROLS */}
-                <div className="rounded-xl bg-stone-50 dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/10 p-3 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0F5C4C] dark:text-teal-300">
-                      <Volume2 className="h-3.5 w-3.5" /> Free Voice Assistant
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {currentSlide.narrationScriptHi && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            stopAllAudio();
-                            setScriptLang((l) => (l === "en" ? "hi" : "en"));
-                          }}
-                          className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 font-semibold cursor-pointer"
-                        >
-                          {scriptLang === "en" ? "EN → HI" : "HI → EN"}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setAutoAdvance((a) => !a)}
-                        className={`px-2 py-0.5 rounded-md font-semibold cursor-pointer ${
-                          autoAdvance
-                            ? "bg-emerald-600/15 text-emerald-800 dark:text-emerald-300"
-                            : "bg-stone-200 dark:bg-white/10 text-stone-600 dark:text-slate-400"
-                        }`}
-                      >
-                        Auto-next: {autoAdvance ? "ON" : "OFF"}
-                      </button>
-                      {isVoiceCommandSupported() && (
-                        <button
-                          type="button"
-                          onClick={toggleVoiceCommands}
-                          title='Say "next", "back", "repeat", "pause", "flashcards", "word rain", or "quiz"'
-                          className={`px-2 py-0.5 rounded-md inline-flex items-center gap-1 font-semibold cursor-pointer ${
-                            micActive
-                              ? "bg-rose-600 text-white animate-pulse"
-                              : "bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-slate-200"
-                          }`}
-                        >
-                          {micActive ? <Mic className="h-3 w-3" /> : <MicOff className="h-3 w-3" />}
-                          {micActive ? "Listening…" : "Voice Cmd"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <select
-                      value={selectedVoiceId}
-                      onChange={(e) => {
+                <div className="flex items-center gap-1.5">
+                  {pack.slides.map((s, i) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => {
                         stopAllAudio();
-                        setSelectedVoiceId(e.target.value);
+                        setSlideIdx(i);
                       }}
-                      aria-label="Choose narrator voice"
-                      className="sm:col-span-8 h-8 rounded-lg bg-white dark:bg-[#0E1217] border border-stone-200 dark:border-white/15 px-2.5 text-xs focus:outline-none focus:border-[#0F5C4C]"
-                    >
-                      {voices.length === 0 ? (
-                        <option value="">Default Device Voice</option>
-                      ) : (
-                        voices.slice(0, 18).map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {v.name} ({v.lang})
-                          </option>
-                        ))
-                      )}
-                    </select>
-
-                    <div className="sm:col-span-4 flex items-center gap-1">
-                      {[0.85, 1.0, 1.2, 1.4].map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => setSpeechRate(r)}
-                          className={`flex-1 h-8 rounded-lg text-[11px] font-bold cursor-pointer ${
-                            speechRate === r
-                              ? "bg-[#0F5C4C] text-white"
-                              : "bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-600 dark:text-slate-300"
-                          }`}
-                        >
-                          {r}x
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {lastVoiceCmd && (
-                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-                      Heard command: {lastVoiceCmd}
-                    </p>
-                  )}
+                      aria-label={`Slide ${i + 1}`}
+                      className="h-2 rounded-full transition-all cursor-pointer"
+                      style={{
+                        width: i === slideIdx ? 20 : 8,
+                        backgroundColor:
+                          i === slideIdx
+                            ? "#059669"
+                            : listenedSlides.has(s.id)
+                            ? "#6366F1"
+                            : "rgba(148,163,184,0.35)",
+                      }}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* ══════════════════ STEP 2: FLASHCARDS ══════════════════ */}
+        {/* ── STEP 2: FLASHCARDS (7 COLS CARD + 5 COLS UNIFIED VISUAL/PROGRESS CARD, EQUAL 540px HEIGHT) ── */}
         {step === "flashcards" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-6 rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-6 sm:p-7 shadow-2xs min-h-[380px] flex flex-col justify-between gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[540px] items-stretch">
+            {/* Left 7 Cols: Locked Flashcard Frame */}
+            <div className="lg:col-span-7 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden min-h-[420px]">
+              <div className="px-6 py-3.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2.5 py-0.5 text-xs font-bold">
+                    Card {cardDisplayNumber} of {pack.flashcards.length}
+                  </span>
+                  {activeCard?.tag && (
+                    <span className="rounded-md bg-slate-200/70 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      {activeCard.tag}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  {activeCard && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speakText({
+                          text: answerRevealed
+                            ? `${activeCard.answer}. ${activeCard.memoryTrick || ""}`
+                            : activeCard.question,
+                          voice: activeVoiceObj,
+                          rate: speechRate,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" /> Read Aloud
+                    </button>
+                  )}
+                  <span className="text-xs font-semibold text-slate-400">
+                    {cardQueue.length} remaining
+                  </span>
+                </div>
+              </div>
+
               {activeCard ? (
                 <>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between text-xs font-semibold text-stone-500">
-                      <span className="inline-flex items-center gap-2">
-                        Card {cardDisplayNumber} of {pack.flashcards.length}
-                        {activeCard.tag && (
-                          <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
-                            {activeCard.tag}
-                          </span>
-                        )}
-                      </span>
-                      <span>{cardQueue.length} remaining</span>
+                  <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col justify-center space-y-5">
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Question Prompt
+                      </p>
+                      <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white leading-snug">
+                        {activeCard.question}
+                      </h2>
                     </div>
 
-                    <h2 className="font-serif text-2xl sm:text-[28px] font-bold text-[#18181B] dark:text-white leading-snug">
-                      {activeCard.question}
-                    </h2>
-
-                    {answerRevealed && (
-                      <div className="space-y-3 pt-1">
-                        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 p-4">
-                          <div className="flex items-center justify-between gap-2 mb-1">
-                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                              Answer
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                speakText({
-                                  text: `${activeCard.answer}. ${activeCard.memoryTrick || ""}`,
-                                  voice: activeVoiceObj,
-                                  rate: speechRate,
-                                })
-                              }
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:underline cursor-pointer"
-                            >
-                              <Volume2 className="h-3.5 w-3.5" /> Listen
-                            </button>
-                          </div>
-                          <p className="text-sm sm:text-base font-bold text-stone-900 dark:text-white leading-relaxed">
+                    {answerRevealed ? (
+                      <div className="space-y-3">
+                        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/30 p-4">
+                          <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-1">
+                            Verified Answer
+                          </p>
+                          <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">
                             {activeCard.answer}
                           </p>
                         </div>
 
                         {activeCard.memoryTrick && (
-                          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/30 p-3.5">
-                            <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">
+                          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-3.5">
+                            <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1">
                               Memory Trick
                             </p>
-                            <p className="text-xs sm:text-sm text-stone-700 dark:text-slate-200">
+                            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                               {activeCard.memoryTrick}
                             </p>
                           </div>
                         )}
                       </div>
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/30 p-5 text-center">
+                        <p className="text-xs text-slate-400">
+                          Think of the answer first, then click <strong>Reveal Answer</strong> below.
+                        </p>
+                      </div>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-stone-100 dark:border-white/[0.06]">
+                  <div className="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 shrink-0">
                     {!answerRevealed ? (
                       <button
                         type="button"
                         onClick={() => setAnswerRevealed(true)}
-                        className="h-11 px-6 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white font-bold text-sm shadow-2xs transition-colors cursor-pointer"
+                        className="w-full h-11 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-sm shadow-2xs transition-colors cursor-pointer"
                       >
-                        Show Answer
+                        Reveal Answer
                       </button>
                     ) : (
                       <div className="grid grid-cols-2 gap-3">
                         <button
                           type="button"
                           onClick={handleForgotCard}
-                          className="h-11 rounded-xl bg-stone-100 dark:bg-white/10 hover:bg-rose-50 dark:hover:bg-rose-500/20 border border-stone-200 dark:border-white/15 text-stone-700 dark:text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          className="h-11 rounded-xl bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                         >
-                          <RotateCcw className="h-4 w-4" /> Retry Later
+                          <RotateCcw className="h-4 w-4 text-rose-500" /> Retry Later
                         </button>
                         <button
                           type="button"
                           onClick={handleRemembered}
-                          className="h-11 rounded-xl bg-[#0F5C4C] hover:bg-[#0B463A] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                         >
-                          <CheckCircle2 className="h-4 w-4" /> Remembered
+                          <CheckCircle2 className="h-4 w-4" /> Got It — Remembered
                         </button>
                       </div>
                     )}
                   </div>
                 </>
               ) : (
-                <div className="my-auto text-center space-y-4 py-6">
-                  <span className="mx-auto h-14 w-14 rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+                  <span className="h-14 w-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
                     <CheckCircle2 className="h-8 w-8" />
                   </span>
-                  <h3 className="font-serif text-2xl font-bold text-[#18181B] dark:text-white">
-                    All Flashcards Mastered!
+                  <h3 className="font-serif text-2xl font-bold text-[#0F172A] dark:text-white">
+                    All {pack.flashcards.length} Flashcards Mastered!
                   </h3>
-                  <p className="text-sm text-stone-500 dark:text-slate-400">
-                    You remembered all {pack.flashcards.length} cards in this micro-topic.
+                  <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md">
+                    Great recall! Move on to Word Rain to test your speed under pressure.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <button
                       type="button"
                       onClick={resetFlashcards}
-                      className="h-10 px-5 rounded-xl bg-stone-100 dark:bg-white/10 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                      className="h-10 px-5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
                     >
-                      <RotateCcw className="h-4 w-4" /> Practice Again
+                      <RotateCcw className="h-4 w-4" /> Practice Deck Again
                     </button>
                     <button
                       type="button"
                       onClick={() => setStep("word-rain")}
-                      className="h-10 px-6 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                      className="h-10 px-6 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
                     >
                       Next: Word Rain <ArrowRight className="h-4 w-4" />
                     </button>
@@ -936,9 +1013,20 @@ export function MicroPackPlayer({
               )}
             </div>
 
-            <div className="lg:col-span-6 flex flex-col justify-between gap-3">
-              <div className="flex-1">
+            {/* Right 5 Cols: Single Unified Visual + Deck Mastery Card (exact equal height!) */}
+            <div className="lg:col-span-5 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden min-h-[380px]">
+              <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between shrink-0">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Visual Map &amp; Deck Tracker
+                </span>
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  {rememberedIds.size} / {pack.flashcards.length} Remembered
+                </span>
+              </div>
+
+              <div className="flex-1 min-h-[210px] p-4 flex flex-col">
                 <PackVisualPanel
+                  bare
                   visualType={
                     activeCard?.visualImageUrl
                       ? "image"
@@ -950,73 +1038,230 @@ export function MicroPackPlayer({
                   title={pack.title}
                 />
               </div>
-              <div className="rounded-xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] px-4 py-3 flex items-center justify-between">
-                <p className="text-sm font-bold text-[#18181B] dark:text-white">
-                  <span className="text-xl font-black text-[#B45309] dark:text-amber-400 mr-1.5">
-                    {rememberedIds.size}
+
+              <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 space-y-2.5 shrink-0">
+                <div className="flex flex-wrap gap-1.5">
+                  {pack.flashcards.map((fc, i) => {
+                    const done = rememberedIds.has(fc.id);
+                    const current = activeCard?.id === fc.id;
+                    const missed = missedCardIds.has(fc.id);
+                    return (
+                      <span
+                        key={fc.id}
+                        className={`h-7 min-w-[28px] px-1.5 rounded-lg text-[11px] font-bold inline-flex items-center justify-center border ${
+                          done
+                            ? "bg-emerald-500 border-emerald-500 text-white"
+                            : current
+                            ? "bg-amber-500 border-amber-500 text-white"
+                            : missed
+                            ? "bg-rose-500/15 border-rose-400/40 text-rose-600 dark:text-rose-300"
+                            : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400"
+                        }`}
+                      >
+                        {i + 1}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between pt-0.5">
+                  <span className="text-[11px] text-slate-500">
+                    Missed cards automatically re-queue
                   </span>
-                  / {pack.flashcards.length} cards remembered
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setStep("word-rain")}
-                  className="text-xs font-bold text-[#C2410C] dark:text-orange-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  Continue to Word Rain <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep("word-rain")}
+                    className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    Word Rain <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* ══════════════════ STEP 3: WORD RAIN ══════════════════ */}
+        {/* ── STEP 3: WORD RAIN (8 COLS ARENA + 4 COLS SCOREBOARD, EQUAL 540px HEIGHT) ── */}
         {step === "word-rain" && (
-          <div className="mx-auto max-w-3xl rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-5 sm:p-7 shadow-2xs space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="h-10 w-10 rounded-xl bg-[#C2410C]/12 text-[#C2410C] dark:text-orange-400 flex items-center justify-center">
-                  <CloudRain className="h-5 w-5" />
-                </span>
-                <div>
-                  <h2 className="font-serif text-xl font-bold text-[#18181B] dark:text-white leading-tight">
-                    Word Rain Sprint
-                  </h2>
-                  <p className="text-xs text-stone-500 dark:text-slate-400">
-                    Catch the matching answer before the falling clue hits the line.
-                  </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[540px] items-stretch">
+            {/* Left 8 Cols: Rain Arcade Arena */}
+            <div className="lg:col-span-8 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden min-h-[420px]">
+              <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2">
+                  <CloudRain className="h-4 w-4 text-rose-600" />
+                  <span className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-white">
+                    Word Rain Reflex Arena
+                  </span>
                 </div>
+                <span className="text-xs font-semibold text-slate-500">
+                  {rainFinished ? "Completed" : `Clue ${rainIdx + 1} of ${rainItems.length}`}
+                </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(["calm", "normal", "rush"] as const).map((spd) => (
-                  <button
-                    key={spd}
-                    type="button"
-                    onClick={() => setRainSpeed(spd)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer ${
-                      rainSpeed === spd
-                        ? "bg-[#C2410C] text-white"
-                        : "bg-stone-100 dark:bg-white/10 text-stone-600 dark:text-slate-300"
+              {!rainFinished && currentRainItem ? (
+                <>
+                  <div
+                    className={`relative flex-1 min-h-[250px] m-4 rounded-xl bg-[#0B1120] border-2 overflow-hidden transition-colors ${
+                      rainFeedback === "hit"
+                        ? "border-emerald-500"
+                        : rainFeedback === "miss"
+                        ? "border-rose-500"
+                        : "border-slate-800"
                     }`}
                   >
-                    {spd}
-                  </button>
-                ))}
+                    {/* Subtle vertical alignment lanes */}
+                    <div className="absolute inset-0 grid grid-cols-3 divide-x divide-white/[0.04] pointer-events-none">
+                      <div />
+                      <div />
+                      <div />
+                    </div>
 
+                    <div
+                      className="absolute left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-xl bg-rose-600 font-bold text-sm sm:text-base text-white shadow-lg border border-rose-400/40 text-center max-w-[88%] transition-[top] duration-75"
+                      style={{ top: `${rainDropY}%` }}
+                    >
+                      {currentRainItem.prompt}
+                    </div>
+
+                    <div className="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-rose-500 via-amber-400 to-rose-500" />
+                  </div>
+
+                  <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+                    {currentRainItem.options.map((opt, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleRainPick(i)}
+                        className="h-12 px-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-[#4F46E5] hover:text-white dark:hover:bg-[#4F46E5] border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm text-[#0F172A] dark:text-white transition-colors cursor-pointer truncate"
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+                  <span className="h-14 w-14 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+                    <Trophy className="h-8 w-8" />
+                  </span>
+                  <h3 className="font-serif text-2xl font-bold text-[#0F172A] dark:text-white">
+                    {rainLives <= 0 ? "Out of Lives!" : "Word Rain Sprint Complete!"}
+                  </h3>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Final Score: <strong className="text-indigo-600 dark:text-indigo-400">{rainScore}</strong>{" "}
+                    · Best Streak: <strong className="text-amber-600">{rainBestStreak}</strong>
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={resetWordRain}
+                      className="h-10 px-5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      <RotateCcw className="h-4 w-4" /> Play Again
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStep("quiz")}
+                      className="h-10 px-6 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      Next: Take Quiz <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right 4 Cols: Scoreboard, Speed & Missed Recap */}
+            <div className="lg:col-span-4 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between overflow-hidden min-h-[340px]">
+              <div className="p-5 space-y-4 overflow-y-auto">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Live Scoreboard
+                  </span>
+                  <div className="inline-flex items-center gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <Heart
+                        key={i}
+                        className={`h-4 w-4 ${
+                          i < rainLives
+                            ? "text-rose-500 fill-rose-500"
+                            : "text-slate-200 dark:text-slate-700"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-3.5">
+                    <p className="text-[11px] text-slate-500 font-semibold">Points</p>
+                    <p className="text-2xl font-black text-[#0F172A] dark:text-white mt-0.5">
+                      {rainScore}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/20 p-3.5">
+                    <p className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1">
+                      <Flame className="h-3.5 w-3.5" /> Streak
+                    </p>
+                    <p className="text-2xl font-black text-amber-700 dark:text-amber-300 mt-0.5">
+                      {rainStreak}
+                      {rainStreak >= 3 && <span className="text-xs ml-1">2x</span>}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-bold text-slate-500">Drop Speed</p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(["calm", "normal", "rush"] as const).map((spd) => (
+                      <button
+                        key={spd}
+                        type="button"
+                        onClick={() => setRainSpeed(spd)}
+                        className={`h-8 rounded-lg text-xs font-bold capitalize cursor-pointer ${
+                          rainSpeed === spd
+                            ? "bg-rose-600 text-white"
+                            : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                        }`}
+                      >
+                        {spd}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {rainMissed.length > 0 && (
+                  <div className="rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/20 p-3.5 space-y-1.5">
+                    <p className="text-[11px] font-extrabold uppercase text-rose-600 dark:text-rose-300">
+                      Missed Clues ({rainMissed.length})
+                    </p>
+                    {rainMissed.slice(0, 4).map((m) => (
+                      <p key={m.id} className="text-xs text-slate-700 dark:text-slate-200 truncate">
+                        • {m.prompt} →{" "}
+                        <strong className="text-emerald-600 dark:text-emerald-400">
+                          {m.options[m.correctIndex]}
+                        </strong>
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setRainVoiceOn((v) => !v)}
-                  aria-label="Toggle voice pronunciation"
-                  className="h-8 w-8 rounded-lg bg-stone-100 dark:bg-white/10 flex items-center justify-center text-stone-600 dark:text-slate-200 cursor-pointer"
+                  className="h-9 px-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  {rainVoiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                  {rainVoiceOn ? <Volume2 className="h-3.5 w-3.5 text-indigo-500" /> : <VolumeX className="h-3.5 w-3.5" />}
+                  {rainVoiceOn ? "Voice ON" : "Muted"}
                 </button>
 
                 {!rainFinished && (
                   <button
                     type="button"
                     onClick={() => setRainPaused((p) => !p)}
-                    className="h-8 px-3 rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="h-9 px-3.5 rounded-lg bg-[#0F172A] dark:bg-slate-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {rainPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                     {rainPaused ? "Resume" : "Pause"}
@@ -1024,328 +1269,338 @@ export function MicroPackPlayer({
                 )}
               </div>
             </div>
-
-            <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/80 dark:border-white/10 px-4 py-2.5 text-xs sm:text-sm font-bold">
-              <span className="text-[#0F5C4C] dark:text-teal-300">Score: {rainScore}</span>
-              <span className="inline-flex items-center gap-1 text-[#B45309] dark:text-amber-300">
-                <Flame className="h-4 w-4" /> Streak: {rainStreak}
-                {rainStreak >= 3 && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] font-black">
-                    2x
-                  </span>
-                )}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                {[0, 1, 2].map((i) => (
-                  <Heart
-                    key={i}
-                    className={`h-4 w-4 ${
-                      i < rainLives ? "text-rose-600 fill-rose-600" : "text-stone-300 dark:text-white/20"
-                    }`}
-                  />
-                ))}
-              </span>
-            </div>
-
-            {!rainFinished && currentRainItem ? (
-              <>
-                <div
-                  className={`relative h-56 sm:h-64 rounded-xl bg-[#102129] border-2 overflow-hidden transition-colors ${
-                    rainFeedback === "hit"
-                      ? "border-emerald-500"
-                      : rainFeedback === "miss"
-                      ? "border-rose-500"
-                      : "border-stone-200 dark:border-white/10"
-                  }`}
-                >
-                  <div className="absolute top-3 left-4 text-[11px] font-semibold text-slate-300/75">
-                    Word {rainIdx + 1} of {rainItems.length}
-                  </div>
-
-                  <div
-                    className="absolute left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-xl bg-[#C2410C] font-bold text-sm sm:text-base text-white shadow-md border border-white/20 text-center max-w-[90%] transition-[top] duration-75"
-                    style={{ top: `${rainDropY}%` }}
-                  >
-                    {currentRainItem.prompt}
-                  </div>
-
-                  <div className="absolute bottom-0 inset-x-0 h-1 bg-amber-500/70" />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {currentRainItem.options.map((opt, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => handleRainPick(i)}
-                      className="min-h-[50px] px-4 py-3 rounded-xl bg-stone-50 dark:bg-white/5 hover:bg-[#142620] hover:text-white dark:hover:bg-[#0F5C4C] border border-stone-200 dark:border-white/15 font-bold text-sm text-[#18181B] dark:text-white transition-colors cursor-pointer"
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="text-center space-y-4 py-6">
-                <span className="mx-auto h-14 w-14 rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-                  <Trophy className="h-8 w-8" />
-                </span>
-                <h3 className="font-serif text-2xl font-bold text-[#18181B] dark:text-white">
-                  {rainLives <= 0 ? "Round Over!" : "Word Rain Complete!"}
-                </h3>
-                <p className="text-sm text-stone-500 dark:text-slate-400">
-                  Score: <strong className="text-[#0F5C4C] dark:text-teal-300">{rainScore}</strong> ·
-                  Best Streak: <strong className="text-[#B45309]">{rainBestStreak}</strong>
-                </p>
-                {rainMissed.length > 0 && (
-                  <div className="text-left rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/10 p-4 space-y-2 max-w-md mx-auto">
-                    <p className="text-xs font-extrabold uppercase text-rose-700 dark:text-rose-400">
-                      Quick Recap of Missed Words
-                    </p>
-                    {rainMissed.map((m) => (
-                      <p key={m.id} className="text-xs text-stone-700 dark:text-slate-200">
-                        • <strong>{m.prompt}</strong> →{" "}
-                        <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-                          {m.options[m.correctIndex]}
-                        </span>
-                      </p>
-                    ))}
-                  </div>
-                )}
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={resetWordRain}
-                    className="h-10 px-5 rounded-xl bg-stone-100 dark:bg-white/10 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-                  >
-                    <RotateCcw className="h-4 w-4" /> Play Again
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStep("quiz")}
-                    className="h-10 px-6 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-                  >
-                    Next: Quiz <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         )}
 
-        {/* ══════════════════ STEP 4: QUIZ ══════════════════ */}
+        {/* ── STEP 4: QUIZ (8 COLS MCQ CARD + 4 COLS QUESTION PALETTE, EQUAL 540px HEIGHT) ── */}
         {step === "quiz" && currentQuiz && (
-          <div className="mx-auto max-w-3xl rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-6 sm:p-8 shadow-2xs space-y-6">
-            <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-stone-500">
-              <span>
-                Question {quizIdx + 1} of {pack.quiz.length}
-              </span>
-              <span className="rounded-md bg-violet-500/12 text-violet-800 dark:text-violet-300 px-2.5 py-0.5 font-bold">
-                Score: {quizScore}
-              </span>
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[540px] items-stretch">
+            {/* Left 8 Cols: Question & Options */}
+            <div className="lg:col-span-8 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden min-h-[420px]">
+              <div className="px-6 py-3.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between shrink-0">
+                <span className="rounded-md bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 text-xs font-bold">
+                  Question {quizIdx + 1} of {pack.quiz.length}
+                </span>
+                <span className="text-xs font-bold text-slate-500">
+                  Single Correct Choice
+                </span>
+              </div>
 
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#18181B] dark:text-white leading-snug">
-              {currentQuiz.question}
-            </h2>
+              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white leading-snug">
+                  {currentQuiz.question}
+                </h2>
 
-            <div className="space-y-2.5">
-              {currentQuiz.options.map((opt, i) => {
-                const isSelected = quizSelected === i;
-                const isCorrect = i === currentQuiz.correctIndex;
-                let cls =
-                  "bg-stone-50 dark:bg-white/[0.03] border-stone-200 dark:border-white/15 hover:border-[#5B21B6] text-stone-800 dark:text-white";
-                if (quizSelected !== null) {
-                  if (isCorrect) {
-                    cls =
-                      "bg-emerald-50 dark:bg-emerald-500/20 border-emerald-600 text-emerald-900 dark:text-emerald-200";
-                  } else if (isSelected) {
-                    cls =
-                      "bg-rose-50 dark:bg-rose-500/20 border-rose-500 text-rose-900 dark:text-rose-200";
-                  } else {
-                    cls =
-                      "bg-stone-50 dark:bg-white/[0.02] border-stone-200/60 dark:border-white/10 text-stone-400";
-                  }
-                }
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    disabled={quizSelected !== null}
-                    onClick={() => handleQuizSelect(i)}
-                    className={`w-full text-left px-5 py-3.5 rounded-xl border font-semibold text-sm sm:text-base flex items-center justify-between gap-3 transition-colors cursor-pointer disabled:cursor-default ${cls}`}
-                  >
-                    <span>{opt}</span>
-                    {quizSelected !== null && isCorrect && (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-                    )}
-                    {quizSelected !== null && isSelected && !isCorrect && (
-                      <XCircle className="h-5 w-5 text-rose-600 shrink-0" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                <div className="space-y-2.5">
+                  {currentQuiz.options.map((opt, i) => {
+                    const isSelected = currentQuizSelected === i;
+                    const isCorrect = i === currentQuiz.correctIndex;
+                    let cls =
+                      "bg-slate-50/80 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 text-slate-800 dark:text-slate-100";
+                    if (currentQuizSelected !== null) {
+                      if (isCorrect) {
+                        cls =
+                          "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200";
+                      } else if (isSelected) {
+                        cls =
+                          "bg-rose-50 dark:bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-200";
+                      } else {
+                        cls =
+                          "bg-slate-50/40 dark:bg-slate-900/30 border-slate-200/50 dark:border-slate-800 text-slate-400";
+                      }
+                    }
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={currentQuizSelected !== null}
+                        onClick={() => handleQuizSelect(i)}
+                        className={`w-full text-left px-4 py-3 rounded-xl border font-semibold text-sm flex items-center justify-between gap-3 transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                      >
+                        <span className="flex items-center gap-3 min-w-0">
+                          <span className="h-6 w-6 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center shrink-0">
+                            {OPTION_LETTERS[i] || i + 1}
+                          </span>
+                          <span>{opt}</span>
+                        </span>
+                        {currentQuizSelected !== null && isCorrect && (
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                        )}
+                        {currentQuizSelected !== null && isSelected && !isCorrect && (
+                          <XCircle className="h-5 w-5 text-rose-600 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
 
-            {quizSelected !== null && (
-              <div className="space-y-4 pt-1">
-                {currentQuiz.explanation && (
-                  <div className="rounded-xl bg-stone-50 dark:bg-white/[0.04] border-l-[3px] border-[#5B21B6] p-4 text-xs sm:text-sm text-stone-700 dark:text-slate-200">
+                {currentQuizSelected !== null && currentQuiz.explanation && (
+                  <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border-l-[3px] border-indigo-500 p-3.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                     {currentQuiz.explanation}
                   </div>
                 )}
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={handleNextQuiz}
-                    className="h-10 px-6 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-                  >
-                    {quizIdx < pack.quiz.length - 1 ? "Next Question" : "View Summary"}
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
+              </div>
+
+              <div className="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between shrink-0">
+                <button
+                  type="button"
+                  disabled={quizIdx === 0}
+                  onClick={() => setQuizIdx((i) => Math.max(0, i - 1))}
+                  className="h-10 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  ← Previous
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextQuiz}
+                  className="h-10 px-5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {quizIdx < pack.quiz.length - 1 ? "Next Question" : "Finish & Review"}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right 4 Cols: Exam Question Palette & Live Score */}
+            <div className="lg:col-span-4 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between overflow-hidden min-h-[320px]">
+              <div className="p-5 space-y-5">
+                <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/60 dark:border-indigo-500/20 p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
+                      Current Score
+                    </p>
+                    <p className="text-2xl font-black text-[#0F172A] dark:text-white mt-0.5">
+                      {quizScore} / {pack.quiz.length}
+                    </p>
+                  </div>
+                  <Trophy className="h-8 w-8 text-indigo-500/70" />
+                </div>
+
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                    Question Navigator
+                  </p>
+                  <div className="grid grid-cols-5 gap-2">
+                    {pack.quiz.map((q, i) => {
+                      const ans = quizAnswers[q.id];
+                      const answered = ans !== undefined;
+                      const right = answered && ans === q.correctIndex;
+                      const current = i === quizIdx;
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => setQuizIdx(i)}
+                          className={`h-9 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                            current
+                              ? "ring-2 ring-indigo-500 border-indigo-500 bg-indigo-600 text-white"
+                              : right
+                              ? "bg-emerald-500 border-emerald-500 text-white"
+                              : answered
+                              ? "bg-rose-500 border-rose-500 text-white"
+                              : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          {i + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            )}
+
+              <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={resetQuiz}
+                  className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep("review")}
+                  className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  View Summary <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
-        {/* ══════════════════ STEP 5: REVIEW ══════════════════ */}
+        {/* ── STEP 5: REVIEW (7 COLS REPORT + 5 COLS NEXT PACK, EQUAL 540px HEIGHT) ── */}
         {step === "review" && (
-          <div className="mx-auto max-w-4xl rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-6 sm:p-8 shadow-2xs space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0F5C4C] dark:text-teal-300">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Pack Summary
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#18181B] dark:text-white mt-1">
-                  Topic Completion Report
-                </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[540px] items-stretch">
+            {/* Left 7 Cols: Performance Breakdown & Weak Spots */}
+            <div className="lg:col-span-7 h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs p-6 flex flex-col justify-between overflow-y-auto min-h-[380px] space-y-5">
+              <div className="space-y-5">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Micro-Topic Report
+                  </span>
+                  <h2 className="font-serif text-2xl font-bold text-[#0F172A] dark:text-white mt-1">
+                    Your Performance Breakdown
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 p-3.5">
+                    <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                      Listen
+                    </p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-white mt-1">
+                      {listenedSlides.size}/{pack.slides.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 p-3.5">
+                    <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                      Flashcards
+                    </p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-white mt-1">
+                      {rememberedIds.size}/{pack.flashcards.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-500/20 p-3.5">
+                    <p className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                      Word Rain
+                    </p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-white mt-1">
+                      {rainScore} pts
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/20 p-3.5">
+                    <p className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                      Quiz
+                    </p>
+                    <p className="text-xl font-black text-[#0F172A] dark:text-white mt-1">
+                      {quizScore}/{pack.quiz.length}
+                    </p>
+                  </div>
+                </div>
+
+                {missedCardIds.size > 0 || quizMissedIds.length > 0 ? (
+                  <div className="rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 p-4 space-y-2">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-300">
+                      Items to Revise Again
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-200">
+                      {pack.flashcards
+                        .filter((c) => missedCardIds.has(c.id))
+                        .map((c) => (
+                          <li key={c.id}>
+                            • <strong>{c.question}</strong> →{" "}
+                            <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                              {c.answer}
+                            </span>
+                          </li>
+                        ))}
+                      {pack.quiz
+                        .filter((q) => quizMissedIds.includes(q.id))
+                        .map((q) => (
+                          <li key={q.id}>
+                            • <strong>{q.question}</strong> →{" "}
+                            <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                              {q.options[q.correctIndex]}
+                            </span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-300">
+                    Zero missed items recorded in this session — solid work!
+                  </div>
+                )}
               </div>
-              {nextPack && (
-                <Link
-                  href={`/packs/${nextPack.slug}`}
-                  className="h-10 px-5 rounded-xl bg-[#0F5C4C] hover:bg-[#0B463A] text-white text-sm font-bold inline-flex items-center gap-2"
+
+              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetFlashcards();
+                    setStep("flashcards");
+                  }}
+                  className="h-9 px-3.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  Next Pack: {nextPack.title.slice(0, 26)}… <ArrowRight className="h-4 w-4" />
+                  <RotateCcw className="h-3.5 w-3.5" /> Redo Cards
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetWordRain();
+                    setStep("word-rain");
+                  }}
+                  className="h-9 px-3.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <CloudRain className="h-3.5 w-3.5" /> Replay Rain
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetQuiz();
+                    setStep("quiz");
+                  }}
+                  className="h-9 px-3.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" /> Retake Quiz
+                </button>
+              </div>
+            </div>
+
+            {/* Right 5 Cols: Next Micro-Topic Pack CTA Card */}
+            <div className="lg:col-span-5 h-full rounded-2xl bg-[#0F172A] text-white border border-slate-800 p-6 flex flex-col justify-between min-h-[300px]">
+              <div className="space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 text-rose-300 px-2.5 py-1 text-xs font-bold">
+                  <Sparkles className="h-3.5 w-3.5" /> Keep Momentum Going
+                </span>
+                {nextPack ? (
+                  <>
+                    <p className="text-xs text-slate-400">Up Next in Micro-Topic Packs</p>
+                    <h3 className="font-serif text-2xl font-bold leading-snug text-white">
+                      {nextPack.title}
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {nextPack.slides.length} voice slides · {nextPack.flashcards.length}{" "}
+                      flashcards · {nextPack.quiz.length} exam MCQs (~{nextPack.estimatedMinutes}{" "}
+                      min)
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="font-serif text-2xl font-bold leading-snug text-white">
+                      You&apos;ve Reached the End of This Pack List!
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      Return to the Micro-Topic Packs library or continue your video lessons on the
+                      Dashboard.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="space-y-2.5 pt-4">
+                {nextPack && (
+                  <Link
+                    href={`/packs/${nextPack.slug}`}
+                    className="w-full h-11 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+                  >
+                    Start Next Pack <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )}
+                <Link
+                  href="/packs"
+                  className="w-full h-10 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center justify-center transition-colors"
+                >
+                  Back to All Micro-Packs
                 </Link>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-500/[0.08] border border-emerald-200/70 dark:border-emerald-500/20 p-4 space-y-1">
-                <p className="text-xs text-emerald-800 dark:text-emerald-300 font-bold flex items-center gap-1.5">
-                  <Volume2 className="h-3.5 w-3.5" /> Listen
-                </p>
-                <p className="text-2xl font-black text-[#18181B] dark:text-white">
-                  {listenedSlides.size} / {pack.slides.length}
-                </p>
-                <p className="text-[11px] text-stone-500">slides played</p>
               </div>
-
-              <div className="rounded-xl bg-amber-50/70 dark:bg-amber-500/[0.08] border border-amber-200/70 dark:border-amber-500/20 p-4 space-y-1">
-                <p className="text-xs text-amber-800 dark:text-amber-300 font-bold flex items-center gap-1.5">
-                  <Layers className="h-3.5 w-3.5" /> Flashcards
-                </p>
-                <p className="text-2xl font-black text-[#18181B] dark:text-white">
-                  {rememberedIds.size} / {pack.flashcards.length}
-                </p>
-                <p className="text-[11px] text-stone-500">remembered</p>
-              </div>
-
-              <div className="rounded-xl bg-orange-50/70 dark:bg-orange-500/[0.08] border border-orange-200/70 dark:border-orange-500/20 p-4 space-y-1">
-                <p className="text-xs text-[#C2410C] dark:text-orange-300 font-bold flex items-center gap-1.5">
-                  <CloudRain className="h-3.5 w-3.5" /> Word Rain
-                </p>
-                <p className="text-2xl font-black text-[#18181B] dark:text-white">{rainScore}</p>
-                <p className="text-[11px] text-stone-500">best streak: {rainBestStreak}</p>
-              </div>
-
-              <div className="rounded-xl bg-violet-50/70 dark:bg-violet-500/[0.08] border border-violet-200/70 dark:border-violet-500/20 p-4 space-y-1">
-                <p className="text-xs text-violet-800 dark:text-violet-300 font-bold flex items-center gap-1.5">
-                  <HelpCircle className="h-3.5 w-3.5" /> Quiz
-                </p>
-                <p className="text-2xl font-black text-[#18181B] dark:text-white">
-                  {quizScore} / {pack.quiz.length}
-                </p>
-                <p className="text-[11px] text-stone-500">
-                  {quizFinished ? "completed" : "in progress"}
-                </p>
-              </div>
-            </div>
-
-            {(missedCardIds.size > 0 || quizMissedIds.length > 0) && (
-              <div className="rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-400/25 p-4 space-y-2">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
-                  Items to Revise Again
-                </p>
-                <ul className="space-y-1.5 text-xs sm:text-sm text-stone-700 dark:text-slate-200">
-                  {pack.flashcards
-                    .filter((c) => missedCardIds.has(c.id))
-                    .map((c) => (
-                      <li key={c.id}>
-                        • <strong>{c.question}</strong> →{" "}
-                        <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
-                          {c.answer}
-                        </span>
-                      </li>
-                    ))}
-                  {pack.quiz
-                    .filter((q) => quizMissedIds.includes(q.id))
-                    .map((q) => (
-                      <li key={q.id}>
-                        • <strong>{q.question}</strong> →{" "}
-                        <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
-                          {q.options[q.correctIndex]}
-                        </span>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-stone-100 dark:border-white/[0.06]">
-              <button
-                type="button"
-                onClick={() => {
-                  resetFlashcards();
-                  setStep("flashcards");
-                }}
-                className="h-10 px-4 rounded-xl bg-stone-100 dark:bg-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4" /> Redo Flashcards
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  resetWordRain();
-                  setStep("word-rain");
-                }}
-                className="h-10 px-4 rounded-xl bg-stone-100 dark:bg-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-              >
-                <CloudRain className="h-4 w-4" /> Replay Word Rain
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  resetQuiz();
-                  setStep("quiz");
-                }}
-                className="h-10 px-4 rounded-xl bg-stone-100 dark:bg-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
-              >
-                <HelpCircle className="h-4 w-4" /> Retake Quiz
-              </button>
-              <Link
-                href="/packs"
-                className="ml-auto text-xs sm:text-sm font-bold text-[#0F5C4C] dark:text-teal-300 hover:underline"
-              >
-                Browse All Micro-Topic Packs →
-              </Link>
             </div>
           </div>
         )}
 
         {pack.footnote && (
-          <p className="text-xs text-stone-500 dark:text-slate-400 max-w-4xl leading-relaxed px-1">
+          <p className="text-xs text-slate-400 dark:text-slate-500 max-w-4xl leading-relaxed px-1">
             {pack.footnote}
           </p>
         )}

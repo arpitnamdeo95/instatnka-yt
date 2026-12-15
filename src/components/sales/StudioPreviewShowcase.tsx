@@ -58,11 +58,11 @@ export function StudioPreviewShowcase({
   const [tab, setTab] = useState<TabId>("player");
 
   return (
-    <div className="rounded-[34px] bg-gradient-to-br from-[#0F172A] via-[#142620] to-[#1D3B32] p-6 sm:p-10 text-white shadow-[0_28px_70px_-20px_rgba(20, 38, 32,0.55)] border border-white/10 relative overflow-hidden">
+    <div className="rounded-[34px] bg-gradient-to-br from-[#0F172A] via-[#0F172A] to-[#1E293B] p-6 sm:p-10 text-white shadow-[0_28px_70px_-20px_rgba(15, 23, 42,0.55)] border border-white/10 relative overflow-hidden">
       {/* Ambient glow inside dark showcase */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#0F5C4C]/35 blur-[90px]"
+        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#4F46E5]/35 blur-[90px]"
       />
       <div
         aria-hidden="true"
@@ -72,7 +72,7 @@ export function StudioPreviewShowcase({
       <div className="relative z-10 space-y-7">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <Badge className="bg-[#FCD34D] text-[#142620] border-none">
+            <Badge className="bg-[#FCD34D] text-[#0F172A] border-none">
               <Sparkles className="h-3.5 w-3.5" /> Peek Inside Your Student Dashboard
             </Badge>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold leading-tight">
@@ -84,7 +84,7 @@ export function StudioPreviewShowcase({
             variant="secondary"
             size="md"
             onClick={onEnrollClick}
-            className="bg-[#FCD34D] text-[#142620] hover:bg-white border-none shrink-0"
+            className="bg-[#FCD34D] text-[#0F172A] hover:bg-white border-none shrink-0"
           >
             Unlock Full Studio <ArrowRight className="h-4 w-4" />
           </Button>
@@ -102,7 +102,7 @@ export function StudioPreviewShowcase({
                 onClick={() => setTab(t.id)}
                 className={`rounded-2xl p-3.5 text-left transition-all cursor-pointer border ${
                   active
-                    ? "bg-white text-[#142620] border-white shadow-lg -translate-y-0.5"
+                    ? "bg-white text-[#0F172A] border-white shadow-lg -translate-y-0.5"
                     : "bg-white/[0.07] text-white/85 border-white/10 hover:bg-white/[0.12]"
                 }`}
               >
@@ -110,7 +110,7 @@ export function StudioPreviewShowcase({
                   <span
                     className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${
                       active
-                        ? "bg-[#0F5C4C] text-white"
+                        ? "bg-[#4F46E5] text-white"
                         : "bg-white/10 text-[#FCD34D]"
                     }`}
                   >
@@ -135,7 +135,7 @@ export function StudioPreviewShowcase({
         {/* 3D Interactive Studio Window Frame */}
         <Tilt3DCard
           maxTilt={4}
-          className="rounded-[26px] bg-[#0E1217]/90 border border-white/15 shadow-2xl overflow-hidden"
+          className="rounded-[26px] bg-[#090D16]/90 border border-white/15 shadow-2xl overflow-hidden"
         >
           {/* Fake Studio Window Header */}
           <div className="flex items-center justify-between px-4 sm:px-5 py-3 bg-white/[0.05] border-b border-white/10">
@@ -157,15 +157,15 @@ export function StudioPreviewShowcase({
           <div key={tab} className="p-5 sm:p-7 animate-fade-slide-up">
             {tab === "player" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-br from-[#142620] to-[#0F5C4C]/80 border border-white/15 p-5 space-y-4">
+                <div className="lg:col-span-7 rounded-2xl bg-gradient-to-br from-[#0F172A] to-[#4F46E5]/80 border border-white/15 p-5 space-y-4">
                   <div className="flex items-center justify-between text-xs text-white/80">
-                    <span className="rounded-full bg-[#FCD34D] text-[#142620] px-2.5 py-0.5 font-bold text-[10px]">
+                    <span className="rounded-full bg-[#FCD34D] text-[#0F172A] px-2.5 py-0.5 font-bold text-[10px]">
                       HD 1080p • 1.25x Speed
                     </span>
                     <span className="font-mono">08:42 / 16:00</span>
                   </div>
                   <div className="py-6 flex flex-col items-center justify-center text-center gap-2">
-                    <span className="h-14 w-14 rounded-full bg-white text-[#0F5C4C] flex items-center justify-center shadow-xl">
+                    <span className="h-14 w-14 rounded-full bg-white text-[#4F46E5] flex items-center justify-center shadow-xl">
                       <PlayCircle className="h-8 w-8" />
                     </span>
                     <p className="font-bold text-base">
@@ -310,7 +310,7 @@ export function StudioPreviewShowcase({
                         key={`${d}-${idx}`}
                         className={`h-8 flex-1 rounded-xl flex items-center justify-center text-xs font-bold ${
                           idx < 5
-                            ? "bg-[#FCD34D] text-[#142620]"
+                            ? "bg-[#FCD34D] text-[#0F172A]"
                             : "bg-white/10 text-white/50"
                         }`}
                       >

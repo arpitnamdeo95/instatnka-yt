@@ -197,7 +197,7 @@ const MONTHS_2026: MonthCapsule[] = [
     code: "DEC",
     month: "December 2026",
     theme: "Year-End Grand Wrap & Final Cram Vault",
-    grad: "from-[#142620] via-[#0F5C4C] to-sky-500",
+    grad: "from-[#0F172A] via-[#4F46E5] to-sky-500",
     yieldPct: 99,
     mins: 20,
     slides: 16,
@@ -239,18 +239,18 @@ export function TimelineScrubber2026({
   };
 
   return (
-    <div className="rounded-[34px] bg-white dark:bg-[#151B23] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(20, 38, 32,0.16)] space-y-8 overflow-hidden">
+    <div className="rounded-[34px] bg-white dark:bg-[#111827] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(15, 23, 42,0.16)] space-y-8 overflow-hidden">
       {/* Header + Auto-Reel Toggle */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2">
           <Badge variant="amber">
             <Calendar className="h-3.5 w-3.5" /> Interactive 2026 Time-Machine
           </Badge>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#0F172A] dark:text-white">
             Scrub Through All 12 Months of 2026 in Seconds
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
-            Click any month or press <strong className="text-[#142620] dark:text-white">Auto-Reel</strong> to inspect how InstantKA condenses every single month of 2026 into one crisp video sprint + visual slide deck.
+            Click any month or press <strong className="text-[#0F172A] dark:text-white">Auto-Reel</strong> to inspect how InstantKA condenses every single month of 2026 into one crisp video sprint + visual slide deck.
           </p>
         </div>
 
@@ -260,8 +260,8 @@ export function TimelineScrubber2026({
             onClick={() => setAutoPlay((p) => !p)}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer border ${
               autoPlay
-                ? "bg-[#142620] dark:bg-[#0F5C4C] text-white border-transparent shadow-md"
-                : "bg-[#F7F6F2] dark:bg-white/10 text-[#142620] dark:text-white border-black/10 dark:border-white/10"
+                ? "bg-[#0F172A] dark:bg-[#4F46E5] text-white border-transparent shadow-md"
+                : "bg-[#F8FAFC] dark:bg-white/10 text-[#0F172A] dark:text-white border-black/10 dark:border-white/10"
             }`}
           >
             {autoPlay ? (
@@ -270,7 +270,7 @@ export function TimelineScrubber2026({
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 text-[#0F5C4C] dark:text-[#FCD34D]" /> Play 2026 Reel
+                <Play className="h-3.5 w-3.5 text-[#4F46E5] dark:text-[#FCD34D]" /> Play 2026 Reel
               </>
             )}
           </button>
@@ -289,8 +289,8 @@ export function TimelineScrubber2026({
                 onClick={() => selectMonth(i)}
                 className={`rounded-2xl py-2.5 px-1 text-center font-mono text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? "bg-gradient-to-b from-[#0F5C4C] to-[#142620] text-white shadow-[0_10px_22px_-6px_rgba(15, 92, 76,0.65)] -translate-y-1 scale-105"
-                    : "bg-[#F7F6F2] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-white/12"
+                    ? "bg-gradient-to-b from-[#4F46E5] to-[#0F172A] text-white shadow-[0_10px_22px_-6px_rgba(79, 70, 229,0.65)] -translate-y-1 scale-105"
+                    : "bg-[#F8FAFC] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-white/12"
                 }`}
               >
                 {m.code}
@@ -300,9 +300,9 @@ export function TimelineScrubber2026({
         </div>
 
         {/* Continuous Scrubber Track */}
-        <div className="relative h-2 rounded-full bg-[#F7F6F2] dark:bg-white/10 overflow-hidden">
+        <div className="relative h-2 rounded-full bg-[#F8FAFC] dark:bg-white/10 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#0F5C4C] via-[#14B8A6] to-[#FCD34D] transition-all duration-500 ease-out"
+            className="h-full rounded-full bg-gradient-to-r from-[#4F46E5] via-[#14B8A6] to-[#FCD34D] transition-all duration-500 ease-out"
             style={{ width: `${((idx + 1) / MONTHS_2026.length) * 100}%` }}
           />
         </div>
@@ -325,8 +325,8 @@ export function TimelineScrubber2026({
               <span>{prev.code} 2026</span>
             </div>
             <div>
-              <p className="text-xs font-bold text-[#0F5C4C] mb-1">{prev.month}</p>
-              <p className="font-serif text-lg font-bold text-[#142620] dark:text-white line-clamp-2">
+              <p className="text-xs font-bold text-[#4F46E5] mb-1">{prev.month}</p>
+              <p className="font-serif text-lg font-bold text-[#0F172A] dark:text-white line-clamp-2">
                 {prev.theme}
               </p>
             </div>
@@ -338,7 +338,7 @@ export function TimelineScrubber2026({
           {/* Center Active 3D Hero Capsule */}
           <div
             key={current.code}
-            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#0E1217] shadow-[0_26px_60px_-18px_rgba(20, 38, 32,0.28)] animate-fade-slide-up"
+            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#090D16] shadow-[0_26px_60px_-18px_rgba(15, 23, 42,0.28)] animate-fade-slide-up"
           >
             {/* Dynamic Quarter Gradient Header */}
             <div
@@ -365,7 +365,7 @@ export function TimelineScrubber2026({
             {/* Body */}
             <div className="p-6 space-y-5">
               <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-[#0F5C4C] dark:text-blue-300 px-3 py-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-[#4F46E5] dark:text-blue-300 px-3 py-1">
                   <Clock className="h-3.5 w-3.5" /> {current.mins} Min Crisp Video
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-1">
@@ -379,13 +379,13 @@ export function TimelineScrubber2026({
               <ul className="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
                 {current.highlights.map((h) => (
                   <li key={h} className="flex items-start gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#0F5C4C] mt-2 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-[#4F46E5] mt-2 shrink-0" />
                     <span>{h}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="rounded-2xl bg-[#142620] text-white px-4 py-3 text-xs flex items-center gap-2.5">
+              <div className="rounded-2xl bg-[#0F172A] text-white px-4 py-3 text-xs flex items-center gap-2.5">
                 <Sparkles className="h-4 w-4 text-[#FCD34D] shrink-0" />
                 <span>
                   <strong className="text-[#FCD34D]">Instant Hook:</strong> {current.hook}
@@ -433,8 +433,8 @@ export function TimelineScrubber2026({
               <span>NEXT →</span>
             </div>
             <div>
-              <p className="text-xs font-bold text-[#0F5C4C] mb-1">{next.month}</p>
-              <p className="font-serif text-lg font-bold text-[#142620] dark:text-white line-clamp-2">
+              <p className="text-xs font-bold text-[#4F46E5] mb-1">{next.month}</p>
+              <p className="font-serif text-lg font-bold text-[#0F172A] dark:text-white line-clamp-2">
                 {next.theme}
               </p>
             </div>

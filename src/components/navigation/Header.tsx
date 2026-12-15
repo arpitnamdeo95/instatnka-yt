@@ -57,7 +57,7 @@ export function Header() {
                 href={item.href}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
                   active
-                    ? "bg-[#142620] dark:bg-[#0D9488] text-white font-semibold shadow-xs"
+                    ? "bg-[#0F172A] dark:bg-[#6366F1] text-white font-semibold shadow-xs"
                     : "text-forest/80 hover:text-forest hover:bg-forest/5"
                 }`}
               >

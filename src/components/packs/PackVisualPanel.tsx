@@ -10,19 +10,21 @@ interface PackVisualPanelProps {
   highlightKey?: string;
   caption?: string;
   title?: string;
+  bare?: boolean;
 }
 
 function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
   const h = highlight.toLowerCase();
   const isLit = (key: string) => h === "all" || h === key;
-  const strokeFor = (key: string) => (isLit(key) ? "#F59E0B" : "#3E6B7E");
+  const strokeFor = (key: string) => (isLit(key) ? "#F43F5E" : "#334155");
   const widthFor = (key: string) => (isLit(key) ? 5.2 : 2.8);
-  const labelColor = (key: string) => (isLit(key) ? "#FDE68A" : "#CBD5E1");
+  const labelColor = (key: string) => (isLit(key) ? "#FDA4AF" : "#CBD5E1");
 
   return (
     <svg
       viewBox="0 0 560 360"
-      className="w-full h-full rounded-xl bg-[#102129]"
+      className="w-full h-full max-h-full rounded-xl bg-[#0B1120]"
+      preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label="Indus River System Map"
     >
@@ -50,7 +52,7 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
       <path
         d="M 192 276 L 146 300"
         fill="none"
-        stroke="#F59E0B"
+        stroke="#F43F5E"
         strokeWidth="3.2"
         strokeLinecap="round"
       />
@@ -129,53 +131,53 @@ export function PackVisualPanel({
   highlightKey,
   caption,
   title,
+  bare = false,
 }: PackVisualPanelProps) {
-  if (visualType === "image" && imageUrl) {
-    return (
-      <div className="h-full rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-4 shadow-2xs flex flex-col justify-between min-h-[340px]">
-        <div className="relative flex-1 rounded-xl overflow-hidden bg-stone-100 dark:bg-[#102129] flex items-center justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageUrl}
-            alt={caption || title || "Topic visual"}
-            className="w-full h-full object-contain max-h-[320px]"
-          />
-        </div>
-        {caption && (
-          <p className="mt-3 text-xs text-stone-500 dark:text-slate-400 text-center font-medium">
-            {caption}
-          </p>
-        )}
+  const inner =
+    visualType === "image" && imageUrl ? (
+      <div className="relative w-full h-full rounded-xl overflow-hidden bg-slate-100 dark:bg-[#0B1120] flex items-center justify-center p-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl}
+          alt={caption || title || "Topic visual"}
+          className="w-full h-full object-contain"
+        />
+      </div>
+    ) : visualType === "indus-map" ? (
+      <div className="w-full h-full flex items-center justify-center overflow-hidden rounded-xl bg-[#0B1120] p-2">
+        <IndusRiverMap highlight={highlightKey || "all"} />
+      </div>
+    ) : (
+      <div className="w-full h-full rounded-xl bg-[#0B1120] text-white p-6 flex flex-col items-center justify-center text-center">
+        <span className="h-12 w-12 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center mb-3.5 text-indigo-300">
+          <Compass className="h-6 w-6" />
+        </span>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-rose-400 mb-1.5">
+          Key Visual Summary
+        </p>
+        <h4 className="font-serif text-lg sm:text-xl font-bold text-white max-w-xs leading-snug">
+          {caption || title || "Focus & Recall"}
+        </h4>
       </div>
     );
-  }
 
-  if (visualType === "indus-map") {
-    return (
-      <div className="h-full rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] p-4 shadow-2xs flex flex-col justify-between min-h-[340px]">
-        <div className="flex-1 flex items-center justify-center">
-          <IndusRiverMap highlight={highlightKey || "all"} />
-        </div>
-        {caption && (
-          <p className="mt-3 text-xs text-stone-500 dark:text-slate-400 text-center font-medium">
-            {caption}
-          </p>
-        )}
-      </div>
-    );
+  if (bare) {
+    return <div className="w-full h-full min-h-0 flex flex-col">{inner}</div>;
   }
 
   return (
-    <div className="h-full rounded-2xl bg-[#142620] text-white p-7 shadow-2xs border border-emerald-950/30 flex flex-col items-center justify-center text-center min-h-[340px]">
-      <span className="h-12 w-12 rounded-xl bg-amber-400/15 border border-amber-300/30 flex items-center justify-center mb-4 text-amber-300">
-        <Compass className="h-6 w-6" />
-      </span>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-2">
-        Key Visual Anchor
-      </p>
-      <h4 className="font-serif text-xl sm:text-2xl font-bold text-white max-w-sm leading-snug">
-        {caption || title || "Focus & Recall"}
-      </h4>
+    <div className="h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 shrink-0">
+        <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+          Visual Diagram
+        </span>
+        {caption && (
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+            {caption}
+          </span>
+        )}
+      </div>
+      <div className="flex-1 min-h-[260px] p-4 flex items-center justify-center">{inner}</div>
     </div>
   );
 }

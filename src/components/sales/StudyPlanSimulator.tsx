@@ -30,7 +30,7 @@ const EXAM_PROFILES: Record<
     focusNote:
       "Prioritizes Constitutional bodies, Parliamentary bills, ISRO/Environment tech, and International summits.",
     weights: [
-      { label: "Polity, Bills & Governance", pct: 95, color: "bg-[#0F5C4C]" },
+      { label: "Polity, Bills & Governance", pct: 95, color: "bg-[#4F46E5]" },
       { label: "ISRO, Environment & Sci-Tech", pct: 92, color: "bg-emerald-500" },
       { label: "Union Budget & Economy", pct: 89, color: "bg-violet-500" },
       { label: "Global Summits & Reports", pct: 86, color: "bg-amber-500" },
@@ -42,7 +42,7 @@ const EXAM_PROFILES: Record<
     focusNote:
       "Prioritizes National awards, Padma/Sports trophies, Constitutional appointments, GI tags, and Government schemes.",
     weights: [
-      { label: "Awards, Books & Sports Cups", pct: 97, color: "bg-[#0F5C4C]" },
+      { label: "Awards, Books & Sports Cups", pct: 97, color: "bg-[#4F46E5]" },
       { label: "Appointments & Static Links", pct: 93, color: "bg-emerald-500" },
       { label: "Central Schemes & Budget", pct: 88, color: "bg-violet-500" },
       { label: "Defence Exercises & Ranks", pct: 85, color: "bg-amber-500" },
@@ -54,7 +54,7 @@ const EXAM_PROFILES: Record<
     focusNote:
       "Prioritizes RBI Bi-Monthly MPC rates, Union Budget allocations, GDP forecasts, MoUs, and FinTech updates.",
     weights: [
-      { label: "RBI Policy, Banking & FinTech", pct: 98, color: "bg-[#0F5C4C]" },
+      { label: "RBI Policy, Banking & FinTech", pct: 98, color: "bg-[#4F46E5]" },
       { label: "Union Budget & Fiscal Targets", pct: 95, color: "bg-emerald-500" },
       { label: "Global Indices & GDP Outlooks", pct: 87, color: "bg-violet-500" },
       { label: "National Appointments & Summits", pct: 82, color: "bg-amber-500" },
@@ -66,7 +66,7 @@ const EXAM_PROFILES: Record<
     focusNote:
       "Prioritizes Joint military exercises, DRDO missiles/ships, ISRO launches, Gallantry honours, and Sporting events.",
     weights: [
-      { label: "Joint Exercises & DRDO Tech", pct: 97, color: "bg-[#0F5C4C]" },
+      { label: "Joint Exercises & DRDO Tech", pct: 97, color: "bg-[#4F46E5]" },
       { label: "ISRO Missions & Space Milestones", pct: 93, color: "bg-emerald-500" },
       { label: "Gallantry, Padma & Sports", pct: 90, color: "bg-violet-500" },
       { label: "Polity & National Schemes", pct: 84, color: "bg-amber-500" },
@@ -96,14 +96,14 @@ export function StudyPlanSimulator({
       {/* Left Configurator Controls */}
       <SpotlightCard
         maxTilt={3}
-        className="lg:col-span-6 rounded-[32px] bg-white dark:bg-[#151B23] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-sm"
+        className="lg:col-span-6 rounded-[32px] bg-white dark:bg-[#111827] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-8 shadow-sm"
       >
         <div className="h-full flex flex-col justify-between gap-6">
           <div className="space-y-4">
             <Badge variant="violet">
               <Sliders className="h-3.5 w-3.5" /> Interactive Blueprint Engine
             </Badge>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#0F172A] dark:text-white leading-tight">
               Build Your Personal 2026 Revision Schedule
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -127,8 +127,8 @@ export function StudyPlanSimulator({
                     onClick={() => setExam(k)}
                     className={`rounded-2xl p-3.5 text-left border transition-all cursor-pointer ${
                       active
-                        ? "bg-[#142620] dark:bg-[#0F5C4C] text-white border-transparent shadow-md -translate-y-0.5"
-                        : "bg-[#F6F7FA] dark:bg-white/[0.04] text-[#181A1F] dark:text-slate-200 border-black/[0.05] dark:border-white/[0.08] hover:border-[#0F5C4C]"
+                        ? "bg-[#0F172A] dark:bg-[#4F46E5] text-white border-transparent shadow-md -translate-y-0.5"
+                        : "bg-[#F6F7FA] dark:bg-white/[0.04] text-[#181A1F] dark:text-slate-200 border-black/[0.05] dark:border-white/[0.08] hover:border-[#4F46E5]"
                     }`}
                   >
                     <p className="text-xs sm:text-sm font-bold">{item.name}</p>
@@ -160,8 +160,8 @@ export function StudyPlanSimulator({
                     onClick={() => setPlanIdx(i)}
                     className={`rounded-2xl py-3 px-2 text-center border transition-all cursor-pointer ${
                       active
-                        ? "bg-[#FCD34D] text-[#142620] border-[#142620]/15 shadow-sm font-bold scale-[1.02]"
-                        : "bg-[#F6F7FA] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-black/[0.05] dark:border-white/[0.08] font-semibold hover:border-[#0F5C4C]"
+                        ? "bg-[#FCD34D] text-[#0F172A] border-[#0F172A]/15 shadow-sm font-bold scale-[1.02]"
+                        : "bg-[#F6F7FA] dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-black/[0.05] dark:border-white/[0.08] font-semibold hover:border-[#4F46E5]"
                     }`}
                   >
                     <span className="block font-serif text-xl font-bold">{p.mins}m</span>
@@ -180,7 +180,7 @@ export function StudyPlanSimulator({
       <SpotlightCard
         maxTilt={4}
         spotlightColor="rgba(201, 242, 105, 0.18)"
-        className="lg:col-span-6 rounded-[32px] bg-gradient-to-br from-[#142620] via-[#192875] to-[#0F172A] text-white p-6 sm:p-8 shadow-[0_24px_60px_-18px_rgba(20, 38, 32,0.5)] border border-white/15"
+        className="lg:col-span-6 rounded-[32px] bg-gradient-to-br from-[#0F172A] via-[#192875] to-[#0F172A] text-white p-6 sm:p-8 shadow-[0_24px_60px_-18px_rgba(15, 23, 42,0.5)] border border-white/15"
       >
         <div className="h-full flex flex-col justify-between gap-6">
           {/* Dynamic Result Banner */}
@@ -257,7 +257,7 @@ export function StudyPlanSimulator({
               variant="secondary"
               size="md"
               onClick={onEnrollClick}
-              className="bg-[#FCD34D] text-[#142620] hover:bg-white border-none"
+              className="bg-[#FCD34D] text-[#0F172A] hover:bg-white border-none"
             >
               Start My {plan.days}-Day Plan <ArrowRight className="h-4 w-4" />
             </Button>

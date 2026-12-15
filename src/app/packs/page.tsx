@@ -26,24 +26,24 @@ interface PackLocalProgress {
 
 const SUBJECT_PALETTES = [
   {
-    bar: "bg-[#0F5C4C]",
-    badge: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
-    cta: "text-[#0F5C4C] dark:text-teal-300",
+    bar: "bg-rose-500",
+    badge: "bg-rose-500/10 text-rose-600 dark:text-rose-300",
+    cta: "text-rose-600 dark:text-rose-400",
   },
   {
-    bar: "bg-[#C2410C]",
-    badge: "bg-orange-500/12 text-[#C2410C] dark:text-orange-300",
-    cta: "text-[#C2410C] dark:text-orange-300",
+    bar: "bg-indigo-600",
+    badge: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-300",
+    cta: "text-indigo-600 dark:text-indigo-400",
   },
   {
-    bar: "bg-[#B45309]",
-    badge: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
-    cta: "text-[#B45309] dark:text-amber-300",
+    bar: "bg-emerald-500",
+    badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    cta: "text-emerald-600 dark:text-emerald-400",
   },
   {
-    bar: "bg-[#5B21B6]",
-    badge: "bg-violet-500/12 text-violet-800 dark:text-violet-300",
-    cta: "text-[#5B21B6] dark:text-violet-300",
+    bar: "bg-amber-500",
+    badge: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+    cta: "text-amber-600 dark:text-amber-400",
   },
 ];
 
@@ -96,34 +96,36 @@ export default function MicroPacksHubPage() {
       : packs.filter((p) => (p.subject || "General") === subjectFilter);
 
   return (
-    <div className="min-h-full bg-[#F7F6F2] dark:bg-[#0E1217] text-[#18181B] dark:text-slate-100 p-4 sm:p-6 lg:p-8 transition-colors">
+    <div className="min-h-full bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-slate-100 p-4 sm:p-6 lg:p-7 transition-colors">
       <div className="mx-auto max-w-[1240px] space-y-6">
-        {/* Editorial Forest & Warm Ochre Header */}
-        <header className="rounded-2xl bg-[#142620] text-white p-6 sm:p-8 border border-emerald-950/30 shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-            <div className="space-y-2.5 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-200 px-3 py-1 text-xs font-bold">
-                <Sparkles className="h-3.5 w-3.5" /> Core Micro-Topic Course Packs
+        {/* Crisp White & Obsidian Studio Header */}
+        <header className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xs">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-300 px-3 py-1 text-xs font-bold">
+                <Sparkles className="h-3.5 w-3.5" /> 5-Step Micro-Topic Packs
               </span>
-              <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white leading-tight">
                 Listen · Flashcards · Word Rain · Quiz
               </h1>
-              <p className="text-sm sm:text-base text-emerald-100/85 leading-relaxed">
-                Each 10-minute pack takes you from guided voice narration to active flashcard
-                recall, Word Rain reflex practice, and exam-level MCQs.
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Each 10-minute guided pack combines free AI voice narration, visual maps, spaced
+                flashcards, Word Rain reflex practice, and exam MCQs.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0 text-xs">
-              <div className="rounded-xl bg-white/10 px-3.5 py-2.5">
-                <p className="text-amber-300 font-bold text-base leading-none">{packs.length}</p>
-                <p className="text-emerald-100/75 mt-1">Active Packs</p>
+            <div className="grid grid-cols-2 gap-3 shrink-0 text-xs">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 px-4 py-3">
+                <p className="text-indigo-600 dark:text-indigo-400 font-black text-xl leading-none">
+                  {packs.length}
+                </p>
+                <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium">Active Packs</p>
               </div>
-              <div className="rounded-xl bg-white/10 px-3.5 py-2.5">
-                <p className="text-emerald-300 font-bold text-base leading-none">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 px-4 py-3">
+                <p className="text-emerald-600 dark:text-emerald-400 font-black text-xl leading-none">
                   {packs.reduce((acc, p) => acc + p.flashcards.length, 0)}
                 </p>
-                <p className="text-emerald-100/75 mt-1">Flashcards</p>
+                <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium">Flashcards</p>
               </div>
             </div>
           </div>
@@ -139,15 +141,15 @@ export default function MicroPacksHubPage() {
                 onClick={() => setSubjectFilter(subj)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   subjectFilter === subj
-                    ? "bg-[#142620] dark:bg-emerald-700 text-white"
-                    : "bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] text-stone-600 dark:text-slate-300 hover:border-[#0F5C4C]"
+                    ? "bg-[#4F46E5] text-white shadow-2xs"
+                    : "bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-500"
                 }`}
               >
                 {subj}
               </button>
             ))}
           </div>
-          <p className="text-xs font-semibold text-stone-500">
+          <p className="text-xs font-semibold text-slate-500">
             Showing {visible.length} {visible.length === 1 ? "pack" : "packs"}
           </p>
         </div>
@@ -158,7 +160,7 @@ export default function MicroPacksHubPage() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="h-60 rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] animate-pulse"
+                className="h-60 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 animate-pulse"
               />
             ))}
           </div>
@@ -171,43 +173,43 @@ export default function MicroPacksHubPage() {
                 <Link
                   key={pack.id}
                   href={`/packs/${pack.slug}`}
-                  className="group h-full rounded-2xl bg-white dark:bg-[#151B23] border border-stone-200/90 dark:border-white/[0.08] hover:border-[#0F5C4C] dark:hover:border-teal-500/60 shadow-2xs hover:shadow-sm overflow-hidden flex flex-col justify-between transition-colors"
+                  className="group h-full rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-indigo-500/70 shadow-2xs hover:shadow-sm overflow-hidden flex flex-col justify-between transition-colors"
                 >
                   <div>
-                    <div className={`h-1.5 w-full ${palette.bar}`} />
+                    <div className={`h-1 w-full ${palette.bar}`} />
                     <div className="p-5 sm:p-6 space-y-3.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className={`px-2.5 py-0.5 rounded-md font-bold ${palette.badge}`}>
                           {pack.subject}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-stone-500 dark:text-slate-400 font-semibold">
+                        <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 font-semibold">
                           <Clock className="h-3.5 w-3.5" /> ~{pack.estimatedMinutes} min
                         </span>
                       </div>
 
                       <div>
-                        <p className="text-[11px] text-stone-400 dark:text-slate-500 font-medium truncate">
+                        <p className="text-[11px] text-slate-400 font-medium truncate">
                           {pack.breadcrumb}
                         </p>
-                        <h2 className="font-serif text-xl font-bold text-[#18181B] dark:text-white group-hover:text-[#0F5C4C] dark:group-hover:text-teal-300 transition-colors mt-1 leading-snug">
+                        <h2 className="font-serif text-xl font-bold text-[#0F172A] dark:text-white group-hover:text-[#4F46E5] dark:group-hover:text-indigo-300 transition-colors mt-1 leading-snug">
                           {pack.title}
                         </h2>
                       </div>
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-semibold">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
                           <Volume2 className="h-3.5 w-3.5 shrink-0" />
                           {pack.slides.length} slides
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50/80 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300">
                           <Layers className="h-3.5 w-3.5 shrink-0" />
                           {pack.flashcards.length} cards
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-50/80 dark:bg-orange-500/10 text-[#C2410C] dark:text-orange-300">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-300">
                           <CloudRain className="h-3.5 w-3.5 shrink-0" />
                           {pack.wordRain.length || pack.flashcards.length} rain
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-violet-50/80 dark:bg-violet-500/10 text-violet-800 dark:text-violet-300">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
                           <HelpCircle className="h-3.5 w-3.5 shrink-0" />
                           {pack.quiz.length} quiz
                         </span>
@@ -215,15 +217,15 @@ export default function MicroPacksHubPage() {
                     </div>
                   </div>
 
-                  <div className="px-5 sm:px-6 py-3.5 bg-stone-50/90 dark:bg-white/[0.02] border-t border-stone-200/70 dark:border-white/[0.06] flex items-center justify-between gap-3">
+                  <div className="px-5 sm:px-6 py-3.5 bg-slate-50/80 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
                     {prog ? (
-                      <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {prog.remembered}/{prog.totalCards} cards · Quiz {prog.quizScore}/
                         {prog.totalQuiz}
                       </span>
                     ) : (
-                      <span className="text-xs text-stone-500 font-medium">5-step guided pack</span>
+                      <span className="text-xs text-slate-500 font-medium">5-step guided pack</span>
                     )}
                     <span className={`inline-flex items-center gap-1 text-xs font-bold ${palette.cta}`}>
                       Open Pack <ArrowRight className="h-3.5 w-3.5" />

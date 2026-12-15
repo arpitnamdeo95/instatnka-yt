@@ -52,7 +52,7 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "Surya = Sun → 300 Free Units / Month",
     mins: 18,
     slides: 14,
-    badgeCls: "bg-[#B45309] text-white",
+    badgeCls: "bg-[#D97706] text-white",
     icon: IndianRupee,
   },
   {
@@ -88,7 +88,7 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "Name Prefix = Partner Nation Code",
     mins: 16,
     slides: 10,
-    badgeCls: "bg-[#C2410C] text-white",
+    badgeCls: "bg-[#E11D48] text-white",
     icon: Shield,
   },
   {
@@ -130,13 +130,13 @@ export function HeroOrbitalStage({
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="h-full rounded-[28px] bg-[#142620] text-white p-5 sm:p-7 shadow-sm border border-emerald-950/40 flex flex-col justify-between gap-5"
+      className="h-full rounded-[28px] bg-[#0F172A] text-white p-5 sm:p-7 shadow-sm border border-slate-800 flex flex-col justify-between gap-5"
     >
       {/* Top Header Bar */}
       <div className="flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-amber-400" />
-          <span className="text-[11px] uppercase tracking-wider text-emerald-100/80 font-bold">
+          <span className="text-[11px] uppercase tracking-wider text-slate-300 font-bold">
             2026 Syllabus Preview
           </span>
         </div>
@@ -159,19 +159,19 @@ export function HeroOrbitalStage({
                 onMouseEnter={() => setActiveIdx(idx)}
                 className={`rounded-xl p-2 text-center transition-colors cursor-pointer border flex flex-col items-center gap-1 ${
                   isSelected
-                    ? "bg-amber-300 text-[#142620] border-amber-300 font-bold"
+                    ? "bg-amber-300 text-[#0F172A] border-amber-300 font-bold"
                     : "bg-white/[0.06] text-white/80 border-white/10 hover:bg-white/12"
                 }`}
               >
                 <Icon
                   className={`h-3.5 w-3.5 ${
-                    isSelected ? "text-[#142620]" : "text-amber-300"
+                    isSelected ? "text-[#0F172A]" : "text-amber-300"
                   }`}
                 />
                 <span className="text-[11px] font-bold leading-none">{item.short}</span>
                 <span
                   className={`text-[9px] font-mono ${
-                    isSelected ? "text-[#142620]/75" : "text-white/50"
+                    isSelected ? "text-[#0F172A]/75" : "text-white/50"
                   }`}
                 >
                   {item.quarter}
@@ -193,7 +193,7 @@ export function HeroOrbitalStage({
               <ActiveIcon className="h-3.5 w-3.5" />
               {active.quarter}
             </span>
-            <div className="flex items-center gap-2 text-[11px] text-emerald-100/80">
+            <div className="flex items-center gap-2 text-[11px] text-slate-300">
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3 w-3 text-amber-300" /> {active.mins}m
               </span>
@@ -208,7 +208,7 @@ export function HeroOrbitalStage({
             {active.title}
           </h3>
 
-          <p className="text-xs sm:text-sm text-emerald-50/85 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
             {active.fact}
           </p>
 
@@ -225,7 +225,7 @@ export function HeroOrbitalStage({
       <div className="rounded-xl bg-black/25 border border-white/15 p-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link href={previewHref} className="shrink-0">
-            <span className="h-10 w-10 rounded-xl bg-amber-300 text-[#142620] flex items-center justify-center shadow-xs">
+            <span className="h-10 w-10 rounded-xl bg-amber-300 text-[#0F172A] flex items-center justify-center shadow-xs">
               <Play className="h-4 w-4 fill-current ml-0.5" />
             </span>
           </Link>
@@ -241,7 +241,7 @@ export function HeroOrbitalStage({
           <Button
             variant="secondary"
             size="sm"
-            className="bg-white text-[#142620] hover:bg-amber-300 border-none text-xs font-bold"
+            className="bg-white text-[#0F172A] hover:bg-amber-300 border-none text-xs font-bold"
           >
             Open <ArrowRight className="h-3.5 w-3.5" />
           </Button>

@@ -167,14 +167,14 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
   return (
     <SpotlightCard
       maxTilt={0}
-      className="h-full rounded-[28px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.09)] p-6"
+      className="h-full rounded-[28px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.09)] p-6"
     >
       <div className="h-full flex flex-col justify-between gap-4">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-[#142620] dark:text-white flex items-center gap-2">
-                <span className="h-7 w-7 rounded-xl bg-[#0F5C4C]/10 text-[#0F5C4C] flex items-center justify-center">
+              <h2 className="text-lg font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
+                <span className="h-7 w-7 rounded-xl bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center">
                   <Sparkles className="h-4 w-4" />
                 </span>
                 60-Second Daily 5-MCQ Drill
@@ -197,9 +197,9 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
                   finished
                     ? "bg-emerald-500"
                     : i < idx
-                    ? "bg-[#0F5C4C]"
+                    ? "bg-[#4F46E5]"
                     : i === idx
-                    ? "bg-[#142620] dark:bg-[#FCD34D]"
+                    ? "bg-[#0F172A] dark:bg-[#FCD34D]"
                     : "bg-slate-200 dark:bg-white/10"
                 }`}
               />
@@ -208,9 +208,9 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
         </div>
 
         {finished ? (
-          <div className="rounded-2xl bg-gradient-to-br from-[#142620] to-[#0F5C4C] text-white p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-slide-up">
+          <div className="rounded-2xl bg-gradient-to-br from-[#0F172A] to-[#4F46E5] text-white p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-slide-up">
             <div className="flex items-center gap-3.5">
-              <span className="h-12 w-12 rounded-2xl bg-[#FCD34D] text-[#142620] flex items-center justify-center shrink-0 shadow-md">
+              <span className="h-12 w-12 rounded-2xl bg-[#FCD34D] text-[#0F172A] flex items-center justify-center shrink-0 shadow-md">
                 <Trophy className="h-6 w-6" />
               </span>
               <div className="space-y-0.5">
@@ -228,7 +228,7 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
             <button
               type="button"
               onClick={handleRestart}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#142620] px-4 py-2 text-xs font-bold hover:bg-[#FCD34D] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#0F172A] px-4 py-2 text-xs font-bold hover:bg-[#FCD34D] transition-colors cursor-pointer shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Practice Again
             </button>
@@ -236,7 +236,7 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
         ) : (
           <div key={current.id} className="space-y-3.5 animate-fade-slide-up">
             <div className="flex items-center justify-between text-xs">
-              <span className="rounded-full bg-[#0F5C4C]/10 text-[#0F5C4C] dark:text-blue-300 px-2.5 py-0.5 font-bold">
+              <span className="rounded-full bg-[#4F46E5]/10 text-[#4F46E5] dark:text-blue-300 px-2.5 py-0.5 font-bold">
                 {current.tag}
               </span>
               <span className="font-mono font-bold text-slate-400">
@@ -244,7 +244,7 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
               </span>
             </div>
 
-            <p className="text-sm sm:text-base font-bold text-[#142620] dark:text-white leading-snug">
+            <p className="text-sm sm:text-base font-bold text-[#0F172A] dark:text-white leading-snug">
               {current.question}
             </p>
 
@@ -254,7 +254,7 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
                 const isCorrect = optIdx === current.correctIndex;
                 const isChosen = selected === optIdx;
                 let cls =
-                  "border-black/[0.07] dark:border-white/10 bg-[#F6F7FA] dark:bg-white/[0.04] hover:border-[#0F5C4C] hover:-translate-y-0.5";
+                  "border-black/[0.07] dark:border-white/10 bg-[#F6F7FA] dark:bg-white/[0.04] hover:border-[#4F46E5] hover:-translate-y-0.5";
                 if (isAnswered) {
                   if (isCorrect)
                     cls =
@@ -285,14 +285,14 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
             </div>
 
             {selected !== null && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#142620] text-white p-3.5 animate-fade-slide-up">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0F172A] text-white p-3.5 animate-fade-slide-up">
                 <p className="text-xs text-white/90 flex-1">
                   <strong className="text-[#FCD34D]">Hook:</strong> {current.note}
                 </p>
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#FCD34D] text-[#142620] px-4 py-1.5 text-xs font-bold hover:bg-white transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#FCD34D] text-[#0F172A] px-4 py-1.5 text-xs font-bold hover:bg-white transition-colors cursor-pointer shrink-0"
                 >
                   {idx + 1 < DAILY_QUESTIONS.length ? "Next" : "Finish"}{" "}
                   <ArrowRight className="h-3.5 w-3.5" />

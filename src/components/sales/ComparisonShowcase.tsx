@@ -65,13 +65,13 @@ export function ComparisonShowcase() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <Badge variant="violet">Why Toppers Switch</Badge>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#142620] dark:text-white mt-2">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#0F172A] dark:text-white mt-2">
             Stop Drowning in 3-Hour Marathons &amp; 400-Page PDFs
           </h2>
         </div>
 
         {/* Interactive Metric Pill Switcher */}
-        <div className="inline-flex flex-wrap gap-1.5 rounded-2xl bg-white dark:bg-[#151B23] p-1.5 border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-2xl bg-white dark:bg-[#111827] p-1.5 border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
           {(Object.keys(METRIC_VIEWS) as MetricKey[]).map((key) => {
             const item = METRIC_VIEWS[key];
             const Icon = item.icon;
@@ -83,7 +83,7 @@ export function ComparisonShowcase() {
                 onClick={() => setActive(key)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                   isActive
-                    ? "bg-[#142620] dark:bg-[#0F5C4C] text-white shadow-sm"
+                    ? "bg-[#0F172A] dark:bg-[#4F46E5] text-white shadow-sm"
                     : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
                 }`}
               >
@@ -96,13 +96,13 @@ export function ComparisonShowcase() {
       </div>
 
       {/* Live Animated Comparison Meter Card */}
-      <div className="rounded-[28px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="rounded-[28px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-8 shadow-sm space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm sm:text-base font-bold text-[#142620] dark:text-white flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#0F5C4C]" />
+          <p className="text-sm sm:text-base font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[#4F46E5]" />
             {current.headline}
           </p>
-          <span className="rounded-full bg-[#FCD34D]/40 dark:bg-[#FCD34D]/15 text-[#142620] dark:text-[#FCD34D] px-3 py-1 text-[11px] font-bold">
+          <span className="rounded-full bg-[#FCD34D]/40 dark:bg-[#FCD34D]/15 text-[#0F172A] dark:text-[#FCD34D] px-3 py-1 text-[11px] font-bold">
             Interactive Benchmark
           </span>
         </div>
@@ -130,17 +130,17 @@ export function ComparisonShowcase() {
           {/* InstantKA Way */}
           <div className="rounded-2xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-500/30 p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F5C4C] dark:text-blue-400">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4F46E5] dark:text-blue-400">
                 <CheckCircle2 className="h-4 w-4" /> InstantKA Method
               </span>
-              <span className="font-mono text-sm font-bold text-[#142620] dark:text-[#FCD34D]">
+              <span className="font-mono text-sm font-bold text-[#0F172A] dark:text-[#FCD34D]">
                 {current.newValue}
               </span>
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300">{current.newLabel}</p>
             <div className="h-3 rounded-full bg-blue-200/60 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#0F5C4C] to-[#FCD34D] transition-all duration-700 ease-out"
+                className="h-full rounded-full bg-gradient-to-r from-[#4F46E5] to-[#FCD34D] transition-all duration-700 ease-out"
                 style={{ width: `${current.newPct}%` }}
               />
             </div>
@@ -152,7 +152,7 @@ export function ComparisonShowcase() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Tilt3DCard
           maxTilt={4}
-          className="rounded-[26px] bg-white dark:bg-[#151B23] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-7 space-y-4 shadow-xs"
+          className="rounded-[26px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-7 space-y-4 shadow-xs"
         >
           <p className="text-xs font-bold uppercase tracking-widest text-rose-500">
             Without InstantKA
@@ -174,7 +174,7 @@ export function ComparisonShowcase() {
 
         <Tilt3DCard
           maxTilt={5}
-          className="rounded-[26px] bg-gradient-to-br from-[#142620] via-[#1D3B32] to-[#0F5C4C] text-white p-6 sm:p-7 space-y-4 shadow-[0_20px_48px_-16px_rgba(20, 38, 32,0.45)] border border-white/15"
+          className="rounded-[26px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#4F46E5] text-white p-6 sm:p-7 space-y-4 shadow-[0_20px_48px_-16px_rgba(15, 23, 42,0.45)] border border-white/15"
         >
           <p className="text-xs font-bold uppercase tracking-widest text-[#FCD34D]">
             With InstantKA Studio

@@ -65,7 +65,7 @@ export default function FlashcardsPage() {
         <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F5C4C] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4F46E5] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
           </Link>

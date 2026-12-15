@@ -98,10 +98,10 @@ export function DashboardHeroBanner({
 
   return (
     <div
-      className={`rounded-2xl p-6 sm:p-7 text-white bg-[#142620] ${
+      className={`rounded-2xl p-6 sm:p-7 text-white bg-[#0F172A] ${
         hasPurchased
           ? "border-2 border-amber-400/50 shadow-sm"
-          : "border border-emerald-950/30 shadow-xs"
+          : "border border-slate-800 shadow-xs"
       }`}
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -111,7 +111,7 @@ export function DashboardHeroBanner({
             <div className="flex flex-wrap items-center gap-2">
               {hasPurchased ? (
                 <>
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 text-[#142620] px-3 py-1 text-[11px] font-extrabold">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 text-[#0F172A] px-3 py-1 text-[11px] font-extrabold">
                     <Crown className="h-3.5 w-3.5 fill-current" /> PREMIUM MEMBER
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-amber-300/30 px-3 py-1 text-[11px] font-semibold text-amber-200">
@@ -125,7 +125,7 @@ export function DashboardHeroBanner({
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-extrabold ${
                       trial.expired
                         ? "bg-rose-600 text-white"
-                        : "bg-amber-300 text-[#142620]"
+                        : "bg-amber-300 text-[#0F172A]"
                     }`}
                   >
                     <Timer className="h-3.5 w-3.5" />
@@ -138,7 +138,7 @@ export function DashboardHeroBanner({
                   <button
                     type="button"
                     onClick={onUnlockClick}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white text-white hover:text-[#142620] px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white text-white hover:text-[#0F172A] px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer"
                   >
                     <Crown className="h-3.5 w-3.5 text-amber-300" /> Upgrade — ₹{priceInr}
                   </button>
@@ -187,7 +187,7 @@ export function DashboardHeroBanner({
                     <Sparkles className="h-5 w-5 text-amber-300 inline shrink-0" />
                   )}
                 </h1>
-                <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed max-w-xl">
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
                   {hasPurchased
                     ? progressPct === 100
                       ? "You have completed every 2026 lesson! Keep your recall sharp with Micro-Topic Packs and Daily 5-MCQ drills."
@@ -204,7 +204,7 @@ export function DashboardHeroBanner({
 
           {/* Target Exam Focus Bar */}
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-100/70 mr-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
               <Target className="h-3.5 w-3.5 text-amber-300" /> Focus:
             </span>
             {EXAM_TARGETS.map((ex) => {
@@ -216,7 +216,7 @@ export function DashboardHeroBanner({
                   onClick={() => selectExam(ex.id)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
                     active
-                      ? "bg-amber-300 text-[#142620]"
+                      ? "bg-amber-300 text-[#0F172A]"
                       : "bg-white/10 text-white/80 hover:bg-white/20"
                   }`}
                 >
@@ -247,7 +247,7 @@ export function DashboardHeroBanner({
                       </>
                     )}
                   </span>
-                  <div className="flex items-center gap-2 text-[11px] text-emerald-100/80">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-300">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3 w-3 text-amber-300" />
                       {Math.max(1, Math.round(resumePart.durationSeconds / 60))}m
@@ -265,7 +265,7 @@ export function DashboardHeroBanner({
                     {resumePart.title}
                   </p>
                   <div className="mt-3 space-y-1">
-                    <div className="flex justify-between text-[11px] text-emerald-100/75">
+                    <div className="flex justify-between text-[11px] text-slate-400">
                       <span>Watch Progress</span>
                       <span>{resumeWatchedPct}%</span>
                     </div>
@@ -284,7 +284,7 @@ export function DashboardHeroBanner({
                       <Button
                         variant="secondary"
                         size="md"
-                        className="w-full bg-amber-300 hover:bg-amber-200 text-[#142620] border-none font-bold"
+                        className="w-full bg-amber-300 hover:bg-amber-200 text-[#0F172A] border-none font-bold"
                       >
                         <Play className="h-4 w-4 fill-current" />
                         {resumeWatchedPct > 0 ? "Resume Lesson" : "Start Lesson"}
@@ -296,7 +296,7 @@ export function DashboardHeroBanner({
                       variant="secondary"
                       size="md"
                       onClick={onUnlockClick}
-                      className="w-full bg-amber-300 hover:bg-amber-200 text-[#142620] border-none font-bold"
+                      className="w-full bg-amber-300 hover:bg-amber-200 text-[#0F172A] border-none font-bold"
                     >
                       <Crown className="h-4 w-4" />
                       Buy Premium — ₹{priceInr}
@@ -316,7 +316,7 @@ export function DashboardHeroBanner({
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="bg-amber-300 text-[#142620] border-none font-bold"
+                    className="bg-amber-300 text-[#0F172A] border-none font-bold"
                   >
                     Open Micro-Packs <ArrowRight className="h-3.5 w-3.5" />
                   </Button>

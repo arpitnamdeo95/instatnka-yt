@@ -16,21 +16,21 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center font-semibold rounded-full transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/35 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none";
+    "inline-flex items-center justify-center font-semibold rounded-full transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/35 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none";
 
   const variants: Record<string, string> = {
     primary:
-      "bg-[#0F5C4C] hover:bg-[#0B463A] dark:bg-[#0D9488] dark:hover:bg-[#0F766E] text-white shadow-sm",
+      "bg-[#4F46E5] hover:bg-[#4338CA] dark:bg-[#6366F1] dark:hover:bg-[#4F46E5] text-white shadow-sm",
     teal:
-      "bg-[#18181B] dark:bg-emerald-600 text-white hover:bg-[#0F5C4C] shadow-xs",
+      "bg-[#0F172A] dark:bg-indigo-600 text-white hover:bg-[#4F46E5] shadow-xs",
     secondary:
-      "bg-sand text-ink hover:bg-[#142620] hover:text-white",
+      "bg-slate-100 text-[#0F172A] hover:bg-[#0F172A] hover:text-white",
     outline:
-      "border border-stone-300/90 dark:border-white/15 bg-white dark:bg-[#151B23] text-[#18181B] dark:text-white hover:border-[#0F5C4C] hover:text-[#0F5C4C] dark:hover:border-teal-400 dark:hover:text-teal-300 shadow-2xs",
+      "border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-[#0F172A] dark:text-white hover:border-[#4F46E5] hover:text-[#4F46E5] dark:hover:border-indigo-400 dark:hover:text-indigo-300 shadow-2xs",
     ghost:
-      "text-stone-600 dark:text-slate-300 hover:text-[#18181B] dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-white/10",
+      "text-slate-600 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10",
     danger:
-      "bg-red-600 text-white hover:bg-red-700 shadow-xs",
+      "bg-rose-600 text-white hover:bg-rose-700 shadow-xs",
   };
 
   const sizes: Record<string, string> = {
