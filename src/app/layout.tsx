@@ -8,7 +8,6 @@ import { AuthProvider } from "@/lib/auth-context";
 import { Header } from "@/components/navigation/Header";
 import { MobileBottomNav } from "@/components/navigation/MobileBottomNav";
 import { Footer } from "@/components/navigation/Footer";
-import { StudentSidebar } from "@/components/navigation/StudentSidebar";
 import { SplashIntro } from "@/components/ui/SplashIntro";
 
 const dmSerif = DM_Serif_Display({
@@ -51,15 +50,10 @@ export default function RootLayout({
         <AuthProvider>
           <LocaleProvider>
             <SplashIntro />
-            <Suspense fallback={null}>
+            <Suspense fallback={<div className="h-16" />}>
               <Header />
             </Suspense>
-            <div className="flex-1 flex flex-col md:flex-row min-h-0">
-              <Suspense fallback={null}>
-                <StudentSidebar />
-              </Suspense>
-              <main className="flex-1 min-w-0 pb-16 md:pb-0">{children}</main>
-            </div>
+            <main className="flex-1 pb-16 md:pb-0">{children}</main>
             <Suspense fallback={null}>
               <Footer />
             </Suspense>

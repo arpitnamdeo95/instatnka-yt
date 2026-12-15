@@ -81,7 +81,7 @@ export default function WordRainGamePage() {
         <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4F46E5] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
           </Link>
@@ -92,7 +92,7 @@ export default function WordRainGamePage() {
                 <Crown className="h-3.5 w-3.5" /> Premium Revision Arcade
               </Badge>
               <h1 className="font-serif text-3xl text-forest flex items-center gap-2">
-                <CloudRain className="h-7 w-7 text-[#4F46E5]" /> Current Affairs Word Rain
+                <CloudRain className="h-7 w-7 text-[#2563EB]" /> Current Affairs Word Rain
               </h1>
             </div>
           <div className="flex items-center gap-2">

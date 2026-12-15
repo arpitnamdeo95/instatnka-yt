@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Clock,
   CloudRain,
   HelpCircle,
   Layers,
+  Sparkles,
   Volume2,
 } from "lucide-react";
 import { DEFAULT_MICRO_PACKS, type MicroTopicPack } from "@/lib/micro-packs";
@@ -72,135 +73,121 @@ export default function MicroPacksHubPage() {
       : packs.filter((p) => (p.subject || "General") === subjectFilter);
 
   return (
-    <div className="min-h-full bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 p-4 sm:p-6 lg:p-8 transition-colors">
-      <div className="mx-auto max-w-[1200px] space-y-6">
-        {/* Clean Minimalist Studio Header */}
-        <header className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 shadow-2xs">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Micro-Topic Packs
-              </p>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white leading-tight">
-                Listen · Flashcards · Word Rain · Quiz
-              </h1>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Structured 10-minute modules combining voice narration, visual maps, spaced
-                flashcards, Word Rain practice, and exam MCQs.
-              </p>
-            </div>
+    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 py-8 px-4 sm:px-6 lg:px-8 transition-colors">
+      <div className="mx-auto max-w-6xl space-y-6">
+        {/* Clean InstantKA Hero Header */}
+        <header className="rounded-[28px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] text-white p-6 sm:p-8 shadow-md space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-bold text-white transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+            </Link>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-extrabold">
+              <Sparkles className="h-3.5 w-3.5" /> 5-Step Micro-Topic Packs
+            </span>
+          </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 px-4 py-2.5 text-center min-w-[96px]">
-                <p className="text-zinc-900 dark:text-white font-bold text-xl leading-none">
-                  {packs.length}
-                </p>
-                <p className="text-[11px] text-zinc-500 mt-1 font-medium">Packs</p>
-              </div>
-              <div className="rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 px-4 py-2.5 text-center min-w-[96px]">
-                <p className="text-zinc-900 dark:text-white font-bold text-xl leading-none">
-                  {packs.reduce((acc, p) => acc + p.flashcards.length, 0)}
-                </p>
-                <p className="text-[11px] text-zinc-500 mt-1 font-medium">Flashcards</p>
-              </div>
-            </div>
+          <div className="space-y-1.5">
+            <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight">
+              Listen · Flashcards · Word Rain · Quiz
+            </h1>
+            <p className="text-sm sm:text-base text-blue-100/90 max-w-2xl">
+              Master high-yield exam topics in 10 minutes with our free AI Voice Assistant,
+              spaced flashcards, Word Rain sprints, and quick quizzes.
+            </p>
           </div>
         </header>
 
-        {/* Subject Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {subjects.map((subj) => (
-              <button
-                key={subj}
-                type="button"
-                onClick={() => setSubjectFilter(subj)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  subjectFilter === subj
-                    ? "bg-zinc-900 dark:bg-blue-600 text-white"
-                    : "bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900"
-                }`}
-              >
-                {subj}
-              </button>
-            ))}
-          </div>
-          <p className="text-xs font-medium text-zinc-500">
-            Showing {visible.length} {visible.length === 1 ? "pack" : "packs"}
-          </p>
+        {/* Subject filter chips */}
+        <div className="flex flex-wrap items-center gap-2">
+          {subjects.map((subj) => (
+            <button
+              key={subj}
+              type="button"
+              onClick={() => setSubjectFilter(subj)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                subjectFilter === subj
+                  ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
+                  : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
+              }`}
+            >
+              {subj}
+            </button>
+          ))}
         </div>
 
-        {/* Clean Equal-Height Pack Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="h-56 rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 animate-pulse"
+                className="h-56 rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] animate-pulse"
               />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {visible.map((pack) => {
               const prog = progressBySlug[pack.slug];
               return (
                 <Link
                   key={pack.id}
                   href={`/packs/${pack.slug}`}
-                  className="group h-full rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 dark:hover:border-blue-500/60 shadow-2xs hover:shadow-sm overflow-hidden flex flex-col justify-between transition-colors"
+                  className="group rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#2563EB] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-colors"
                 >
-                  <div className="p-5 sm:p-6 space-y-3.5">
+                  <div className="p-5 sm:p-6 space-y-3">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-semibold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-blue-300 font-bold">
                         {pack.subject}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-zinc-500 font-medium">
+                      <span className="inline-flex items-center gap-1 text-slate-500 font-semibold">
                         <Clock className="h-3.5 w-3.5" /> ~{pack.estimatedMinutes} min
                       </span>
                     </div>
 
                     <div>
-                      <p className="text-[11px] text-zinc-400 font-medium truncate">
+                      <p className="text-[11px] text-slate-400 font-medium truncate">
                         {pack.breadcrumb}
                       </p>
-                      <h2 className="font-serif text-xl font-bold text-zinc-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors mt-1 leading-snug">
+                      <h2 className="font-serif text-xl font-bold text-[#141B5E] dark:text-white group-hover:text-[#2563EB] transition-colors mt-0.5">
                         {pack.title}
                       </h2>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                        <Volume2 className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <Volume2 className="h-3.5 w-3.5 text-[#2563EB]" />
                         {pack.slides.length} slides
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                        <Layers className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <Layers className="h-3.5 w-3.5 text-emerald-500" />
                         {pack.flashcards.length} cards
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                        <CloudRain className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <CloudRain className="h-3.5 w-3.5 text-amber-500" />
                         {pack.wordRain.length || pack.flashcards.length} rain
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                        <HelpCircle className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5">
+                        <HelpCircle className="h-3.5 w-3.5 text-violet-500" />
                         {pack.quiz.length} quiz
                       </span>
                     </div>
                   </div>
 
-                  <div className="px-5 sm:px-6 py-3.5 bg-zinc-50/70 dark:bg-zinc-900/40 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+                  <div className="px-5 sm:px-6 py-4 bg-slate-50 dark:bg-white/[0.03] border-t border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between gap-3">
                     {prog ? (
-                      <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5" />
                         {prog.remembered}/{prog.totalCards} cards · Quiz {prog.quizScore}/
                         {prog.totalQuiz}
                       </span>
                     ) : (
-                      <span className="text-xs text-zinc-500 font-medium">5-step guided pack</span>
+                      <span className="text-xs text-slate-500 font-medium">Ready to start</span>
                     )}
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
-                      Open Pack <ArrowRight className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] dark:text-[#C9F269]">
+                      Start Pack <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </Link>

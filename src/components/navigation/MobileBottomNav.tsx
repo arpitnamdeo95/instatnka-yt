@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, BookOpen, FileText, LogIn } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { isStudentWorkspacePath } from "@/components/navigation/StudentSidebar";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -13,9 +12,9 @@ export function MobileBottomNav() {
 
   if (
     pathname === "/" ||
-    isStudentWorkspacePath(pathname) ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/partner") ||
+    pathname.startsWith("/dashboard") ||
     (pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests")
   ) {
     return null;

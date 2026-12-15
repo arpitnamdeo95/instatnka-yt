@@ -94,24 +94,24 @@ export function HomeSlidePreview() {
         <Badge variant="amber">
           <Smartphone className="h-3.5 w-3.5" /> Interactive 3D Mobile Simulator
         </Badge>
-        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#0F172A] dark:text-white leading-tight">
+        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white leading-tight">
           Swipe Crisp Mobile Slides—Never Pinch-Zoom a 200-Page PDF Again
         </h2>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
           Test the live phone screen on the right: flip through slides, switch between{" "}
-          <strong className="text-[#0F172A] dark:text-white">Day Paper</strong> and{" "}
-          <strong className="text-[#0F172A] dark:text-white">Night OLED</strong> reading modes, and tap{" "}
-          <strong className="text-[#4F46E5] dark:text-[#FCD34D]">★ Star</strong> to beam any tricky slide straight to your Exam-Eve Cram Sheet.
+          <strong className="text-[#141B5E] dark:text-white">Day Paper</strong> and{" "}
+          <strong className="text-[#141B5E] dark:text-white">Night OLED</strong> reading modes, and tap{" "}
+          <strong className="text-[#2563EB] dark:text-[#C9F269]">★ Star</strong> to beam any tricky slide straight to your Exam-Eve Cram Sheet.
         </p>
 
         {/* Live Cram Sheet Sync Counter Pill */}
         <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-4 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A] dark:text-white">
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-[#141B5E] dark:text-white">
               <Star className="h-4 w-4 text-amber-400 fill-amber-400" />
               Exam-Eve Cram Sheet Vault
             </span>
-            <span className="rounded-full bg-[#4F46E5]/10 text-[#4F46E5] dark:text-[#FCD34D] px-2.5 py-0.5 font-mono text-xs font-bold">
+            <span className="rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:text-[#C9F269] px-2.5 py-0.5 font-mono text-xs font-bold">
               {starredTotal} Starred
             </span>
           </div>
@@ -120,7 +120,7 @@ export function HomeSlidePreview() {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#4F46E5] dark:text-blue-400">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2563EB] dark:text-blue-400">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>Auto-saves last read slide across mobile &amp; laptop</span>
         </div>
@@ -129,31 +129,31 @@ export function HomeSlidePreview() {
       {/* Right Floating 3D Smartphone Hardware Frame */}
       <div className="lg:col-span-7 flex justify-center relative">
         {/* Floating 3D Micro-Badges Around Phone */}
-        <div className="hidden sm:flex items-center gap-2 absolute -left-2 top-10 z-20 rounded-2xl bg-white dark:bg-[#1E293B] border border-black/[0.08] dark:border-white/15 px-3.5 py-2 shadow-xl text-xs font-bold text-[#0F172A] dark:text-white animate-float-3d">
-          <BookOpen className="h-4 w-4 text-[#4F46E5]" />
+        <div className="hidden sm:flex items-center gap-2 absolute -left-2 top-10 z-20 rounded-2xl bg-white dark:bg-[#1E293B] border border-black/[0.08] dark:border-white/15 px-3.5 py-2 shadow-xl text-xs font-bold text-[#141B5E] dark:text-white animate-float-3d">
+          <BookOpen className="h-4 w-4 text-[#2563EB]" />
           3-Min Commute Revision
         </div>
 
         {justStarred && (
-          <div className="absolute -top-3 right-4 z-30 rounded-full bg-[#0F172A] text-[#FCD34D] border border-[#FCD34D]/40 px-4 py-1.5 shadow-2xl text-xs font-bold inline-flex items-center gap-1.5 animate-fade-slide-up">
+          <div className="absolute -top-3 right-4 z-30 rounded-full bg-[#141B5E] text-[#C9F269] border border-[#C9F269]/40 px-4 py-1.5 shadow-2xl text-xs font-bold inline-flex items-center gap-1.5 animate-fade-slide-up">
             <CheckCircle2 className="h-3.5 w-3.5" /> +1 Added to Cram Sheet!
           </div>
         )}
 
         <Tilt3DCard
           maxTilt={7}
-          className="w-full max-w-[430px] rounded-[42px] p-3 bg-gradient-to-b from-[#1E2547] via-[#0F172A] to-[#0B1026] shadow-[0_32px_70px_-16px_rgba(15, 23, 42,0.5)] border-2 border-white/20"
+          className="w-full max-w-[430px] rounded-[42px] p-3 bg-gradient-to-b from-[#1E2547] via-[#141B5E] to-[#0B1026] shadow-[0_32px_70px_-16px_rgba(20,27,94,0.5)] border-2 border-white/20"
         >
           {/* Inner Phone Display */}
           <div
             className={`rounded-[32px] overflow-hidden transition-colors duration-300 ${
-              oledMode ? "bg-[#090D18] text-white" : "bg-[#F8F9FC] text-[#0F172A]"
+              oledMode ? "bg-[#090D18] text-white" : "bg-[#F8F9FC] text-[#141B5E]"
             }`}
           >
             {/* Dynamic Island & Status Bar */}
             <div className="px-5 pt-3 pb-2 flex items-center justify-between text-[10px] font-mono opacity-80">
               <span>9:41 AM</span>
-              <span className="h-4 w-24 rounded-full bg-black text-[9px] text-[#FCD34D] flex items-center justify-center font-bold tracking-wider">
+              <span className="h-4 w-24 rounded-full bg-black text-[9px] text-[#C9F269] flex items-center justify-center font-bold tracking-wider">
                 instantकअ
               </span>
               <button
@@ -161,8 +161,8 @@ export function HomeSlidePreview() {
                 onClick={() => setOledMode((m) => !m)}
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer border ${
                   oledMode
-                    ? "bg-white/10 text-[#FCD34D] border-white/15"
-                    : "bg-[#0F172A]/10 text-[#0F172A] border-[#0F172A]/15"
+                    ? "bg-white/10 text-[#C9F269] border-white/15"
+                    : "bg-[#141B5E]/10 text-[#141B5E] border-[#141B5E]/15"
                 }`}
               >
                 {oledMode ? <Sun className="h-2.5 w-2.5" /> : <Moon className="h-2.5 w-2.5" />}
@@ -171,8 +171,8 @@ export function HomeSlidePreview() {
             </div>
 
             {/* Slide Top Ribbon */}
-            <div className="mx-4 mt-1 rounded-2xl bg-gradient-to-r from-[#0F172A] to-[#4F46E5] text-white px-4 py-2.5 flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#FCD34D] font-bold truncate">
+            <div className="mx-4 mt-1 rounded-2xl bg-gradient-to-r from-[#141B5E] to-[#2563EB] text-white px-4 py-2.5 flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#C9F269] font-bold truncate">
                 {slide.chapter}
               </span>
               <button
@@ -180,7 +180,7 @@ export function HomeSlidePreview() {
                 onClick={toggleStar}
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-all cursor-pointer ${
                   isStarred
-                    ? "bg-[#FCD34D] text-[#0F172A]"
+                    ? "bg-[#C9F269] text-[#141B5E]"
                     : "bg-white/15 text-white hover:bg-white/25"
                 }`}
               >
@@ -196,7 +196,7 @@ export function HomeSlidePreview() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold text-[#4F46E5]">
+                  <span className="text-[11px] font-mono font-bold text-[#2563EB]">
                     SLIDE 0{slide.page} / 0{PREVIEW_SLIDES.length}
                   </span>
                 </div>
@@ -210,7 +210,7 @@ export function HomeSlidePreview() {
                 >
                   {slide.bullets.map((b) => (
                     <li key={b} className="flex items-start gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5] mt-1.5 shrink-0" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] mt-1.5 shrink-0" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -220,11 +220,11 @@ export function HomeSlidePreview() {
               <div
                 className={`rounded-2xl p-3 text-xs flex items-center gap-2 border ${
                   oledMode
-                    ? "bg-white/[0.06] border-[#FCD34D]/30 text-white"
-                    : "bg-white border-[#4F46E5]/20 text-[#0F172A] shadow-xs"
+                    ? "bg-white/[0.06] border-[#C9F269]/30 text-white"
+                    : "bg-white border-[#2563EB]/20 text-[#141B5E] shadow-xs"
                 }`}
               >
-                <Sparkles className="h-4 w-4 text-[#4F46E5] shrink-0" />
+                <Sparkles className="h-4 w-4 text-[#2563EB] shrink-0" />
                 <span>
                   <strong>Hook:</strong> {slide.hook}
                 </span>
@@ -256,7 +256,7 @@ export function HomeSlidePreview() {
                     onClick={() => setIdx(i)}
                     className={`h-2 rounded-full transition-all cursor-pointer ${
                       i === idx
-                        ? "w-7 bg-[#4F46E5]"
+                        ? "w-7 bg-[#2563EB]"
                         : oledMode
                         ? "w-2 bg-white/25"
                         : "w-2 bg-slate-300"

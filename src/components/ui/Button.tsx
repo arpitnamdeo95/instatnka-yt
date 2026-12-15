@@ -16,27 +16,27 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center font-semibold rounded-xl transition-colors duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/35 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none";
+    "inline-flex items-center justify-center font-semibold rounded-full transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none";
 
   const variants: Record<string, string> = {
     primary:
-      "bg-[#111827] hover:bg-[#1F2937] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] text-white shadow-2xs",
+      "bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white hover:from-[#1D4ED8] hover:to-[#181A1F] shadow-[0_10px_24px_-8px_rgba(37,99,235,0.55)]",
     teal:
-      "bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-2xs",
+      "bg-[#181A1F] dark:bg-blue-600 text-white hover:bg-[#2563EB] shadow-[0_8px_20px_-6px_rgba(24,26,31,0.35)]",
     secondary:
-      "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
+      "bg-sand text-ink hover:bg-[#181A1F] hover:text-white",
     outline:
-      "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-900 shadow-2xs",
+      "border border-black/12 dark:border-white/15 bg-white dark:bg-[#151E32] text-[#181A1F] dark:text-white hover:bg-[#181A1F] hover:text-white dark:hover:bg-blue-600 shadow-xs",
     ghost:
-      "text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800",
+      "text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10",
     danger:
-      "bg-red-600 text-white hover:bg-red-700 shadow-2xs",
+      "bg-red-600 text-white hover:bg-red-700 shadow-[0_6px_16px_-4px_rgba(220,38,38,0.45)]",
   };
 
   const sizes: Record<string, string> = {
-    sm: "h-9 px-3.5 text-xs sm:text-sm gap-1.5",
-    md: "h-10 px-4 text-sm gap-2",
-    lg: "h-11 px-6 text-sm sm:text-base gap-2",
+    sm: "h-9 px-4 text-xs sm:text-sm gap-1.5",
+    md: "h-11 px-5 text-sm gap-2",
+    lg: "h-12 px-7 text-sm sm:text-base gap-2",
   };
 
   return (

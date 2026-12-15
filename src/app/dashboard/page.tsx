@@ -1,24 +1,29 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
+  LayoutGrid,
   BookOpen,
   FileText,
   Trophy,
+  User,
   Search,
   Bell,
   PlayCircle,
   CheckCircle2,
   Lock,
+  Clock,
   ArrowRight,
   Download,
   Save,
   Sparkles,
   Gamepad2,
+  LogOut,
   X,
   ExternalLink,
+  Compass,
   Award,
   Share2,
   Copy,
@@ -32,16 +37,16 @@ import {
   ClipboardCheck,
   AlertTriangle,
   HelpCircle,
-  CloudRain,
-  Layers,
-  Volume2,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
 import type { SingleCourseData } from "@/lib/course-data";
-import { DEFAULT_MICRO_PACKS, type MicroTopicPack } from "@/lib/micro-packs";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import { DailyCheckInWidget } from "@/components/dashboard/DailyCheckInWidget";
@@ -94,48 +99,22 @@ interface AnnouncementBanner {
 }
 
 const THUMB_GRADIENTS = [
-  "from-[#0F172A] to-[#1D4ED8]",
-  "from-[#BE123C] to-[#1D4ED8]",
-  "from-[#D97706] to-[#D97706]",
-  "from-[#4C1D95] to-[#6D28D9]",
-  "from-slate-800 to-slate-600",
-  "from-teal-800 to-emerald-600",
+  "from-[#141B5E] to-[#2563EB]",
+  "from-emerald-600 to-teal-500",
+  "from-violet-600 to-purple-500",
+  "from-sky-600 to-blue-500",
+  "from-amber-500 to-orange-500",
+  "from-indigo-600 to-blue-600",
 ];
 
-function DashboardPageInner() {
-  const { user } = useAuth();
+export default function DashboardPage() {
+  const { user, logout } = useAuth();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [activeTab, setActiveTabState] = useState<DashboardTab>("overview");
-  const [microPacks, setMicroPacks] = useState<MicroTopicPack[]>(DEFAULT_MICRO_PACKS);
-
-  const setActiveTab = (nextTab: DashboardTab) => {
-    setActiveTabState(nextTab);
-    const url = nextTab === "overview" ? "/dashboard" : `/dashboard?tab=${nextTab}`;
-    router.replace(url, { scroll: false });
-  };
-
-  useEffect(() => {
-    const tabParam = searchParams.get("tab") as DashboardTab | null;
-    const valid: DashboardTab[] = ["overview", "courses", "curriculum", "notes", "account"];
-    const nextTab = tabParam && valid.includes(tabParam) ? tabParam : "overview";
-    const raf = requestAnimationFrame(() => setActiveTabState(nextTab));
-    return () => cancelAnimationFrame(raf);
-  }, [searchParams]);
-
-  useEffect(() => {
-    fetch("/api/micro-packs")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (Array.isArray(d?.packs) && d.packs.length > 0) {
-          setMicroPacks(d.packs);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [selectedHubCourseId, setSelectedHubCourseId] = useState<string>("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [lessonFilter, setLessonFilter] = useState<LessonFilter>("all");
   const [notesOnlySaved, setNotesOnlySaved] = useState(false);
   const [copilotPrompt, setCopilotPrompt] = useState<"next" | "sprint" | "hook">("next");
@@ -294,6 +273,16 @@ function DashboardPageInner() {
   const totalSlides = allParts.reduce((sum, p) => sum + (p.ebookPagesCount || 0), 0);
   const savedNotesCount = Object.keys(notesMap).length;
 
+  const avgWatchPct = useMemo(() => {
+    if (totalParts === 0) return 0;
+    const sum = allParts.reduce((acc, p) => {
+      const prog = progressMap[p.id];
+      if (prog?.completed) return acc + 100;
+      return acc + (prog?.watchedPercent || 0);
+    }, 0);
+    return Math.round(sum / totalParts);
+  }, [allParts, progressMap, totalParts]);
+
   const filteredParts = useMemo(() => {
     let list = allParts;
     if (searchQuery.trim()) {
@@ -401,23 +390,186 @@ function DashboardPageInner() {
     }
   };
 
+  const railItems: {
+    id: DashboardTab;
+    label: string;
+    short: string;
+    badge?: number;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { id: "overview", label: "Studio Overview", short: "Studio", icon: LayoutGrid },
+    {
+      id: "courses",
+      label: "All Courses",
+      short: "Courses",
+      badge: allCourses.length || undefined,
+      icon: Compass,
+    },
+    {
+      id: "curriculum",
+      label: "Course Lessons",
+      short: "Lessons",
+      badge: totalParts || undefined,
+      icon: BookOpen,
+    },
+    {
+      id: "notes",
+      label: "Revision Notes",
+      short: "Notes",
+      badge: savedNotesCount || undefined,
+      icon: FileText,
+    },
+    { id: "account", label: "Settings & Profile", short: "Settings", icon: User },
+  ];
+
+  const toggleFullscreen = () => {
+    if (typeof document === "undefined") return;
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+      setIsFullscreen(false);
+    }
+  };
+
   const practiceLinks = [
-    { href: "/mock-tests", label: "Full Mock Tests", desc: "Timed SSC & Railway tests with negative marking", icon: ClipboardCheck, tone: "bg-violet-500/12 text-violet-700" },
-    { href: "/daily", label: "Daily 5-MCQ Quiz", desc: "Quick daily revision & streak builder", icon: Flame, tone: "bg-amber-500/15 text-amber-700" },
-    { href: "/flashcards", label: "Flashcards Deck", desc: "Flip cards with memory hooks", icon: Zap, tone: "bg-emerald-500/12 text-emerald-700" },
-    { href: "/word-rain", label: "Word Rain Arcade", desc: "60-second fast recall mini-game", icon: Gamepad2, tone: "bg-orange-500/12 text-[#1D4ED8]" },
-    { href: "/weak-topics", label: "Weak Topics", desc: "Focus on your most-missed areas", icon: AlertTriangle, tone: "bg-rose-500/12 text-rose-700" },
+    { href: "/mock-tests", label: "Full Mock Tests", desc: "Timed SSC & Railway tests with negative marking", icon: ClipboardCheck, tone: "bg-violet-500/12 text-violet-600" },
+    { href: "/daily", label: "Daily 5-MCQ Quiz", desc: "Quick daily revision & streak builder", icon: Flame, tone: "bg-amber-500/15 text-amber-600" },
+    { href: "/flashcards", label: "3D Flashcards", desc: "Flip cards with memory hooks", icon: Zap, tone: "bg-emerald-500/12 text-emerald-600" },
+    { href: "/word-rain", label: "Word Rain Arcade", desc: "60-second fast recall mini-game", icon: Gamepad2, tone: "bg-sky-500/12 text-sky-600" },
+    { href: "/weak-topics", label: "Weak Topics", desc: "Focus on your most-missed areas", icon: AlertTriangle, tone: "bg-rose-500/12 text-rose-600" },
   ];
 
   return (
-    <div className="min-h-full bg-[#FAFAFA] dark:bg-[#09090B] text-[#0F172A] dark:text-slate-100 flex flex-col transition-colors">
-      {/* MAIN WORKSPACE CANVAS (framed by persistent left StudentSidebar) */}
+    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
+      {/* FLOATING GLASS STUDIO DOCK RAIL (DESKTOP) */}
+      <aside className="hidden md:flex md:w-[92px] md:my-3 md:ml-3 flex-col items-center justify-between py-5 rounded-[28px] bg-white/95 dark:bg-[#121A2B]/95 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_20px_50px_-18px_rgba(20,27,94,0.16)] sticky top-3 h-[calc(100vh-24px)] shrink-0 z-30">
+        {/* Top Brand Mark */}
+        <Link
+          href="/"
+          title={`${brandConfig.name} — Back to Home`}
+          className="flex flex-col items-center gap-1 group"
+        >
+          <BrandLogo
+            variant="icon"
+            className="h-11 w-11 rounded-2xl shadow-md group-hover:scale-105 transition-transform"
+          />
+          <span className="text-[10px] font-bold tracking-tight text-[#141B5E] dark:text-slate-300">
+            Studio
+          </span>
+        </Link>
+
+        {/* Center Navigation Icons with Micro-Badges */}
+        <nav className="flex flex-col items-center gap-2" aria-label="Dashboard Navigation">
+          {railItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={item.label}
+                onClick={() => setActiveTab(item.id)}
+                className="relative flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
+              >
+                <span
+                  className={`relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 ${
+                    active
+                      ? "bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white shadow-[0_10px_22px_-5px_rgba(37,99,235,0.55)] scale-105"
+                      : "text-slate-500 dark:text-slate-400 bg-transparent group-hover:bg-[#F2F3F7] dark:group-hover:bg-white/10 group-hover:text-[#141B5E] dark:group-hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                  {typeof item.badge === "number" && item.badge > 0 && (
+                    <span
+                      className={`absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9px] font-mono font-bold flex items-center justify-center ${
+                        active
+                          ? "bg-[#C9F269] text-[#141B5E]"
+                          : "bg-[#2563EB]/12 text-[#2563EB] dark:bg-white/15 dark:text-white"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={`text-[10px] font-bold transition-colors ${
+                    active
+                      ? "text-[#141B5E] dark:text-white"
+                      : "text-slate-400 group-hover:text-[#141B5E] dark:group-hover:text-white"
+                  }`}
+                >
+                  {item.short}
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Always-visible Buy Premium Button in Dock (auto-removed once purchased) */}
+          {!loading && !hasPurchased && course && (
+            <button
+              type="button"
+              onClick={() => setCheckoutOpen(true)}
+              title="Buy Premium Course"
+              className="mt-1 flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
+            >
+              <span className="h-11 w-11 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-[#141B5E] flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(245,158,11,0.65)] group-hover:scale-110 transition-transform">
+                <Crown className="h-5 w-5 fill-current" />
+              </span>
+              <span className="text-[10px] font-extrabold text-amber-600 dark:text-amber-400">
+                Premium
+              </span>
+            </button>
+          )}
+        </nav>
+
+        {/* Bottom Fullscreen + AI Copilot Reactor Orb */}
+        <div className="flex flex-col items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Mode"}
+            className="flex flex-col items-center gap-0.5 group cursor-pointer focus:outline-none"
+          >
+            <span className="h-9 w-9 rounded-xl bg-[#F2F3F7] dark:bg-white/10 text-slate-600 dark:text-slate-300 group-hover:bg-[#141B5E] group-hover:text-white flex items-center justify-center transition-colors">
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </span>
+            <span className="text-[9px] font-bold text-slate-400 group-hover:text-[#141B5E] dark:group-hover:text-white">
+              {isFullscreen ? "Exit" : "Full"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAiOpen(true)}
+          title="Open InstantKA Study Copilot"
+          className="flex flex-col items-center gap-1 group cursor-pointer focus:outline-none"
+        >
+          <span className="relative h-12 w-12 rounded-full flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#2563EB] via-sky-400 to-[#C9F269] blur-md opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300"
+            />
+            <span className="relative h-11 w-11 rounded-full bg-gradient-to-br from-[#141B5E] via-[#2563EB] to-[#38BDF8] text-white font-bold text-xs tracking-wider shadow-[inset_0_2px_6px_rgba(255,255,255,0.5),0_8px_20px_rgba(37,99,235,0.45)] flex items-center justify-center group-hover:scale-105 transition-transform">
+              AI
+            </span>
+          </span>
+          <span className="text-[10px] font-bold text-[#2563EB] dark:text-blue-400">Copilot</span>
+        </button>
+        </div>
+      </aside>
+
+      {/* MAIN STUDIO CANVAS */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* TOP ALIGNED COMMAND BAR */}
-        <header className="sticky top-0 z-20 bg-[#FAFAFA]/90 dark:bg-[#09090B]/90 backdrop-blur-xl border-b border-slate-200/90 dark:border-white/[0.08]">
-          <div className="h-16 px-4 sm:px-7 flex items-center justify-between gap-3 max-w-[1320px] mx-auto w-full">
-            {/* Search Input */}
+        {/* TOP GLASS COMMAND BAR */}
+        <header className="sticky top-0 z-20 bg-[#F2F3F7]/85 dark:bg-[#0B101B]/85 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.06]">
+          <div className="h-16 px-4 sm:px-7 flex items-center justify-between gap-3 max-w-[1440px] mx-auto w-full">
+            {/* Search Input with Cmd+K Hint */}
             <div className="flex items-center gap-3 flex-1 max-w-md">
+              <Link href="/" className="md:hidden shrink-0">
+                <BrandLogo variant="icon" className="h-9 w-9 rounded-xl" />
+              </Link>
               <div className="relative flex-1">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -426,7 +578,7 @@ function DashboardPageInner() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search lessons or your notes..."
-                  className="w-full h-10 pl-10 pr-14 rounded-xl bg-white dark:bg-[#111114] border border-slate-200/90 dark:border-white/10 text-sm text-[#0F172A] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/30 transition-all shadow-2xs"
+                  className="w-full h-10 pl-10 pr-14 rounded-2xl bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 text-sm text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30 transition-all shadow-xs"
                 />
                 {searchQuery ? (
                   <button
@@ -438,22 +590,24 @@ function DashboardPageInner() {
                     <X className="h-3.5 w-3.5" />
                   </button>
                 ) : (
-                  <kbd className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-slate-100 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+                  <kbd className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-[#F2F3F7] dark:bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
                     ⌘K
                   </kbd>
                 )}
               </div>
             </div>
 
-            {/* Top-Right Controls */}
+            {/* Top-Right Studio Controls */}
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              {/* Live 15-Minute Pomodoro Focus Sprint Timer */}
               <FocusSprintTimer />
 
+              {/* Always-Visible Buy Premium CTA (disappears automatically after purchase) */}
               {!loading && !hasPurchased && course && (
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0F172A] px-3.5 py-2 text-xs font-extrabold shadow-2xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white px-3.5 py-1.5 text-xs font-extrabold shadow-[0_6px_18px_-4px_rgba(245,158,11,0.6)] transition-all cursor-pointer"
                 >
                   <Crown className="h-3.5 w-3.5 fill-current" />
                   <span>Buy Premium</span>
@@ -461,65 +615,110 @@ function DashboardPageInner() {
                 </button>
               )}
 
+              {/* Quick Resume Pill */}
               {resumePart && (
                 <Link
                   href={`/course/${resumePart.id}`}
-                  className="hidden lg:inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-3.5 py-2 text-xs font-bold transition-colors shadow-2xs"
+                  className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-[#141B5E] dark:bg-[#2563EB] text-white px-3.5 py-1.5 text-xs font-bold hover:bg-[#2563EB] transition-colors shadow-xs"
                 >
-                  <PlayCircle className="h-3.5 w-3.5 text-amber-300" />
+                  <PlayCircle className="h-3.5 w-3.5 text-[#C9F269]" />
                   Resume
                 </Link>
               )}
 
+              <ThemeToggle />
+
               <button
                 type="button"
                 onClick={() => setAiOpen(true)}
-                title="Open Study Coach"
-                className="relative h-9 w-9 rounded-xl bg-white dark:bg-[#111114] border border-slate-200/90 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] transition-colors cursor-pointer shadow-2xs"
+                title="Open Study Copilot"
+                className="relative h-9 w-9 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#2563EB] transition-colors cursor-pointer shadow-xs"
               >
                 <Bell className="h-4 w-4" />
-                <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[#1D4ED8]" />
+                <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#2563EB]" />
               </button>
 
-              {(user || profile) && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("account")}
-                  className={`hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-xl transition-colors cursor-pointer ${
-                    hasPurchased
-                      ? "bg-[#0F172A] border border-amber-400/60 text-white"
-                      : "bg-white dark:bg-[#111114] border border-slate-200/90 dark:border-white/10"
-                  }`}
-                >
-                  <span
-                    className={`h-6 w-6 rounded-lg text-[10px] font-bold flex items-center justify-center ${
+              {user || profile ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("account")}
+                    className={`hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full transition-all cursor-pointer ${
                       hasPurchased
-                        ? "bg-amber-400 text-[#0F172A]"
-                        : "bg-[#0F172A] text-white"
+                        ? "bg-gradient-to-r from-[#141B5E] via-[#1E3A8A] to-[#2563EB] border border-amber-400/70 text-white shadow-[0_6px_18px_-4px_rgba(245,158,11,0.45)]"
+                        : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 hover:border-[#2563EB]/40 shadow-xs"
                     }`}
                   >
-                    {hasPurchased ? <Crown className="h-3.5 w-3.5 fill-current" /> : displayInitials}
-                  </span>
-                  <span
-                    className={`text-xs font-bold ${
-                      hasPurchased ? "text-white" : "text-[#0F172A] dark:text-white"
-                    }`}
-                  >
-                    {displayFirstName}
-                  </span>
-                  {hasPurchased && (
-                    <span className="rounded-md bg-amber-300 text-[#0F172A] px-1.5 py-0.5 text-[9px] font-extrabold">
-                      PRO
+                    <span
+                      className={`h-6 w-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                        hasPurchased
+                          ? "bg-gradient-to-br from-amber-300 to-yellow-500 text-[#141B5E] ring-2 ring-amber-300/60"
+                          : "bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white"
+                      }`}
+                    >
+                      {hasPurchased ? <Crown className="h-3.5 w-3.5 fill-current" /> : displayInitials}
                     </span>
-                  )}
-                </button>
+                    <span
+                      className={`text-xs font-bold ${
+                        hasPurchased ? "text-white" : "text-[#141B5E] dark:text-white"
+                      }`}
+                    >
+                      {displayFirstName}
+                    </span>
+                    {hasPurchased && (
+                      <span className="rounded-full bg-amber-300 text-[#141B5E] px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider">
+                        PRO
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      router.push("/login");
+                    }}
+                    title="Sign Out"
+                    className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer shadow-xs"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <Link href="/login">
+                  <Button variant="primary" size="sm">
+                    Sign In
+                  </Button>
+                </Link>
               )}
             </div>
+          </div>
+
+          {/* Mobile Tab Strip */}
+          <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-3">
+            {railItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-sm"
+                      : "bg-white dark:bg-[#121A2B] text-slate-600 dark:text-slate-300 border border-black/[0.05]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.short}
+                </button>
+              );
+            })}
           </div>
         </header>
 
         {/* WORKSPACE BODY */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1320px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto space-y-6">
           {loading ? (
             <div className="space-y-6 animate-pulse">
               <div className="h-56 rounded-[32px] bg-white/70 dark:bg-white/5" />
@@ -534,7 +733,7 @@ function DashboardPageInner() {
               </div>
             </div>
           ) : !configured || !course ? (
-            <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] p-10 text-center space-y-4 shadow-sm">
+            <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] p-10 text-center space-y-4 shadow-sm">
               <h2 className="text-2xl font-bold">Course Not Connected Yet</h2>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
                 No published course was found in Supabase. Make sure your database migrations and seed script have been applied.
@@ -547,14 +746,14 @@ function DashboardPageInner() {
             <>
               {/* LIVE ADMIN ANNOUNCEMENT BANNER */}
               {announcement && !dismissedBanner && (
-                <div className="rounded-2xl bg-[#0F172A] p-4 sm:px-6 text-white shadow-xs flex flex-wrap items-center justify-between gap-4">
+                <div className="rounded-[24px] bg-gradient-to-r from-[#141B5E] via-[#1D2B6F] to-[#2563EB] p-4 sm:px-6 text-white shadow-md flex flex-wrap items-center justify-between gap-4 animate-fade-slide-up">
                   <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <span className="h-9 w-9 rounded-xl bg-amber-300 text-[#0F172A] flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="h-9 w-9 rounded-xl bg-[#C9F269] text-[#141B5E] flex items-center justify-center shrink-0 mt-0.5">
                       <Megaphone className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
                       <p className="font-bold text-sm">{announcement.title}</p>
-                      <p className="text-xs text-slate-300 leading-relaxed">
+                      <p className="text-xs text-white/85 leading-relaxed">
                         {announcement.message}
                       </p>
                     </div>
@@ -563,7 +762,7 @@ function DashboardPageInner() {
                     {announcement.ctaLabel && (
                       <Link
                         href={announcement.ctaHref || "/course"}
-                        className="rounded-xl bg-amber-300 text-[#0F172A] px-4 py-1.5 text-xs font-bold hover:bg-white transition-colors"
+                        className="rounded-full bg-white text-[#141B5E] px-4 py-1.5 text-xs font-bold hover:bg-[#C9F269] transition-colors"
                       >
                         {announcement.ctaLabel} →
                       </Link>
@@ -583,21 +782,21 @@ function DashboardPageInner() {
               {/* TAB 1: STUDIO OVERVIEW */}
               {activeTab === "overview" && (
                 <div className="space-y-6 animate-fade-slide-up">
-                  {/* 3-DAY FREE TRIAL BANNER */}
+                  {/* 3-DAY FREE TRIAL BANNER (AUTO-REMOVED ONCE PREMIUM PURCHASED) */}
                   {!hasPurchased && (
                     <div
-                      className={`rounded-2xl p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 border ${
+                      className={`rounded-[24px] p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 border ${
                         trial.expired
                           ? "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-500/30 text-rose-950 dark:text-rose-100"
-                          : "bg-amber-50/80 dark:bg-amber-500/10 border-amber-300/70 dark:border-amber-400/25 text-[#0F172A] dark:text-white"
+                          : "bg-gradient-to-r from-amber-50 via-yellow-50 to-blue-50 dark:from-amber-500/10 dark:to-blue-500/10 border-amber-300/70 dark:border-amber-400/25 text-[#141B5E] dark:text-white"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <span
-                          className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+                          className={`h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 ${
                             trial.expired
-                              ? "bg-rose-600 text-white"
-                              : "bg-amber-400 text-[#0F172A]"
+                              ? "bg-rose-500 text-white"
+                              : "bg-gradient-to-br from-amber-400 to-yellow-500 text-[#141B5E]"
                           }`}
                         >
                           <Timer className="h-5 w-5" />
@@ -612,15 +811,15 @@ function DashboardPageInner() {
                           </p>
                           <p className="text-xs opacity-80">
                             {trial.expired
-                              ? "Upgrade to Premium now to unlock all Micro-Topic Packs, HD lessons, and Slide E-Books."
-                              : "Explore Micro-Topic Packs and preview lessons. Buy Premium once for full 1-year access."}
+                              ? "Upgrade to Premium now to unlock all 2026 HD lessons, mobile Slide E-Books, and 1 full year of access."
+                              : "Enjoy exploring InstantKA! Buy Premium once to unlock every locked lesson, Slide E-Book, VIP Profile badge & GST Invoice."}
                           </p>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setCheckoutOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-5 py-2.5 text-xs font-extrabold shadow-xs transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white px-5 py-2.5 text-xs font-extrabold shadow-md transition-colors cursor-pointer shrink-0"
                       >
                         <Crown className="h-3.5 w-3.5 text-amber-300 fill-amber-300" />
                         Buy Premium — ₹{course.priceInr}
@@ -628,7 +827,7 @@ function DashboardPageInner() {
                     </div>
                   )}
 
-                  {/* WELCOME & UP-NEXT HERO */}
+                  {/* CINEMATIC 3D WELCOME & UP-NEXT SPRINT HERO */}
                   <DashboardHeroBanner
                     firstName={displayFirstName}
                     hasPurchased={hasPurchased}
@@ -651,255 +850,228 @@ function DashboardPageInner() {
                     totalParts={totalParts}
                   />
 
-                  {/* MAIN FEATURE: FEATURED MICRO-TOPIC PACKS SECTION */}
-                  <section className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 shadow-2xs space-y-4">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                          Core Course Feature
-                        </p>
-                        <h2 className="font-serif text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white mt-0.5">
-                          5-Step Micro-Topic Packs
-                        </h2>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          Voice Narration · Flashcards · Word Rain · Exam Quiz
+                  {/* MICRO-TOPIC PACKS LAUNCHER (LISTEN · FLASHCARDS · WORD RAIN · QUIZ) */}
+                  <Link
+                    href="/packs"
+                    className="group block rounded-[24px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] p-5 sm:p-6 text-white shadow-sm hover:shadow-md transition-colors"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                          <Sparkles className="h-3 w-3" /> 5-Step Micro-Topic Packs
+                        </span>
+                        <h3 className="font-serif text-lg sm:text-xl font-bold tracking-tight">
+                          Listen (Free AI Voice) · Flashcards · Word Rain · Quiz
+                        </h3>
+                        <p className="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
+                          Master bite-sized exam topics in 10 minutes with interactive visuals,
+                          hands-free voice narration, spaced flashcards, and Word Rain sprints.
                         </p>
                       </div>
-                      <Link
-                        href="/packs"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white px-4 py-2 text-xs font-semibold transition-colors"
-                      >
-                        View All Packs ({microPacks.length}) <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                      <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#C9F269] group-hover:bg-white text-[#141B5E] px-5 py-3 text-xs sm:text-sm font-extrabold shrink-0 transition-colors">
+                        Open Micro-Packs <ArrowRight className="h-4 w-4" />
+                      </span>
                     </div>
+                  </Link>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-                      {microPacks.slice(0, 4).map((mp) => (
-                        <Link
-                          key={mp.id}
-                          href={`/packs/${mp.slug}`}
-                          className="group h-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 hover:border-blue-600/60 overflow-hidden flex flex-col justify-between transition-colors"
-                        >
-                          <div className="p-4 space-y-2.5">
-                            <div className="flex items-center justify-between text-[11px]">
-                              <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/15 font-semibold text-blue-700 dark:text-blue-300">
-                                {mp.subject}
-                              </span>
-                              <span className="text-zinc-500 font-medium">
-                                ~{mp.estimatedMinutes} min
-                              </span>
-                            </div>
-                            <h3 className="font-serif text-lg font-bold text-zinc-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 leading-snug">
-                              {mp.title}
-                            </h3>
-                            <div className="flex flex-wrap gap-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                                <Volume2 className="h-3 w-3 text-zinc-400" /> {mp.slides.length} slides
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                                <Layers className="h-3 w-3 text-zinc-400" /> {mp.flashcards.length} cards
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                                <CloudRain className="h-3 w-3 text-zinc-400" />{" "}
-                                {mp.wordRain.length || mp.flashcards.length} rain
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-                                <HelpCircle className="h-3 w-3 text-zinc-400" /> {mp.quiz.length} quiz
-                              </span>
-                            </div>
-                          </div>
-                          <div className="px-4 py-2.5 bg-white dark:bg-[#111114] border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold text-blue-700 dark:text-blue-400">
-                            <span>Open 5-Step Pack</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* 4 ALIGNED KPI CARDS */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+                  {/* 4 INTERACTIVE SPOTLIGHT KPI CARDS */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
-                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
-                      <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                           <span>Course Progress</span>
-                          <Trophy className="h-4 w-4 text-zinc-400" />
+                          <span className="h-8 w-8 rounded-xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center">
+                            <Trophy className="h-4 w-4" />
+                          </span>
                         </div>
-                        <p className="font-serif text-3xl font-bold text-zinc-900 dark:text-white leading-none">
+                        <p className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white leading-none">
                           {progressPct}%
                         </p>
-                        <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-blue-600"
-                              style={{ width: `${Math.max(6, progressPct)}%` }}
-                            />
-                          </div>
-                          <p className="text-[11px] text-zinc-500 font-medium">
-                            {completedCount} of {totalParts} lessons done
-                          </p>
+                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#38BDF8]"
+                            style={{ width: `${Math.max(6, progressPct)}%` }}
+                          />
                         </div>
+                        <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                          {completedCount} of {totalParts} lessons done
+                        </p>
                       </div>
                     </SpotlightCard>
 
                     <SpotlightCard
                       maxTilt={0}
-                      onClick={() => router.push("/packs")}
-                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      onClick={() => setActiveTab("curriculum")}
+                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
-                      <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-                          <span>Micro-Topic Packs</span>
-                          <Sparkles className="h-4 w-4 text-zinc-400" />
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                          <span>Sprint Runtime</span>
+                          <span className="h-8 w-8 rounded-xl bg-emerald-500/12 text-emerald-600 flex items-center justify-center">
+                            <Clock className="h-4 w-4" />
+                          </span>
                         </div>
-                        <p className="font-serif text-3xl font-bold text-zinc-900 dark:text-white leading-none">
-                          {microPacks.length}
+                        <p className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white leading-none">
+                          {totalMinutes}m
                         </p>
-                        <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                            <div className="h-full rounded-full bg-zinc-900 dark:bg-zinc-300 w-full" />
-                          </div>
-                          <p className="text-[11px] text-blue-700 dark:text-blue-400 font-semibold">
-                            Listen · Cards · Word Rain →
-                          </p>
+                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-emerald-500"
+                            style={{ width: `${Math.max(10, avgWatchPct)}%` }}
+                          />
                         </div>
+                        <p className="text-[11px] text-slate-500 font-medium">
+                          + {totalSlides} mobile e-book slides
+                        </p>
                       </div>
                     </SpotlightCard>
 
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("notes")}
-                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
-                      <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                           <span>Private Notes</span>
-                          <FileText className="h-4 w-4 text-zinc-400" />
+                          <span className="h-8 w-8 rounded-xl bg-violet-500/12 text-violet-600 flex items-center justify-center">
+                            <FileText className="h-4 w-4" />
+                          </span>
                         </div>
-                        <p className="font-serif text-3xl font-bold text-zinc-900 dark:text-white leading-none">
+                        <p className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white leading-none">
                           {savedNotesCount}
                         </p>
-                        <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-zinc-900 dark:bg-zinc-300"
-                              style={{
-                                width: `${Math.min(
-                                  100,
-                                  Math.max(8, Math.round((savedNotesCount / Math.max(1, totalParts)) * 100))
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                          <p className="text-[11px] text-zinc-500 font-medium">
-                            Open &amp; edit vault →
-                          </p>
+                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-violet-500"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.max(8, Math.round((savedNotesCount / Math.max(1, totalParts)) * 100))
+                              )}%`,
+                            }}
+                          />
                         </div>
+                        <p className="text-[11px] text-[#2563EB] dark:text-blue-400 font-bold">
+                          Open &amp; edit vault →
+                        </p>
                       </div>
                     </SpotlightCard>
 
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("account")}
-                      className="rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs cursor-pointer"
+                      className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer"
                     >
-                      <div className="h-full flex flex-col justify-between gap-2.5">
-                        <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                           <span>Account &amp; Billing</span>
-                          <Award className="h-4 w-4 text-zinc-400" />
+                          <span className="h-8 w-8 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
+                            <Award className="h-4 w-4" />
+                          </span>
                         </div>
-                        <p className="font-serif text-2xl font-bold text-zinc-900 dark:text-white leading-none pt-1">
+                        <p className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white leading-none pt-1">
                           {hasPurchased ? "Pro Pass" : "Preview"}
                         </p>
-                        <div className="space-y-1.5">
-                          <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${
-                                hasPurchased ? "bg-emerald-600 w-full" : "bg-zinc-400 w-1/3"
-                              }`}
-                            />
-                          </div>
-                          <p className="text-[11px] text-zinc-500 font-medium truncate">
-                            {purchase?.expiresAt
-                              ? `Valid till ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
-                              : "Invoice, devices & profile"}
-                          </p>
+                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              hasPurchased ? "bg-emerald-500 w-full" : "bg-amber-400 w-1/3"
+                            }`}
+                          />
                         </div>
+                        <p className="text-[11px] text-slate-500 font-medium truncate">
+                          {purchase?.expiresAt
+                            ? `Valid till ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
+                            : "Invoice, devices & profile"}
+                        </p>
                       </div>
                     </SpotlightCard>
                   </div>
 
-                  {/* MAIN 12-COLUMN ALIGNED GRID */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* MAIN 12-COLUMN STUDIO BENTO */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* FULL-WIDTH STUDY HUBS */}
-                    <div className="lg:col-span-12 rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 shadow-2xs p-6 flex flex-col justify-between gap-4">
+                    <div className="lg:col-span-12 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 flex flex-col justify-between gap-4">
                       <div>
-                        <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
-                          Quick Practice Hubs
+                        <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
+                          Study Hubs
                         </h2>
-                        <p className="text-xs text-zinc-500 mt-0.5">
-                          Jump directly into any learning mode
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          Launch any active-recall mode in 1 click
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                        <Link href="/packs" className="block group">
-                          <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 flex-1">
+                        <Link
+                          href={resumePart ? `/course/${resumePart.id}` : "/course"}
+                          className="block group"
+                        >
+                          <Tilt3DCard
+                            maxTilt={0}
+                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#141B5E] via-[#1E3A8A] to-[#2563EB] text-white shadow-[0_14px_28px_-10px_rgba(37,99,235,0.55)] cursor-pointer"
+                          >
                             <div className="flex items-center justify-between">
-                              <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                              <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
+                              <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                <PlayCircle className="h-4 w-4 text-[#C9F269]" />
+                              </span>
+                              <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                             </div>
                             <div>
-                              <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
-                                Micro-Topic Packs
-                              </p>
-                              <p className="text-[11px] text-zinc-500 mt-0.5">
-                                Listen · Cards · Quiz
+                              <p className="font-bold text-sm leading-tight">HD Video Class</p>
+                              <p className="text-[11px] text-white/75 mt-0.5">
+                                {totalParts} crisp sprints
                               </p>
                             </div>
-                          </div>
+                          </Tilt3DCard>
                         </Link>
 
                         <Link
                           href={resumePart ? `/course/${resumePart.id}` : "/course"}
                           className="block group"
                         >
-                          <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
+                          <Tilt3DCard
+                            maxTilt={0}
+                            className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#065F46] via-[#059669] to-[#10B981] text-white shadow-[0_14px_28px_-10px_rgba(16,185,129,0.45)] cursor-pointer"
+                          >
                             <div className="flex items-center justify-between">
-                              <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                              <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
+                              <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                <BookOpen className="h-4 w-4 text-white" />
+                              </span>
+                              <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                             </div>
                             <div>
-                              <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
-                                Video &amp; E-Books
-                              </p>
-                              <p className="text-[11px] text-zinc-500 mt-0.5">
-                                {totalParts} lessons · {totalSlides} slides
+                              <p className="font-bold text-sm leading-tight">Slide E-Books</p>
+                              <p className="text-[11px] text-white/80 mt-0.5">
+                                {totalSlides} visual slides
                               </p>
                             </div>
-                          </div>
+                          </Tilt3DCard>
                         </Link>
 
                         {hasPurchased ? (
                           <Link href="/word-rain" className="block group">
-                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
+                            <Tilt3DCard
+                              maxTilt={0}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)] cursor-pointer"
+                            >
                               <div className="flex items-center justify-between">
-                                <Gamepad2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                                <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Gamepad2 className="h-4 w-4 text-[#C9F269]" />
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                               </div>
                               <div>
-                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
-                                  Word Rain
-                                </p>
-                                <p className="text-[11px] text-zinc-500 mt-0.5">
+                                <p className="font-bold text-sm leading-tight">Word Rain</p>
+                                <p className="text-[11px] text-white/80 mt-0.5">
                                   60s reflex arcade
                                 </p>
                               </div>
-                            </div>
+                            </Tilt3DCard>
                           </Link>
                         ) : (
                           <button
@@ -907,41 +1079,47 @@ function DashboardPageInner() {
                             onClick={() => setCheckoutOpen(true)}
                             className="text-left block group cursor-pointer"
                           >
-                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 transition-colors">
+                            <Tilt3DCard
+                              maxTilt={0}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_14px_28px_-10px_rgba(109,40,217,0.45)]"
+                            >
                               <div className="flex items-center justify-between">
-                                <Gamepad2 className="h-4 w-4 text-zinc-400" />
-                                <span className="inline-flex items-center gap-1 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 text-[10px] font-semibold">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Gamepad2 className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-[#141B5E] px-2 py-0.5 text-[9px] font-extrabold">
                                   <Lock className="h-2.5 w-2.5" /> PRO
                                 </span>
                               </div>
                               <div>
-                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
-                                  Word Rain
-                                </p>
-                                <p className="text-[11px] text-zinc-500 mt-0.5">
-                                  Free inside Packs
+                                <p className="font-bold text-sm leading-tight">Word Rain</p>
+                                <p className="text-[11px] text-amber-200 mt-0.5">
+                                  Premium only
                                 </p>
                               </div>
-                            </div>
+                            </Tilt3DCard>
                           </button>
                         )}
 
                         {hasPurchased ? (
                           <Link href="/flashcards" className="block group">
-                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-600/60 transition-colors cursor-pointer">
+                            <Tilt3DCard
+                              maxTilt={0}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md cursor-pointer"
+                            >
                               <div className="flex items-center justify-between">
-                                <Layers className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                                <ArrowRight className="h-3.5 w-3.5 text-zinc-400" />
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Sparkles className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5 text-white/60" />
                               </div>
                               <div>
-                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
-                                  Flashcards Deck
-                                </p>
-                                <p className="text-[11px] text-zinc-500 mt-0.5">
+                                <p className="font-bold text-sm leading-tight">3D Flashcards</p>
+                                <p className="text-[11px] text-white/75 mt-0.5">
                                   Spaced memory deck
                                 </p>
                               </div>
-                            </div>
+                            </Tilt3DCard>
                           </Link>
                         ) : (
                           <button
@@ -949,32 +1127,35 @@ function DashboardPageInner() {
                             onClick={() => setCheckoutOpen(true)}
                             className="text-left block group cursor-pointer"
                           >
-                            <div className="h-28 rounded-xl p-4 flex flex-col justify-between bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 transition-colors">
+                            <Tilt3DCard
+                              maxTilt={0}
+                              className="h-36 sm:h-40 rounded-[22px] p-4 flex flex-col justify-between bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white shadow-md"
+                            >
                               <div className="flex items-center justify-between">
-                                <Layers className="h-4 w-4 text-zinc-400" />
-                                <span className="inline-flex items-center gap-1 rounded bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 text-[10px] font-semibold">
+                                <span className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                  <Sparkles className="h-4 w-4 text-amber-300" />
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 text-[#141B5E] px-2 py-0.5 text-[9px] font-extrabold">
                                   <Lock className="h-2.5 w-2.5" /> PRO
                                 </span>
                               </div>
                               <div>
-                                <p className="font-semibold text-sm text-zinc-900 dark:text-white leading-tight">
-                                  Flashcards Deck
-                                </p>
-                                <p className="text-[11px] text-zinc-500 mt-0.5">
-                                  Free inside Packs
+                                <p className="font-bold text-sm leading-tight">3D Flashcards</p>
+                                <p className="text-[11px] text-amber-200 mt-0.5">
+                                  Premium only
                                 </p>
                               </div>
-                            </div>
+                            </Tilt3DCard>
                           </button>
                         )}
                       </div>
                     </div>
 
                     {/* BOTTOM-LEFT (8 COLS): FILTERABLE COURSE LESSONS & PROGRESS BARS */}
-                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
+                    <div className="lg:col-span-8 rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 sm:p-7 space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <h2 className="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+                          <h2 className="text-xl font-bold tracking-tight text-[#141B5E] dark:text-white">
                             {searchQuery.trim()
                               ? `Matching Sprints (${filteredParts.length})`
                               : "2026 Video Sprints & Slide Decks"}
@@ -999,8 +1180,8 @@ function DashboardPageInner() {
                               onClick={() => setLessonFilter(f.id)}
                               className={`rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
                                 lessonFilter === f.id
-                                  ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
-                                  : "bg-[#FAFAFA] dark:bg-white/10 text-slate-500 dark:text-slate-300"
+                                  ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
+                                  : "bg-[#F2F3F7] dark:bg-white/10 text-slate-500 dark:text-slate-300"
                               }`}
                             >
                               {f.label}
@@ -1017,7 +1198,7 @@ function DashboardPageInner() {
                             label: "Full Mock Tests",
                             sub: "Timed SSC / Railway",
                             icon: ClipboardCheck,
-                            color: "text-[#1D4ED8] bg-blue-600/10",
+                            color: "text-[#2563EB] bg-blue-600/10",
                           },
                           {
                             href: "/practice",
@@ -1040,7 +1221,7 @@ function DashboardPageInner() {
                               <Link
                                 key={tool.href}
                                 href={tool.href}
-                                className="rounded-2xl border border-black/[0.06] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] hover:border-[#1D4ED8] p-3 flex items-center gap-3 transition-all group"
+                                className="rounded-2xl border border-black/[0.06] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] hover:border-[#2563EB] p-3 flex items-center gap-3 transition-all group"
                               >
                                 <span
                                   className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${tool.color}`}
@@ -1048,7 +1229,7 @@ function DashboardPageInner() {
                                   <Icon className="h-4 w-4" />
                                 </span>
                                 <div className="min-w-0">
-                                  <p className="text-xs font-bold text-[#0F172A] dark:text-white truncate">
+                                  <p className="text-xs font-bold text-[#141B5E] dark:text-white truncate">
                                     {tool.label}
                                   </p>
                                   <p className="text-[10px] text-slate-500 truncate">{tool.sub}</p>
@@ -1070,7 +1251,7 @@ function DashboardPageInner() {
                                   <Icon className="h-4 w-4" />
                                 </span>
                                 <div className="min-w-0">
-                                  <p className="text-xs font-bold text-[#0F172A] dark:text-white truncate">
+                                  <p className="text-xs font-bold text-[#141B5E] dark:text-white truncate">
                                     {tool.label}
                                   </p>
                                   <p className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
@@ -1090,7 +1271,7 @@ function DashboardPageInner() {
                           value={monthFilter}
                           onChange={(e) => setMonthFilter(e.target.value)}
                           aria-label="Filter by month"
-                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#09090B] text-xs font-bold text-[#0F172A] dark:text-white"
+                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs font-bold text-[#141B5E] dark:text-white"
                         >
                           <option value="">All Months (Jan–Dec)</option>
                           {[
@@ -1117,7 +1298,7 @@ function DashboardPageInner() {
                           value={topicFilter}
                           onChange={(e) => setTopicFilter(e.target.value)}
                           aria-label="Filter by topic"
-                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#09090B] text-xs font-bold text-[#0F172A] dark:text-white"
+                          className="h-9 px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F7FA] dark:bg-[#0B101B] text-xs font-bold text-[#141B5E] dark:text-white"
                         >
                           <option value="">All Topics</option>
                           {[
@@ -1145,7 +1326,7 @@ function DashboardPageInner() {
                               setMonthFilter("");
                               setTopicFilter("");
                             }}
-                            className="text-xs font-bold text-[#1D4ED8] hover:underline px-2 cursor-pointer"
+                            className="text-xs font-bold text-[#2563EB] hover:underline px-2 cursor-pointer"
                           >
                             Clear Filters
                           </button>
@@ -1164,7 +1345,7 @@ function DashboardPageInner() {
                                 setSearchQuery("");
                                 setLessonFilter("all");
                               }}
-                              className="text-xs font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                              className="text-xs font-bold text-[#2563EB] hover:underline cursor-pointer"
                             >
                               Reset filters
                             </button>
@@ -1180,7 +1361,7 @@ function DashboardPageInner() {
                             return (
                               <div
                                 key={pt.id}
-                                className="rounded-2xl border border-black/[0.05] dark:border-white/[0.06] bg-[#F8F9FC] dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.06] hover:border-[#1D4ED8]/30 hover:shadow-sm p-3.5 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-all"
+                                className="rounded-2xl border border-black/[0.05] dark:border-white/[0.06] bg-[#F8F9FC] dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.06] hover:border-[#2563EB]/30 hover:shadow-sm p-3.5 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-all"
                               >
                                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                                   <div
@@ -1190,11 +1371,11 @@ function DashboardPageInner() {
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2">
-                                      <p className="font-bold text-sm text-[#0F172A] dark:text-white truncate">
+                                      <p className="font-bold text-sm text-[#141B5E] dark:text-white truncate">
                                         {pt.title}
                                       </p>
                                       {pt.isFreePreview && !hasPurchased && (
-                                        <span className="rounded-full bg-[#FCD34D] text-[#0F172A] px-2 py-0.5 text-[10px] font-bold shrink-0">
+                                        <span className="rounded-full bg-[#C9F269] text-[#141B5E] px-2 py-0.5 text-[10px] font-bold shrink-0">
                                           Free
                                         </span>
                                       )}
@@ -1210,7 +1391,7 @@ function DashboardPageInner() {
                                             <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
                                               <div
                                                 className={`h-full rounded-full ${
-                                                  isDone ? "bg-emerald-500" : "bg-[#1D4ED8]"
+                                                  isDone ? "bg-emerald-500" : "bg-[#2563EB]"
                                                 }`}
                                                 style={{ width: `${Math.max(pct > 0 ? 12 : 0, pct)}%` }}
                                               />
@@ -1235,7 +1416,7 @@ function DashboardPageInner() {
                                     className={`h-8 w-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                                       watchLaterIds.includes(pt.id)
                                         ? "bg-amber-400/20 border-amber-400 text-amber-600 dark:text-amber-300"
-                                        : "bg-white dark:bg-white/5 border-black/10 dark:border-white/10 text-slate-400 hover:text-[#1D4ED8]"
+                                        : "bg-white dark:bg-white/5 border-black/10 dark:border-white/10 text-slate-400 hover:text-[#2563EB]"
                                     }`}
                                   >
                                     <Bookmark
@@ -1259,7 +1440,7 @@ function DashboardPageInner() {
                                       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
                                         isDone
                                           ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white"
-                                          : "bg-[#0F172A] dark:bg-[#1D4ED8] text-white hover:bg-[#1D4ED8] shadow-xs"
+                                          : "bg-[#141B5E] dark:bg-[#2563EB] text-white hover:bg-[#2563EB] shadow-xs"
                                       }`}
                                     >
                                       {isDone ? (
@@ -1286,7 +1467,7 @@ function DashboardPageInner() {
                           <button
                             type="button"
                             onClick={() => setActiveTab("curriculum")}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline cursor-pointer"
                           >
                             View Full {allParts.length}-Part Syllabus{" "}
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -1300,8 +1481,8 @@ function DashboardPageInner() {
                       maxTilt={0}
                       className={`lg:col-span-4 rounded-[28px] p-6 shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] border ${
                         hasPurchased
-                          ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#111114] dark:to-[#111114] border-amber-400/50"
-                          : "bg-white dark:bg-[#111114] border-black/[0.05] dark:border-white/[0.08]"
+                          ? "bg-gradient-to-b from-white via-amber-50/40 to-white dark:from-[#121A2B] dark:to-[#121A2B] border-amber-400/50"
+                          : "bg-white dark:bg-[#121A2B] border-black/[0.05] dark:border-white/[0.08]"
                       }`}
                     >
                       <div className="h-full flex flex-col justify-between gap-5">
@@ -1311,14 +1492,14 @@ function DashboardPageInner() {
                               <span
                                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
                                   hasPurchased
-                                    ? "bg-amber-300 text-[#0F172A]"
-                                    : "bg-[#FCD34D] text-[#0F172A]"
+                                    ? "bg-amber-300 text-[#141B5E]"
+                                    : "bg-[#C9F269] text-[#141B5E]"
                                 }`}
                               >
                                 <Crown className="h-3 w-3" />
                                 {hasPurchased ? "Your Premium Course" : "Courses & Benefits"}
                               </span>
-                              <h2 className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-white mt-1.5 leading-snug">
+                              <h2 className="text-lg font-bold tracking-tight text-[#141B5E] dark:text-white mt-1.5 leading-snug">
                                 {course.title}
                               </h2>
                             </div>
@@ -1355,13 +1536,13 @@ function DashboardPageInner() {
                                   <span className="font-semibold text-slate-600 dark:text-slate-300 truncate">
                                     {row.name}
                                   </span>
-                                  <span className="font-mono font-bold text-[#1D4ED8]">
+                                  <span className="font-mono font-bold text-[#2563EB]">
                                     {row.pct}%
                                   </span>
                                 </div>
                                 <div className="h-1.5 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
                                   <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#0F172A] to-[#1D4ED8]"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB]"
                                     style={{ width: `${Math.max(row.pct > 0 ? 10 : 5, row.pct)}%` }}
                                   />
                                 </div>
@@ -1375,7 +1556,7 @@ function DashboardPageInner() {
                             <div className="grid grid-cols-2 gap-2">
                               <Link
                                 href="/course"
-                                className="h-10 rounded-2xl bg-[#0F172A] dark:bg-[#1D4ED8] text-white text-xs font-bold flex items-center justify-center gap-1 hover:bg-[#1D4ED8] transition-colors"
+                                className="h-10 rounded-2xl bg-[#141B5E] dark:bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-1 hover:bg-[#2563EB] transition-colors"
                               >
                                 Open Course <ArrowRight className="h-3.5 w-3.5" />
                               </Link>
@@ -1384,7 +1565,7 @@ function DashboardPageInner() {
                                   href={`/api/invoice/${purchase.id}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="h-10 rounded-2xl bg-amber-300/30 hover:bg-amber-300 text-[#0F172A] dark:text-amber-200 dark:hover:text-[#0F172A] text-xs font-bold flex items-center justify-center gap-1 transition-all"
+                                  className="h-10 rounded-2xl bg-amber-300/30 hover:bg-amber-300 text-[#141B5E] dark:text-amber-200 dark:hover:text-[#141B5E] text-xs font-bold flex items-center justify-center gap-1 transition-all"
                                 >
                                   <Download className="h-3.5 w-3.5" /> Invoice
                                 </a>
@@ -1392,7 +1573,7 @@ function DashboardPageInner() {
                                 <button
                                   type="button"
                                   onClick={() => setActiveTab("notes")}
-                                  className="h-10 rounded-2xl bg-[#FAFAFA] dark:bg-white/10 text-xs font-bold text-[#0F172A] dark:text-white cursor-pointer"
+                                  className="h-10 rounded-2xl bg-[#F2F3F7] dark:bg-white/10 text-xs font-bold text-[#141B5E] dark:text-white cursor-pointer"
                                 >
                                   My Notes
                                 </button>
@@ -1402,7 +1583,7 @@ function DashboardPageInner() {
                             <button
                               type="button"
                               onClick={() => setCheckoutOpen(true)}
-                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#0F172A] hover:to-[#1D4ED8] text-[#0F172A] hover:text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
+                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
                             >
                               <Crown className="h-4 w-4 fill-current" />
                               Buy Premium — ₹{course.priceInr}
@@ -1429,16 +1610,16 @@ function DashboardPageInner() {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-amber-300/60 dark:border-amber-400/25 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+                    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-amber-300/60 dark:border-amber-400/25 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
                       <div className="flex items-start gap-4">
-                        <span className="h-12 w-12 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-400 text-[#0F172A] flex items-center justify-center shrink-0 shadow-md">
+                        <span className="h-12 w-12 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-400 text-[#141B5E] flex items-center justify-center shrink-0 shadow-md">
                           <Lock className="h-6 w-6" />
                         </span>
                         <div className="space-y-1">
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
                             <Crown className="h-3 w-3" /> Premium Tools Locked
                           </span>
-                          <h3 className="text-lg font-bold text-[#0F172A] dark:text-white">
+                          <h3 className="text-lg font-bold text-[#141B5E] dark:text-white">
                             Word Rain, 3D Flashcards, Daily 5-MCQ &amp; Cram Sheet
                           </h3>
                           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl">
@@ -1459,12 +1640,12 @@ function DashboardPageInner() {
 
                   {/* MULTI-COURSE CATALOG (SHOWS ANY EXTRA COURSES LAUNCHED BY ADMIN) */}
                   {allCourses.length > 1 && (
-                    <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-7 space-y-4 shadow-sm">
+                    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-7 space-y-4 shadow-sm">
                       <div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FCD34D] text-[#0F172A] px-3 py-0.5 text-[11px] font-extrabold">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-0.5 text-[11px] font-extrabold">
                           <Sparkles className="h-3 w-3" /> More Courses From InstantKA
                         </span>
-                        <h3 className="font-serif text-2xl font-bold text-[#0F172A] dark:text-white mt-1.5">
+                        <h3 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1.5">
                           Explore All Available Courses
                         </h3>
                       </div>
@@ -1477,7 +1658,7 @@ function DashboardPageInner() {
                           >
                             <div className="space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-mono font-bold text-[#1D4ED8]">
+                                <span className="text-[11px] font-mono font-bold text-[#2563EB]">
                                   {c.partsCount} Lessons
                                 </span>
                                 {c.owned ? (
@@ -1485,12 +1666,12 @@ function DashboardPageInner() {
                                     Owned
                                   </span>
                                 ) : (
-                                  <span className="font-mono text-sm font-extrabold text-[#0F172A] dark:text-white">
+                                  <span className="font-mono text-sm font-extrabold text-[#141B5E] dark:text-white">
                                     ₹{c.priceInr}
                                   </span>
                                 )}
                               </div>
-                              <h4 className="font-bold text-base text-[#0F172A] dark:text-white">
+                              <h4 className="font-bold text-base text-[#141B5E] dark:text-white">
                                 {c.title}
                               </h4>
                               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
@@ -1501,7 +1682,7 @@ function DashboardPageInner() {
                             {c.owned ? (
                               <Link
                                 href={`/course?courseId=${c.id}`}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#1D4ED8] transition-colors"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#141B5E] text-white text-xs font-bold hover:bg-[#2563EB] transition-colors"
                               >
                                 Open Course <ArrowRight className="h-3.5 w-3.5" />
                               </Link>
@@ -1517,7 +1698,7 @@ function DashboardPageInner() {
                                   });
                                   setCheckoutOpen(true);
                                 }}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#0F172A] hover:to-[#1D4ED8] text-[#0F172A] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
                               >
                                 <Crown className="h-3.5 w-3.5" /> Buy Course — ₹{c.priceInr}
                               </button>
@@ -1545,10 +1726,10 @@ function DashboardPageInner() {
                   {/* 3D VIRAL STUDENT REFERRAL CARD */}
                   <Tilt3DCard
                     maxTilt={0}
-                    className="rounded-[28px] bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#1D4ED8] p-6 sm:p-7 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5"
+                    className="rounded-[28px] bg-gradient-to-r from-[#0F172A] via-[#141B5E] to-[#2563EB] p-6 sm:p-7 text-white shadow-xl border border-white/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5"
                   >
                     <div className="space-y-1.5 max-w-xl">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCD34D] text-[#0F172A] px-3 py-0.5 text-[11px] font-bold">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-0.5 text-[11px] font-bold">
                         <Share2 className="h-3 w-3" /> Share With Your Study Group
                       </span>
                       <h3 className="font-serif text-2xl font-bold">
@@ -1560,7 +1741,7 @@ function DashboardPageInner() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                      <code className="rounded-2xl bg-white/10 border border-white/20 px-4 py-2.5 text-xs font-mono text-[#FCD34D] truncate max-w-full">
+                      <code className="rounded-2xl bg-white/10 border border-white/20 px-4 py-2.5 text-xs font-mono text-[#C9F269] truncate max-w-full">
                         {`${brandConfig.domain}/?ref=${profile?.referralCode || "IKA-2026"}`}
                       </code>
                       <button
@@ -1573,7 +1754,7 @@ function DashboardPageInner() {
                           setRefCopied(true);
                           setTimeout(() => setRefCopied(false), 2000);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#0F172A] px-4 py-2.5 text-xs font-bold hover:bg-[#FCD34D] transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#141B5E] px-4 py-2.5 text-xs font-bold hover:bg-[#C9F269] transition-colors cursor-pointer shrink-0"
                       >
                         {refCopied ? (
                           <Check className="h-3.5 w-3.5" />
@@ -1590,7 +1771,7 @@ function DashboardPageInner() {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FCD34D] text-[#0F172A] px-4 py-2.5 text-xs font-bold hover:bg-white transition-colors shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-4 py-2.5 text-xs font-bold hover:bg-white transition-colors shrink-0"
                       >
                         WhatsApp Share
                       </a>
@@ -1612,7 +1793,7 @@ function DashboardPageInner() {
                 <div className="space-y-6 animate-fade-slide-up">
                   <div>
                     <Badge variant="amber">InstantKA Course Store</Badge>
-                    <h2 className="font-serif text-3xl font-bold text-[#0F172A] dark:text-white mt-1.5">
+                    <h2 className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white mt-1.5">
                       My Courses &amp; Study Hub ({allCourses.length})
                     </h2>
                     <p className="text-sm text-slate-500">
@@ -1622,13 +1803,13 @@ function DashboardPageInner() {
 
                   {/* Selected Course Study Hub ("What do you want to do?") */}
                   {selectedCourse && selectedCourse.owned && (
-                    <div className="rounded-[28px] bg-white dark:bg-[#111114] border border-emerald-500/25 p-6 space-y-5 shadow-sm">
+                    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-emerald-500/25 p-6 space-y-5 shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/10">
                         <div>
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-0.5 text-[11px] font-bold">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Active Course Selected
                           </span>
-                          <h3 className="font-serif text-2xl font-bold text-[#0F172A] dark:text-white mt-1.5">
+                          <h3 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1.5">
                             {selectedCourse.title}
                           </h3>
                           <p className="text-xs text-slate-500">
@@ -1637,7 +1818,7 @@ function DashboardPageInner() {
                         </div>
                         <Link
                           href={`/course?courseId=${selectedCourse.id}`}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] hover:bg-[#1D4ED8] text-white px-5 h-10 text-xs font-bold transition-colors"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white px-5 h-10 text-xs font-bold transition-colors"
                         >
                           <PlayCircle className="h-4 w-4" /> Open Video Lessons ({selectedCourse.partsCount})
                         </Link>
@@ -1646,13 +1827,13 @@ function DashboardPageInner() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         <Link
                           href={`/course?courseId=${selectedCourse.id}`}
-                          className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#FAFAFA] dark:bg-white/[0.03] p-4 hover:border-[#1D4ED8] transition-all flex items-start gap-3"
+                          className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start gap-3"
                         >
-                          <span className="h-10 w-10 rounded-xl bg-blue-500/12 text-[#1D4ED8] flex items-center justify-center shrink-0">
+                          <span className="h-10 w-10 rounded-xl bg-blue-500/12 text-[#2563EB] flex items-center justify-center shrink-0">
                             <BookOpen className="h-5 w-5" />
                           </span>
                           <div>
-                            <p className="text-sm font-bold text-[#0F172A] dark:text-white">Lessons &amp; Slide E-Books</p>
+                            <p className="text-sm font-bold text-[#141B5E] dark:text-white">Lessons &amp; Slide E-Books</p>
                             <p className="text-xs text-slate-500 mt-0.5">Watch HD classes &amp; swipe slides</p>
                           </div>
                         </Link>
@@ -1662,13 +1843,13 @@ function DashboardPageInner() {
                             <Link
                               key={pl.href}
                               href={pl.href}
-                              className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#FAFAFA] dark:bg-white/[0.03] p-4 hover:border-[#1D4ED8] transition-all flex items-start gap-3"
+                              className="rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8FAFC] dark:bg-white/[0.03] p-4 hover:border-[#2563EB] transition-all flex items-start gap-3"
                             >
                               <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${pl.tone}`}>
                                 <Icon className="h-5 w-5" />
                               </span>
                               <div>
-                                <p className="text-sm font-bold text-[#0F172A] dark:text-white">{pl.label}</p>
+                                <p className="text-sm font-bold text-[#141B5E] dark:text-white">{pl.label}</p>
                                 <p className="text-xs text-slate-500 mt-0.5">{pl.desc}</p>
                               </div>
                             </Link>
@@ -1679,7 +1860,7 @@ function DashboardPageInner() {
                   )}
 
                   {allCourses.length === 0 ? (
-                    <div className="rounded-3xl bg-white dark:bg-[#111114] border border-black/[0.06] p-8 text-center text-sm text-slate-500">
+                    <div className="rounded-3xl bg-white dark:bg-[#121A2B] border border-black/[0.06] p-8 text-center text-sm text-slate-500">
                       No published courses available yet.
                     </div>
                   ) : (
@@ -1687,15 +1868,15 @@ function DashboardPageInner() {
                       {allCourses.map((c) => (
                         <div
                           key={c.id}
-                          className={`rounded-[26px] border p-6 flex flex-col justify-between gap-5 shadow-sm bg-white dark:bg-[#111114] ${
+                          className={`rounded-[26px] border p-6 flex flex-col justify-between gap-5 shadow-sm bg-white dark:bg-[#121A2B] ${
                             selectedCourse?.id === c.id && c.owned
-                              ? "border-2 border-[#1D4ED8]"
+                              ? "border-2 border-[#2563EB]"
                               : "border-black/[0.07] dark:border-white/10"
                           }`}
                         >
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="rounded-full bg-[#1D4ED8]/10 text-[#1D4ED8] px-2.5 py-0.5 text-[11px] font-bold">
+                              <span className="rounded-full bg-[#2563EB]/10 text-[#2563EB] px-2.5 py-0.5 text-[11px] font-bold">
                                 {c.partsCount} Lessons
                               </span>
                               {c.owned ? (
@@ -1704,7 +1885,7 @@ function DashboardPageInner() {
                                 </span>
                               ) : (
                                 <div className="flex items-baseline gap-1.5">
-                                  <span className="font-mono text-base font-extrabold text-[#0F172A] dark:text-white">
+                                  <span className="font-mono text-base font-extrabold text-[#141B5E] dark:text-white">
                                     ₹{c.priceInr}
                                   </span>
                                   {c.originalPriceInr > c.priceInr && (
@@ -1715,7 +1896,7 @@ function DashboardPageInner() {
                                 </div>
                               )}
                             </div>
-                            <h3 className="font-serif text-xl font-bold text-[#0F172A] dark:text-white">
+                            <h3 className="font-serif text-xl font-bold text-[#141B5E] dark:text-white">
                               {c.title}
                             </h3>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1726,7 +1907,7 @@ function DashboardPageInner() {
                           <div className="flex flex-col gap-2">
                             <Link
                               href={`/course?courseId=${c.id}`}
-                              className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl border border-black/10 dark:border-white/15 bg-[#F8F9FC] dark:bg-white/5 text-[#0F172A] dark:text-white text-xs font-bold hover:bg-slate-100 transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl border border-black/10 dark:border-white/15 bg-[#F8F9FC] dark:bg-white/5 text-[#141B5E] dark:text-white text-xs font-bold hover:bg-slate-100 transition-colors"
                             >
                               View Syllabus <ArrowRight className="h-3.5 w-3.5" />
                             </Link>
@@ -1734,7 +1915,7 @@ function DashboardPageInner() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedHubCourseId(c.id)}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#141B5E] text-white text-xs font-bold hover:bg-[#2563EB] transition-colors cursor-pointer"
                               >
                                 {selectedCourse?.id === c.id ? "Selected Above ✓" : "Select & Study"}
                               </button>
@@ -1750,7 +1931,7 @@ function DashboardPageInner() {
                                   });
                                   setCheckoutOpen(true);
                                 }}
-                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#0F172A] hover:to-[#1D4ED8] text-[#0F172A] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-[#141B5E] hover:to-[#2563EB] text-[#141B5E] hover:text-white text-xs font-extrabold transition-all cursor-pointer"
                               >
                                 <Crown className="h-3.5 w-3.5" /> Buy Course — ₹{c.priceInr}
                               </button>
@@ -1770,7 +1951,7 @@ function DashboardPageInner() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <Badge variant="amber">2026 Year-End Syllabus</Badge>
-                      <h2 className="font-serif text-3xl font-bold text-[#0F172A] dark:text-white mt-1.5">
+                      <h2 className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white mt-1.5">
                         {course.title}
                       </h2>
                       <p className="text-sm text-slate-500">
@@ -1799,18 +1980,18 @@ function DashboardPageInner() {
                     return (
                       <div
                         key={ch.id}
-                        className="rounded-[28px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] shadow-sm overflow-hidden"
+                        className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-sm overflow-hidden"
                       >
                         <div className="p-5 sm:px-7 bg-[#F8F9FB] dark:bg-white/[0.03] border-b border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <h3 className="text-lg font-bold text-[#0F172A] dark:text-white">
+                            <h3 className="text-lg font-bold text-[#141B5E] dark:text-white">
                               {ch.title}
                             </h3>
                             <p className="text-xs text-slate-500 mt-0.5">
                               {ch.parts.length} video sprints + paired mobile slide decks
                             </p>
                           </div>
-                          <span className="rounded-full bg-[#FCD34D] text-[#0F172A] px-3 py-1 text-xs font-bold">
+                          <span className="rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-bold">
                             {chDone} / {ch.parts.length} Completed
                           </span>
                         </div>
@@ -1838,11 +2019,11 @@ function DashboardPageInner() {
                                   ) : isDone ? (
                                     <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
                                   ) : (
-                                    <PlayCircle className="h-5 w-5 text-[#1D4ED8] shrink-0" />
+                                    <PlayCircle className="h-5 w-5 text-[#2563EB] shrink-0" />
                                   )}
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <p className="font-bold text-sm text-[#0F172A] dark:text-white">
+                                      <p className="font-bold text-sm text-[#141B5E] dark:text-white">
                                         {pt.title}
                                       </p>
                                       {pt.isFreePreview && (
@@ -1867,7 +2048,7 @@ function DashboardPageInner() {
                                 ) : (
                                   <Link
                                     href={`/course/${pt.id}`}
-                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] dark:bg-[#1D4ED8] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#1D4ED8] transition-colors"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#141B5E] dark:bg-[#2563EB] text-white px-4 py-1.5 text-xs font-bold hover:bg-[#2563EB] transition-colors"
                                   >
                                     {isDone ? "Rewatch" : "Start Sprint"}
                                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1889,7 +2070,7 @@ function DashboardPageInner() {
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                       <Badge variant="violet">Cloud-Synced Study Vault</Badge>
-                      <h2 className="font-serif text-3xl font-bold text-[#0F172A] dark:text-white mt-1.5">
+                      <h2 className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white mt-1.5">
                         My Private Revision Notes
                       </h2>
                       <p className="text-sm text-slate-500">
@@ -1897,13 +2078,13 @@ function DashboardPageInner() {
                       </p>
                     </div>
 
-                    <div className="inline-flex rounded-full bg-white dark:bg-[#111114] border border-black/[0.06] dark:border-white/10 p-1 text-xs font-bold">
+                    <div className="inline-flex rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 p-1 text-xs font-bold">
                       <button
                         type="button"
                         onClick={() => setNotesOnlySaved(false)}
                         className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
                           !notesOnlySaved
-                            ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
+                            ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
                             : "text-slate-500"
                         }`}
                       >
@@ -1914,7 +2095,7 @@ function DashboardPageInner() {
                         onClick={() => setNotesOnlySaved(true)}
                         className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
                           notesOnlySaved
-                            ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
+                            ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
                             : "text-slate-500"
                         }`}
                       >
@@ -1939,21 +2120,21 @@ function DashboardPageInner() {
                           <SpotlightCard
                             key={pt.id}
                             maxTilt={0}
-                            className="rounded-[24px] bg-white dark:bg-[#111114] border border-black/[0.05] dark:border-white/[0.08] p-5 shadow-sm"
+                            className="rounded-[24px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-5 shadow-sm"
                           >
                             <div className="h-full flex flex-col justify-between gap-3">
                               <div className="space-y-2.5">
                                 <div className="flex items-start justify-between gap-2">
                                   <Link
                                     href={`/course/${pt.id}`}
-                                    className="font-bold text-sm text-[#0F172A] dark:text-white hover:text-[#1D4ED8]"
+                                    className="font-bold text-sm text-[#141B5E] dark:text-white hover:text-[#2563EB]"
                                   >
                                     {pt.title}
                                   </Link>
                                   <span
                                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold shrink-0 ${
                                       existing
-                                        ? "bg-[#FCD34D] text-[#0F172A]"
+                                        ? "bg-[#C9F269] text-[#141B5E]"
                                         : "bg-slate-100 dark:bg-white/10 text-slate-500"
                                     }`}
                                   >
@@ -1980,7 +2161,7 @@ function DashboardPageInner() {
                                                 : tpl.prefix
                                             )
                                           }
-                                          className="rounded-full bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-blue-300 px-2.5 py-0.5 text-[10px] font-bold hover:bg-[#1D4ED8] hover:text-white transition-colors cursor-pointer"
+                                          className="rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:text-blue-300 px-2.5 py-0.5 text-[10px] font-bold hover:bg-[#2563EB] hover:text-white transition-colors cursor-pointer"
                                         >
                                           {tpl.label}
                                         </button>
@@ -1992,7 +2173,7 @@ function DashboardPageInner() {
                                       value={draftNote}
                                       onChange={(e) => setDraftNote(e.target.value)}
                                       placeholder="Write key dates, articles, or memory hooks..."
-                                      className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#09090B] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/30"
+                                      className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-[#0B101B] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
                                     />
                                     <div className="flex items-center gap-2">
                                       <Button
@@ -2037,7 +2218,7 @@ function DashboardPageInner() {
                                       setEditingPartId(pt.id);
                                       setDraftNote(existing?.noteText || "");
                                     }}
-                                    className="rounded-full bg-[#FAFAFA] dark:bg-white/10 hover:bg-[#0F172A] hover:text-white px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer"
+                                    className="rounded-full bg-[#F2F3F7] dark:bg-white/10 hover:bg-[#141B5E] hover:text-white px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer"
                                   >
                                     {existing ? "Edit Note" : "+ Add Note"}
                                   </button>
@@ -2089,14 +2270,14 @@ function DashboardPageInner() {
       {/* INTERACTIVE 3D AI STUDY COPILOT DRAWER */}
       {aiOpen && (
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-end p-4">
-          <div className="w-full max-w-md rounded-[30px] bg-white dark:bg-[#111114] border border-black/10 dark:border-white/15 shadow-2xl p-6 space-y-5 animate-fade-slide-up">
+          <div className="w-full max-w-md rounded-[30px] bg-white dark:bg-[#121A2B] border border-black/10 dark:border-white/15 shadow-2xl p-6 space-y-5 animate-fade-slide-up">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1D4ED8] to-[#14B8A6] text-white font-bold text-xs flex items-center justify-center shadow-[0_8px_24px_rgba(79, 70, 229,0.45)]">
+                <span className="h-11 w-11 rounded-2xl bg-gradient-to-br from-[#141B5E] via-[#2563EB] to-[#38BDF8] text-white font-bold text-xs flex items-center justify-center shadow-[0_8px_24px_rgba(37,99,235,0.45)]">
                   AI
                 </span>
                 <div>
-                  <h3 className="font-bold text-base text-[#0F172A] dark:text-white">
+                  <h3 className="font-bold text-base text-[#141B5E] dark:text-white">
                     InstantKA Study Copilot
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -2126,8 +2307,8 @@ function DashboardPageInner() {
                   onClick={() => setCopilotPrompt(p.id as "next" | "sprint" | "hook")}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     copilotPrompt === p.id
-                      ? "bg-[#0F172A] dark:bg-[#1D4ED8] text-white"
-                      : "bg-[#FAFAFA] dark:bg-white/10 text-slate-600 dark:text-slate-300"
+                      ? "bg-[#141B5E] dark:bg-[#2563EB] text-white"
+                      : "bg-[#F2F3F7] dark:bg-white/10 text-slate-600 dark:text-slate-300"
                   }`}
                 >
                   {p.label}
@@ -2138,11 +2319,11 @@ function DashboardPageInner() {
             {/* Dynamic Copilot Answer Card */}
             <div
               key={copilotPrompt}
-              className="rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#1D4ED8] p-5 text-white space-y-3 animate-fade-slide-up"
+              className="rounded-2xl bg-gradient-to-br from-[#141B5E] via-[#1B2B7C] to-[#2563EB] p-5 text-white space-y-3 animate-fade-slide-up"
             >
               {copilotPrompt === "next" && (
                 <>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#FCD34D]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#C9F269]">
                     <Sparkles className="h-3.5 w-3.5" /> Highest-ROI Next Step
                   </div>
                   <p className="text-sm font-semibold leading-relaxed">
@@ -2161,7 +2342,7 @@ function DashboardPageInner() {
                     <Link
                       href={`/course/${resumePart.id}`}
                       onClick={() => setAiOpen(false)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FCD34D] text-[#0F172A] px-4 py-1.5 text-xs font-bold hover:bg-white transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-4 py-1.5 text-xs font-bold hover:bg-white transition-colors"
                     >
                       Open Lesson Now <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -2171,7 +2352,7 @@ function DashboardPageInner() {
 
               {copilotPrompt === "sprint" && (
                 <>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#FCD34D]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#C9F269]">
                     <Zap className="h-3.5 w-3.5" /> Your 15-Minute Focus Protocol
                   </div>
                   <ul className="space-y-1.5 text-xs text-white/90 leading-relaxed">
@@ -2185,12 +2366,12 @@ function DashboardPageInner() {
 
               {copilotPrompt === "hook" && (
                 <>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#FCD34D]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#C9F269]">
                     <Flame className="h-3.5 w-3.5" /> High-Yield Exam Hook
                   </div>
                   <p className="text-xs sm:text-sm text-white/95 leading-relaxed">
                     <strong>Article 324 (ECI) vs Article 148 (CAG):</strong> Both hold a tenure of{" "}
-                    <span className="text-[#FCD34D] font-bold">6 years or up to age 65</span>{" "}
+                    <span className="text-[#C9F269] font-bold">6 years or up to age 65</span>{" "}
                     (whichever is earlier) — a classic UPSC/SSC comparison trap!
                   </p>
                 </>
@@ -2207,19 +2388,19 @@ function DashboardPageInner() {
                   setActiveTab("notes");
                   setAiOpen(false);
                 }}
-                className="w-full flex items-center justify-between rounded-2xl bg-[#FAFAFA] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold cursor-pointer transition-colors"
+                className="w-full flex items-center justify-between rounded-2xl bg-[#F2F3F7] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold cursor-pointer transition-colors"
               >
                 <span>Open my {savedNotesCount} saved revision notes</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                <ArrowRight className="h-3.5 w-3.5 text-[#2563EB]" />
               </button>
               {hasPurchased ? (
                 <Link
                   href="/word-rain"
                   onClick={() => setAiOpen(false)}
-                  className="w-full flex items-center justify-between rounded-2xl bg-[#FAFAFA] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold transition-colors"
+                  className="w-full flex items-center justify-between rounded-2xl bg-[#F2F3F7] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold transition-colors"
                 >
                   <span>Play 60s Word Rain recall arcade</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#2563EB]" />
                 </Link>
               ) : (
                 <button
@@ -2253,17 +2434,5 @@ function DashboardPageInner() {
         />
       )}
     </div>
-  );
-}
-
-export default function DashboardPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] p-6 animate-pulse" />
-      }
-    >
-      <DashboardPageInner />
-    </Suspense>
   );
 }

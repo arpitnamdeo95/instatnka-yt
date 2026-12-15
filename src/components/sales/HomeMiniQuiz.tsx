@@ -86,19 +86,19 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
   };
 
   return (
-    <div className="rounded-[32px] bg-white dark:bg-[#111827] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_18px_50px_-20px_rgba(15, 23, 42,0.14)]">
+    <div className="rounded-[32px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_18px_50px_-20px_rgba(20,27,94,0.14)]">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Copy */}
         <div className="lg:col-span-5 space-y-4">
           <Badge variant="amber">
             <Zap className="h-3.5 w-3.5" /> 30-Second Live Challenge
           </Badge>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#0F172A] dark:text-white leading-tight">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white leading-tight">
             Test Your 2026 Current Affairs Recall Right Now
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             Try 3 real exam-style MCQs. Notice how every single answer unlocks a crisp 1-line{" "}
-            <strong className="text-[#0F172A] dark:text-white">Memory Hook</strong>—the exact active-recall engine waiting inside your student dashboard.
+            <strong className="text-[#141B5E] dark:text-white">Memory Hook</strong>—the exact active-recall engine waiting inside your student dashboard.
           </p>
 
           {/* Progress Dots */}
@@ -110,9 +110,9 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
                   finished
                     ? "w-10 bg-emerald-500"
                     : i < qIdx
-                    ? "w-8 bg-[#4F46E5]"
+                    ? "w-8 bg-[#2563EB]"
                     : i === qIdx
-                    ? "w-12 bg-[#0F172A] dark:bg-[#FCD34D]"
+                    ? "w-12 bg-[#141B5E] dark:bg-[#C9F269]"
                     : "w-6 bg-slate-200 dark:bg-white/10"
                 }`}
               />
@@ -127,18 +127,18 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
         <div className="lg:col-span-7">
           <Tilt3DCard
             maxTilt={4}
-            className="rounded-[26px] bg-[#F6F7FA] dark:bg-[#090D16] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-7"
+            className="rounded-[26px] bg-[#F6F7FA] dark:bg-[#0B101B] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-7"
           >
             {finished ? (
               <div className="text-center py-4 space-y-5 animate-fade-slide-up">
-                <div className="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-[#4F46E5] to-[#0F172A] text-[#FCD34D] flex items-center justify-center shadow-lg">
+                <div className="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#141B5E] text-[#C9F269] flex items-center justify-center shadow-lg">
                   <Trophy className="h-8 w-8" />
                 </div>
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#4F46E5]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
                     Your Instant Score
                   </p>
-                  <h3 className="font-serif text-3xl font-bold text-[#0F172A] dark:text-white">
+                  <h3 className="font-serif text-3xl font-bold text-[#141B5E] dark:text-white">
                     {score} / {MINI_QUESTIONS.length} Correct
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
@@ -160,7 +160,7 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
             ) : (
               <div key={current.id} className="space-y-4 animate-fade-slide-up">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#4F46E5]/10 text-[#4F46E5] dark:text-blue-400 px-3 py-1 text-[11px] font-bold">
+                  <span className="rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:text-blue-400 px-3 py-1 text-[11px] font-bold">
                     {current.tag}
                   </span>
                   <span className="text-xs font-mono font-bold text-slate-400">
@@ -168,7 +168,7 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
                   </span>
                 </div>
 
-                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#0F172A] dark:text-white leading-snug">
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#141B5E] dark:text-white leading-snug">
                   {current.question}
                 </h3>
 
@@ -177,7 +177,7 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
                     const isPicked = selected === idx;
                     const isCorrect = idx === current.correctIdx;
                     let btnStyle =
-                      "bg-white dark:bg-[#111827] border-black/[0.07] dark:border-white/[0.08] text-[#181A1F] dark:text-slate-200 hover:border-[#4F46E5] hover:-translate-y-0.5";
+                      "bg-white dark:bg-[#121A2B] border-black/[0.07] dark:border-white/[0.08] text-[#181A1F] dark:text-slate-200 hover:border-[#2563EB] hover:-translate-y-0.5";
                     if (selected !== null) {
                       if (isCorrect) {
                         btnStyle =
@@ -187,7 +187,7 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
                           "bg-rose-50 dark:bg-rose-500/15 border-rose-500 text-rose-800 dark:text-rose-300";
                       } else {
                         btnStyle =
-                          "bg-white/60 dark:bg-[#111827]/60 border-black/[0.05] dark:border-white/[0.05] text-slate-400 opacity-65";
+                          "bg-white/60 dark:bg-[#121A2B]/60 border-black/[0.05] dark:border-white/[0.05] text-slate-400 opacity-65";
                       }
                     }
 
@@ -212,18 +212,18 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
                 </div>
 
                 {selected !== null && (
-                  <div className="rounded-2xl bg-[#0F172A] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-slide-up">
+                  <div className="rounded-2xl bg-[#141B5E] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-slide-up">
                     <div className="flex items-start gap-2.5 text-xs leading-relaxed">
-                      <Sparkles className="h-4 w-4 text-[#FCD34D] shrink-0 mt-0.5" />
+                      <Sparkles className="h-4 w-4 text-[#C9F269] shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-[#FCD34D]">Memory Hook:</strong> {current.hook}
+                        <strong className="text-[#C9F269]">Memory Hook:</strong> {current.hook}
                       </span>
                     </div>
                     <Button
                       variant="secondary"
                       size="sm"
                       onClick={handleNext}
-                      className="bg-[#FCD34D] text-[#0F172A] hover:bg-white border-none shrink-0"
+                      className="bg-[#C9F269] text-[#141B5E] hover:bg-white border-none shrink-0"
                     >
                       {qIdx + 1 < MINI_QUESTIONS.length ? "Next Question" : "See Result"}{" "}
                       <ArrowRight className="h-3.5 w-3.5" />

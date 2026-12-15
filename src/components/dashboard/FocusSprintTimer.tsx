@@ -31,20 +31,20 @@ export function FocusSprintTimer() {
     <div
       className={`hidden md:inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-all shadow-xs ${
         running
-          ? "bg-[#0F172A] text-white border-[#4F46E5]/60 shadow-[0_6px_18px_rgba(79, 70, 229,0.3)]"
+          ? "bg-[#141B5E] text-white border-[#2563EB]/60 shadow-[0_6px_18px_rgba(37,99,235,0.3)]"
           : "bg-white dark:bg-[#151E32] text-[#181A1F] dark:text-slate-200 border-black/[0.06] dark:border-white/10"
       }`}
     >
       <Timer
         className={`h-3.5 w-3.5 ${
-          running ? "text-[#FCD34D] animate-pulse" : "text-[#4F46E5]"
+          running ? "text-[#C9F269] animate-pulse" : "text-[#2563EB]"
         }`}
       />
       <span className="font-mono font-bold tracking-tight">
         {mins}:{secs}
       </span>
       {running && (
-        <span className="hidden xl:inline text-[10px] text-[#FCD34D] font-mono">
+        <span className="hidden xl:inline text-[10px] text-[#C9F269] font-mono">
           {pct}%
         </span>
       )}
@@ -57,8 +57,8 @@ export function FocusSprintTimer() {
         title={running ? "Pause 15-min Focus Sprint" : "Start 15-min Focus Sprint"}
         className={`h-5 w-5 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
           running
-            ? "bg-[#FCD34D] text-[#0F172A]"
-            : "bg-[#4F46E5]/10 text-[#4F46E5] hover:bg-[#4F46E5] hover:text-white"
+            ? "bg-[#C9F269] text-[#141B5E]"
+            : "bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB] hover:text-white"
         }`}
       >
         {running ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5 ml-0.5" />}
