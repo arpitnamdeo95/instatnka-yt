@@ -64,6 +64,7 @@ import {
 import { FocusSprintTimer } from "@/components/dashboard/FocusSprintTimer";
 import { StudentDoubtsPanel } from "@/components/dashboard/StudentDoubtsPanel";
 import { WeeklyReportCard } from "@/components/dashboard/WeeklyReportCard";
+import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 type DashboardTab = "overview" | "courses" | "curriculum" | "notes" | "doubts" | "progress" | "account";
@@ -880,6 +881,13 @@ export default function DashboardPage() {
                     resumePart={resumePart}
                     resumeWatchedPct={resumeWatchedPct}
                     onUnlockClick={() => setCheckoutOpen(true)}
+                  />
+
+                  {/* PERSONAL EXAM COUNTDOWN & DAILY PACE TIP */}
+                  <ExamCountdownWidget
+                    userId={profile?.id || user?.id || "guest"}
+                    completedCount={completedCount}
+                    totalParts={totalParts}
                   />
 
                   {/* 4 INTERACTIVE SPOTLIGHT KPI CARDS */}
