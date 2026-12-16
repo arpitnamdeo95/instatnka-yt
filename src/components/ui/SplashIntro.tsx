@@ -11,6 +11,7 @@ export function SplashIntro() {
   // Start visible only on initial load; immediately skip on ad-landing /try and /topics routes
   const [phase, setPhase] = useState<"hidden" | "enter" | "exit">("hidden");
   const isMicroGkRoute =
+    pathname === "/" ||
     pathname?.startsWith("/try") ||
     pathname?.startsWith("/topics") ||
     pathname?.startsWith("/learn");

@@ -202,9 +202,36 @@ function LoginFormInner() {
         </h1>
         <p className="text-xs sm:text-sm text-muted">
           {mode === "signup"
-            ? "Register in seconds to access lessons, slide e-books & checkout."
-            : "Access your video lessons, slide e-books, and private revision notes."}
+            ? "Register in seconds to access microGK modules & checkout."
+            : "Sign in to your account, or explore free right now in Guest Mode."}
         </p>
+      </div>
+
+      {/* Guest Mode Entry */}
+      <div className="rounded-2xl bg-[#F6F0E3] border border-[#14382C]/15 p-4 space-y-2.5 text-[#14382C]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#A54B22]">
+            Guest Mode · No Login
+          </span>
+          <span className="text-xs font-medium text-[#14382C]/70">Free sample</span>
+        </div>
+        <p className="text-xs sm:text-sm text-[#14382C]/80">
+          Explore microGK and try the free Kerala Current Affairs module right now — no email, password, or OTP needed.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href="/try/kerala-jan-2026"
+            className="min-h-[44px] rounded-xl bg-[#14382C] hover:bg-[#1B4A3A] text-[#F6F0E3] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+          >
+            Try Free Sample <ArrowRight className="h-3.5 w-3.5 text-[#E6A63A]" />
+          </Link>
+          <Link
+            href="/topics"
+            className="min-h-[44px] rounded-xl bg-[#ECE4D0] hover:bg-[#E4DAC2] text-[#14382C] text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition-colors"
+          >
+            Explore Topics
+          </Link>
+        </div>
       </div>
 
       {/* Google OAuth Button */}
