@@ -211,25 +211,25 @@ function LoginFormInner() {
       <div className="rounded-2xl bg-[#F6F0E3] border border-[#14382C]/15 p-4 space-y-2.5 text-[#14382C]">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-[#A54B22]">
-            Guest Mode · No Login
+            Guest Mode · No Sign In
           </span>
-          <span className="text-xs font-medium text-[#14382C]/70">Free sample</span>
+          <span className="text-xs font-medium text-[#14382C]/70">Explore Panel</span>
         </div>
         <p className="text-xs sm:text-sm text-[#14382C]/80">
-          Explore microGK and try the free Kerala Current Affairs module right now — no email, password, or OTP needed.
+          Enter the Student Panel right now as a guest to explore the platform and free preview. Buy a course anytime to unlock locked modules &amp; tools.
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <Link
-            href="/try/kerala-jan-2026"
+            href="/dashboard?guest=1"
             className="min-h-[44px] rounded-xl bg-[#14382C] hover:bg-[#1B4A3A] text-[#F6F0E3] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
-            Try Free Sample <ArrowRight className="h-3.5 w-3.5 text-[#E6A63A]" />
+            Enter Guest Mode <ArrowRight className="h-3.5 w-3.5 text-[#E6A63A]" />
           </Link>
           <Link
-            href="/topics"
+            href="/try/kerala-jan-2026"
             className="min-h-[44px] rounded-xl bg-[#ECE4D0] hover:bg-[#E4DAC2] text-[#14382C] text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition-colors"
           >
-            Explore Topics
+            Quick 3-Q Sample
           </Link>
         </div>
       </div>

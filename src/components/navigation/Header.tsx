@@ -35,15 +35,14 @@ export function Header() {
 
   const navLinks = user
     ? [
-        { href: "/try/kerala-jan-2026", label: "Guest Mode" },
-        { href: "/topics", label: "Topics" },
-        { href: "/packs", label: "Micro-Packs" },
         { href: "/dashboard", label: "Dashboard" },
+        { href: "/packs", label: "Micro-Packs" },
+        { href: "/topics", label: "Topics" },
       ]
     : [
-        { href: "/try/kerala-jan-2026", label: "Guest Mode" },
+        { href: "/dashboard?guest=1", label: "Guest Mode" },
+        { href: "/try/kerala-jan-2026", label: "Free Sample" },
         { href: "/topics", label: "Topics" },
-        { href: "/packs", label: "Micro-Packs" },
         { href: "/#curriculum", label: "Syllabus" },
         { href: "/#buy", label: "Enroll" },
       ];

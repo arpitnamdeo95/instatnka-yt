@@ -382,22 +382,22 @@ export default function SalesLandingPage() {
                       </Button>
                     </MagneticWrap>
 
-                    <Link href="/try/kerala-jan-2026">
+                    <Link href="/dashboard?guest=1">
                       <Button
                         variant="outline"
                         size="lg"
                         className="hover:-translate-y-0.5 transition-transform bg-[#ECE4D0] dark:bg-transparent border-[#14382C]/20 text-[#14382C]"
                       >
                         <Sparkles className="h-4 w-4 text-[#A54B22]" />
-                        Try Guest Mode (No Login)
+                        Explore in Guest Mode
                       </Button>
                     </Link>
 
                     <Link
-                      href="/topics"
+                      href="/try/kerala-jan-2026"
                       className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#A54B22] hover:underline"
                     >
-                      Explore Topics →
+                      Quick Sample →
                     </Link>
                   </div>
 

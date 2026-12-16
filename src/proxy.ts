@@ -72,6 +72,25 @@ export async function proxy(request: NextRequest) {
     .getAll()
     .some((c) => c.name.startsWith("sb-"));
 
+  // Guest Mode: allow unauthenticated visitors to explore the main Student Panel (/dashboard)
+  // with paid modules and premium tools locked until purchase.
+  const isGuestDashboardRequest =
+    pathname === "/dashboard" &&
+    (request.nextUrl.searchParams.get("guest") === "1" ||
+      request.cookies.get("mgk_guest_mode")?.value === "1");
+
+  if (!hasSupabaseCookie && isGuestDashboardRequest) {
+    const res = NextResponse.next();
+    if (request.nextUrl.searchParams.get("guest") === "1") {
+      res.cookies.set("mgk_guest_mode", "1", {
+        path: "/",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 24 * 7,
+      });
+    }
+    return res;
+  }
+
   // Fast-path for anonymous visitors with no session cookie: 0ms, zero network round-trips
   if (!hasSupabaseCookie) {
     if (isProtected) {

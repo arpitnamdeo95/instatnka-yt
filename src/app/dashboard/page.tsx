@@ -847,8 +847,40 @@ export default function DashboardPage() {
               {/* TAB 1: STUDIO OVERVIEW */}
               {activeTab === "overview" && (
                 <div className="space-y-6 animate-fade-slide-up">
-                  {/* 3-DAY FREE TRIAL BANNER (AUTO-REMOVED ONCE PREMIUM PURCHASED) */}
-                  {!hasPurchased && (
+                  {/* GUEST MODE BANNER OR 3-DAY FREE TRIAL BANNER */}
+                  {!hasPurchased && !user && !profile ? (
+                    <div className="rounded-[24px] p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 border border-[#14382C]/15 bg-[#ECE4D0] dark:bg-[#142620] text-[#14382C] dark:text-[#F6F0E3]">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <span className="h-10 w-10 rounded-2xl bg-[#14382C] text-[#E6A63A] flex items-center justify-center shrink-0">
+                          <Sparkles className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm">
+                            Guest Mode — Exploring microGK Student Panel
+                          </p>
+                          <p className="text-xs opacity-80">
+                            Explore the dashboard &amp; free sample preview. Locked modules, flashcards, mock tests &amp; analysis unlock as soon as you buy a course.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Link
+                          href="/login"
+                          className="inline-flex items-center justify-center rounded-full border border-[#14382C]/25 px-4 py-2 text-xs font-bold text-[#14382C] dark:text-[#F6F0E3] hover:bg-white/60 transition-colors"
+                        >
+                          Sign In
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setCheckoutOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#14382C] hover:bg-[#A54B22] text-[#F6F0E3] px-5 py-2.5 text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Crown className="h-3.5 w-3.5 text-[#E6A63A] fill-[#E6A63A]" />
+                          Buy Course — ₹{course.priceInr}
+                        </button>
+                      </div>
+                    </div>
+                  ) : !hasPurchased ? (
                     <div
                       className={`rounded-[24px] p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 border ${
                         trial.expired
@@ -876,8 +908,8 @@ export default function DashboardPage() {
                           </p>
                           <p className="text-xs opacity-80">
                             {trial.expired
-                              ? "Upgrade to Premium now to unlock all 2026 HD lessons, mobile Slide E-Books, and 1 full year of access."
-                              : "Enjoy exploring InstantKA! Buy Premium once to unlock every locked lesson, Slide E-Book, VIP Profile badge & GST Invoice."}
+                              ? "Upgrade to Premium now to unlock all 9:16 Micro E-Books, Slide E-Books, Flashcards, and 1 full year of access."
+                              : "Enjoy exploring microGK! Buy Premium once to unlock every locked module, Slide E-Book, Flashcard deck & GST Invoice."}
                           </p>
                         </div>
                       </div>
@@ -890,7 +922,7 @@ export default function DashboardPage() {
                         Buy Premium — ₹{course.priceInr}
                       </button>
                     </div>
-                  )}
+                  ) : null}
 
                   {/* CINEMATIC 3D WELCOME & UP-NEXT SPRINT HERO */}
                   <DashboardHeroBanner
