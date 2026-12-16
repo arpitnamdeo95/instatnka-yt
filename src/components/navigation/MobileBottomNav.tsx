@@ -57,7 +57,7 @@ export function MobileBottomNav() {
               key={item.href}
               href={item.href}
               className={`flex flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 rounded-xl transition-colors ${active
-                ? "text-[#2563EB] font-semibold"
+                ? "text-[#A54B22] font-semibold"
                 : "text-slate-500 hover:text-[#181A1F] dark:hover:text-white"
                 }`}
             >

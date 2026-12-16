@@ -81,7 +81,7 @@ export function RadarMastery3D({ axes }: RadarMastery3DProps) {
           <defs>
             <radialGradient id="cobaltPlasma" cx="50%" cy="50%" r="55%">
               <stop offset="0%" stopColor="#0052FF" stopOpacity="0.95" />
-              <stop offset="52%" stopColor="#2563EB" stopOpacity="0.62" />
+              <stop offset="52%" stopColor="#A54B22" stopOpacity="0.62" />
               <stop offset="85%" stopColor="#60A5FA" stopOpacity="0.22" />
               <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.06" />
             </radialGradient>
@@ -135,7 +135,7 @@ export function RadarMastery3D({ axes }: RadarMastery3DProps) {
           <polygon
             points={polygonPoints}
             fill="url(#cobaltPlasma)"
-            stroke="#1D4ED8"
+            stroke="#8C3E1B"
             strokeWidth="2"
             strokeLinejoin="round"
             filter="url(#blueGlow)"
@@ -156,7 +156,7 @@ export function RadarMastery3D({ axes }: RadarMastery3DProps) {
                   cx={pt.x}
                   cy={pt.y}
                   r={active ? 6.5 : 4}
-                  fill="#1D4ED8"
+                  fill="#8C3E1B"
                   stroke="#FFFFFF"
                   strokeWidth="2"
                   className="transition-all duration-150"
@@ -203,7 +203,7 @@ export function RadarMastery3D({ axes }: RadarMastery3DProps) {
           <div className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#181A1F] text-white px-3.5 py-1 text-[11px] font-semibold shadow-lg whitespace-nowrap flex items-center gap-1.5 z-20">
             <span className="h-2 w-2 rounded-full bg-blue-400" />
             <span>{axes[hoveredIdx].label}:</span>
-            <span className="text-[#C9F269] font-mono">{axes[hoveredIdx].value}%</span>
+            <span className="text-[#E6A63A] font-mono">{axes[hoveredIdx].value}%</span>
             {axes[hoveredIdx].detail && (
               <span className="text-white/60">• {axes[hoveredIdx].detail}</span>
             )}

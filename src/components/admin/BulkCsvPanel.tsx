@@ -131,7 +131,7 @@ export function BulkCsvPanel({
     <div className="rounded-2xl border-2 border-violet-200 dark:border-violet-500/30 bg-white dark:bg-[#141026] p-4 sm:p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-[#141B5E] dark:text-white">
+          <h3 className="text-sm font-bold text-[#14382C] dark:text-white">
             {title || (mode === "flashcards" ? "Bulk CSV Upload (Flashcards)" : "Bulk CSV Upload (Any MCQ Format)")}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">

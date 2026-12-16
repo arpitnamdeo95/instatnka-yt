@@ -46,7 +46,7 @@ function HighlightedBullet({ text }: { text: string }) {
       {parts.map((part, i) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
-            <strong key={i} className="font-bold text-[#2563EB] dark:text-blue-400">
+            <strong key={i} className="font-bold text-[#A54B22] dark:text-blue-400">
               {part.slice(2, -2)}
             </strong>
           );
@@ -282,11 +282,11 @@ export function MicroPackPlayer({
   return (
     <div className="w-full space-y-5">
       {/* TOP COMPACT PACK HEADER */}
-      <header className="rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] text-white p-4 sm:p-6 shadow-md">
+      <header className="rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#14382C] via-[#1B4A3A] to-[#A54B22] text-white p-4 sm:p-6 shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#C9F269] text-[#141B5E] px-2.5 py-0.5 text-[11px] font-extrabold">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-[11px] font-extrabold">
                 {pack.subject}
               </span>
               <span className="text-[11px] sm:text-xs font-medium text-blue-100/90 truncate">
@@ -299,7 +299,7 @@ export function MicroPackPlayer({
           </div>
 
           <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-2 text-left sm:text-right shrink-0">
-            <p className="text-xs font-extrabold text-[#C9F269]">
+            <p className="text-xs font-extrabold text-[#E6A63A]">
               9:16 Mobile E-Book · ~{pack.estimatedMinutes}m
             </p>
             <p className="text-[11px] text-blue-100/85 font-medium">
@@ -310,7 +310,7 @@ export function MicroPackPlayer({
       </header>
 
       {/* 4-STEP SIMPLE NAVIGATION BAR */}
-      <nav className="rounded-[20px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-1.5 sm:p-2 shadow-xs">
+      <nav className="rounded-[20px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-1.5 sm:p-2 shadow-xs">
         <div className="grid grid-cols-4 gap-1 sm:gap-2">
           {STEPS.map((s) => {
             const Icon = s.icon;
@@ -322,13 +322,13 @@ export function MicroPackPlayer({
                 onClick={() => setStep(s.id)}
                 className={`rounded-xl px-2 py-2.5 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                   active
-                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-sm"
+                    ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-sm"
                     : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
                 }`}
               >
                 <span
                   className={`inline-flex items-center gap-1 text-[10px] font-bold leading-none ${
-                    active ? "text-[#C9F269]" : "text-slate-400 dark:text-slate-500"
+                    active ? "text-[#E6A63A]" : "text-slate-400 dark:text-slate-500"
                   }`}
                 >
                   <Icon className="h-3 w-3" />
@@ -353,12 +353,12 @@ export function MicroPackPlayer({
               if (diff < -45 && slideIdx > 0) goToSlide(slideIdx - 1);
               setTouchStartX(null);
             }}
-            className="w-full max-w-[430px] sm:aspect-[9/16] min-h-[600px] rounded-[30px] bg-white dark:bg-[#121A2B] border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_-15px_rgba(20,27,94,0.18)] p-5 sm:p-6 flex flex-col justify-between gap-4 select-none"
+            className="w-full max-w-[430px] sm:aspect-[9/16] min-h-[600px] rounded-[30px] bg-white dark:bg-[#142620] border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_-15px_rgba(20,27,94,0.18)] p-5 sm:p-6 flex flex-col justify-between gap-4 select-none"
           >
             {/* Top E-Book Page Bar */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-blue-300 px-3 py-1 text-[11px] font-extrabold">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/10 text-[#A54B22] dark:text-blue-300 px-3 py-1 text-[11px] font-extrabold">
                   <BookOpen className="h-3.5 w-3.5" />
                   Page {slideIdx + 1} of {pack.slides.length}
                 </span>
@@ -368,8 +368,8 @@ export function MicroPackPlayer({
                   onClick={toggleSlideAudio}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                     isSpeaking
-                      ? "bg-[#2563EB] text-white"
-                      : "bg-slate-100 dark:bg-white/10 text-[#141B5E] dark:text-slate-200 hover:bg-[#141B5E] hover:text-white"
+                      ? "bg-[#A54B22] text-white"
+                      : "bg-slate-100 dark:bg-white/10 text-[#14382C] dark:text-slate-200 hover:bg-[#14382C] hover:text-white"
                   }`}
                 >
                   {isSpeaking ? (
@@ -386,7 +386,7 @@ export function MicroPackPlayer({
 
               <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB] transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-[#14382C] to-[#A54B22] transition-all duration-300"
                   style={{
                     width: `${Math.round(((slideIdx + 1) / Math.max(1, pack.slides.length)) * 100)}%`,
                   }}
@@ -409,8 +409,8 @@ export function MicroPackPlayer({
               )}
 
               {currentSlide.visualType === "concept-card" && currentSlide.visualCaption && (
-                <div className="rounded-2xl bg-gradient-to-r from-[#141B5E] to-[#2563EB] px-4 py-3 text-white flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold tracking-wide text-[#C9F269]">
+                <div className="rounded-2xl bg-gradient-to-r from-[#14382C] to-[#A54B22] px-4 py-3 text-white flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold tracking-wide text-[#E6A63A]">
                     KEY TIMELINE
                   </span>
                   <span className="text-xs font-bold text-white/95 text-right">
@@ -420,7 +420,7 @@ export function MicroPackPlayer({
               )}
 
               <div className="space-y-3">
-                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#141B5E] dark:text-white leading-snug">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#14382C] dark:text-white leading-snug">
                   {currentSlide.heading}
                 </h2>
 
@@ -430,7 +430,7 @@ export function MicroPackPlayer({
                       key={i}
                       className="flex items-start gap-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] px-3.5 py-2.5 border border-black/[0.04] dark:border-white/[0.06]"
                     >
-                      <span className="mt-2 h-2 w-2 rounded-full bg-[#2563EB] shrink-0" />
+                      <span className="mt-2 h-2 w-2 rounded-full bg-[#A54B22] shrink-0" />
                       <HighlightedBullet text={b} />
                     </li>
                   ))}
@@ -452,7 +452,7 @@ export function MicroPackPlayer({
                       width: i === slideIdx ? 22 : 8,
                       backgroundColor:
                         i === slideIdx
-                          ? "#2563EB"
+                          ? "#A54B22"
                           : readSlides.has(s.id)
                           ? "#10B981"
                           : "rgba(148,163,184,0.35)",
@@ -466,7 +466,7 @@ export function MicroPackPlayer({
                   type="button"
                   disabled={slideIdx === 0}
                   onClick={() => goToSlide(slideIdx - 1)}
-                  className="h-11 rounded-2xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 disabled:opacity-35 text-sm font-bold text-[#141B5E] dark:text-white inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-11 rounded-2xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 disabled:opacity-35 text-sm font-bold text-[#14382C] dark:text-white inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" /> Previous
                 </button>
@@ -475,7 +475,7 @@ export function MicroPackPlayer({
                   <button
                     type="button"
                     onClick={() => goToSlide(slideIdx + 1)}
-                    className="h-11 rounded-2xl bg-[#141B5E] hover:bg-[#2563EB] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                    className="h-11 rounded-2xl bg-[#14382C] hover:bg-[#A54B22] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                   >
                     Next Page <ChevronRight className="h-4 w-4" />
                   </button>
@@ -486,7 +486,7 @@ export function MicroPackPlayer({
                       stopAllAudio();
                       setStep("flashcards");
                     }}
-                    className="h-11 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                    className="h-11 rounded-2xl bg-[#A54B22] hover:bg-[#8C3E1B] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                   >
                     Flashcards <ArrowRight className="h-4 w-4" />
                   </button>
@@ -500,7 +500,7 @@ export function MicroPackPlayer({
       {/* ══════════════════ STEP 2: FLASHCARDS ══════════════════ */}
       {step === "flashcards" && (
         <div className="mx-auto max-w-[460px] space-y-4">
-          <div className="min-h-[460px] rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-6">
+          <div className="min-h-[460px] rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-6">
             {activeCard ? (
               <>
                 <div className="space-y-4">
@@ -509,7 +509,7 @@ export function MicroPackPlayer({
                       <span className="inline-flex items-center gap-2">
                         Card {cardDisplayNumber} of {pack.flashcards.length}
                         {activeCard.tag && (
-                          <span className="px-2 py-0.5 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-blue-300 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-blue-600/10 text-[#A54B22] dark:text-blue-300 text-[10px] font-bold">
                             {activeCard.tag}
                           </span>
                         )}
@@ -518,7 +518,7 @@ export function MicroPackPlayer({
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB] transition-all duration-300"
+                        className="h-full rounded-full bg-gradient-to-r from-[#14382C] to-[#A54B22] transition-all duration-300"
                         style={{
                           width: `${Math.max(
                             6,
@@ -529,7 +529,7 @@ export function MicroPackPlayer({
                     </div>
                   </div>
 
-                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#141B5E] dark:text-white leading-snug pt-2">
+                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#14382C] dark:text-white leading-snug pt-2">
                     {activeCard.question}
                   </h2>
 
@@ -578,7 +578,7 @@ export function MicroPackPlayer({
                     <button
                       type="button"
                       onClick={() => setAnswerRevealed(true)}
-                      className="w-full h-12 rounded-2xl bg-[#141B5E] hover:bg-[#2563EB] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer"
+                      className="w-full h-12 rounded-2xl bg-[#14382C] hover:bg-[#A54B22] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer"
                     >
                       Tap to Show Answer
                     </button>
@@ -607,7 +607,7 @@ export function MicroPackPlayer({
                 <span className="mx-auto h-14 w-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
                   <CheckCircle2 className="h-8 w-8" />
                 </span>
-                <h3 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white">
+                <h3 className="font-serif text-2xl font-bold text-[#14382C] dark:text-white">
                   All Flashcards Complete!
                 </h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -624,7 +624,7 @@ export function MicroPackPlayer({
                   <button
                     type="button"
                     onClick={() => setStep("quiz")}
-                    className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#A54B22] hover:bg-[#8C3E1B] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     Start Quiz <ArrowRight className="h-4 w-4" />
                   </button>
@@ -640,7 +640,7 @@ export function MicroPackPlayer({
             <button
               type="button"
               onClick={() => setStep("quiz")}
-              className="text-[#2563EB] dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-[#A54B22] dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               Skip to Quiz <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -650,19 +650,19 @@ export function MicroPackPlayer({
 
       {/* ══════════════════ STEP 3: QUIZ ══════════════════ */}
       {step === "quiz" && currentQuiz && (
-        <div className="mx-auto max-w-[600px] rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-8 shadow-sm space-y-5">
+        <div className="mx-auto max-w-[600px] rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-8 shadow-sm space-y-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500">
               <span>
                 Question {quizIdx + 1} of {pack.quiz.length}
               </span>
-              <span className="px-3 py-1 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-[#C9F269] font-bold">
+              <span className="px-3 py-1 rounded-full bg-blue-600/10 text-[#A54B22] dark:text-[#E6A63A] font-bold">
                 Score: {quizScore} / {pack.quiz.length}
               </span>
             </div>
             <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB] transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#14382C] to-[#A54B22] transition-all duration-300"
                 style={{
                   width: `${Math.round(((quizIdx + 1) / Math.max(1, pack.quiz.length)) * 100)}%`,
                 }}
@@ -670,7 +670,7 @@ export function MicroPackPlayer({
             </div>
           </div>
 
-          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#141B5E] dark:text-white leading-snug">
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#14382C] dark:text-white leading-snug">
             {currentQuiz.question}
           </h2>
 
@@ -680,7 +680,7 @@ export function MicroPackPlayer({
               const isCorrect = i === currentQuiz.correctIndex;
               const letter = String.fromCharCode(65 + i);
               let cls =
-                "bg-slate-50 dark:bg-white/[0.03] border-slate-200 dark:border-white/15 hover:border-[#2563EB] text-slate-800 dark:text-white";
+                "bg-slate-50 dark:bg-white/[0.03] border-slate-200 dark:border-white/15 hover:border-[#A54B22] text-slate-800 dark:text-white";
               if (quizSelected !== null) {
                 if (isCorrect) {
                   cls =
@@ -721,14 +721,14 @@ export function MicroPackPlayer({
           {quizSelected !== null && (
             <div className="space-y-4 pt-1">
               {currentQuiz.explanation && (
-                <div className="rounded-2xl bg-blue-50 dark:bg-blue-500/10 border-l-[3px] border-[#2563EB] p-4 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                <div className="rounded-2xl bg-blue-50 dark:bg-blue-500/10 border-l-[3px] border-[#A54B22] p-4 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                   {currentQuiz.explanation}
                 </div>
               )}
               <button
                 type="button"
                 onClick={handleNextQuiz}
-                className="w-full h-12 rounded-2xl bg-[#141B5E] hover:bg-[#2563EB] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full h-12 rounded-2xl bg-[#14382C] hover:bg-[#A54B22] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 {quizIdx < pack.quiz.length - 1 ? "Next Question" : "See Strong & Weak Analysis"}
                 <ArrowRight className="h-4 w-4" />
@@ -742,20 +742,20 @@ export function MicroPackPlayer({
       {step === "analysis" && (
         <div className="mx-auto max-w-4xl space-y-5">
           {/* Summary KPI Banner */}
-          <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-7 shadow-sm space-y-5">
+          <div className="rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-7 shadow-sm space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2563EB]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#A54B22]">
                   <Sparkles className="h-3.5 w-3.5" /> Performance Analysis
                 </span>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white mt-1">
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#14382C] dark:text-white mt-1">
                   Your Strong &amp; Weak Areas
                 </h2>
               </div>
               {nextPack && (
                 <Link
                   href={`/packs/${nextPack.slug}`}
-                  className="h-11 px-5 rounded-xl bg-[#141B5E] hover:bg-[#2563EB] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors"
+                  className="h-11 px-5 rounded-xl bg-[#14382C] hover:bg-[#A54B22] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors"
                 >
                   Next Pack <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -765,9 +765,9 @@ export function MicroPackPlayer({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 p-4 space-y-1">
                 <p className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-                  <BookOpen className="h-3.5 w-3.5 text-[#2563EB]" /> E-Book
+                  <BookOpen className="h-3.5 w-3.5 text-[#A54B22]" /> E-Book
                 </p>
-                <p className="text-2xl font-black text-[#141B5E] dark:text-white">
+                <p className="text-2xl font-black text-[#14382C] dark:text-white">
                   {readSlides.size}/{pack.slides.length}
                 </p>
                 <p className="text-[11px] text-slate-500">pages read</p>
@@ -777,7 +777,7 @@ export function MicroPackPlayer({
                 <p className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
                   <Layers className="h-3.5 w-3.5 text-emerald-500" /> Flashcards
                 </p>
-                <p className="text-2xl font-black text-[#141B5E] dark:text-white">
+                <p className="text-2xl font-black text-[#14382C] dark:text-white">
                   {rememberedIds.size}/{pack.flashcards.length}
                 </p>
                 <p className="text-[11px] text-slate-500">mastered</p>
@@ -787,7 +787,7 @@ export function MicroPackPlayer({
                 <p className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
                   <HelpCircle className="h-3.5 w-3.5 text-violet-500" /> Quiz Score
                 </p>
-                <p className="text-2xl font-black text-[#141B5E] dark:text-white">
+                <p className="text-2xl font-black text-[#14382C] dark:text-white">
                   {quizScore}/{pack.quiz.length}
                 </p>
                 <p className="text-[11px] text-slate-500">{quizAccuracyPct}% accuracy</p>
@@ -797,7 +797,7 @@ export function MicroPackPlayer({
                 <p className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
                   <TrendingUp className="h-3.5 w-3.5 text-amber-500" /> Weak Items
                 </p>
-                <p className="text-2xl font-black text-[#141B5E] dark:text-white">
+                <p className="text-2xl font-black text-[#14382C] dark:text-white">
                   {weakCards.length + weakQuizItems.length}
                 </p>
                 <p className="text-[11px] text-slate-500">to revise again</p>
@@ -808,7 +808,7 @@ export function MicroPackPlayer({
           {/* 2-Column Strong vs Weak Areas Breakdown */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* STRONG AREAS */}
-            <div className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-emerald-200 dark:border-emerald-500/25 p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="rounded-[26px] bg-white dark:bg-[#142620] border border-emerald-200 dark:border-emerald-500/25 p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="h-4 w-4" /> Strong Areas
@@ -853,7 +853,7 @@ export function MicroPackPlayer({
             </div>
 
             {/* WEAK AREAS */}
-            <div className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-rose-200 dark:border-rose-500/25 p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="rounded-[26px] bg-white dark:bg-[#142620] border border-rose-200 dark:border-rose-500/25 p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 text-sm font-extrabold text-rose-600 dark:text-rose-300">
                   <AlertTriangle className="h-4 w-4" /> Weak Areas to Revise
@@ -901,9 +901,9 @@ export function MicroPackPlayer({
             <button
               type="button"
               onClick={() => setStep("ebook")}
-              className="h-10 px-4 rounded-xl bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
             >
-              <BookOpen className="h-4 w-4 text-[#2563EB]" /> Re-read 9:16 E-Book
+              <BookOpen className="h-4 w-4 text-[#A54B22]" /> Re-read 9:16 E-Book
             </button>
             <button
               type="button"
@@ -911,7 +911,7 @@ export function MicroPackPlayer({
                 resetFlashcards();
                 setStep("flashcards");
               }}
-              className="h-10 px-4 rounded-xl bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
             >
               <RotateCcw className="h-4 w-4 text-emerald-600" /> Redo Flashcards
             </button>
@@ -921,13 +921,13 @@ export function MicroPackPlayer({
                 resetQuiz();
                 setStep("quiz");
               }}
-              className="h-10 px-4 rounded-xl bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
             >
               <HelpCircle className="h-4 w-4 text-violet-600" /> Retake Quiz
             </button>
             <Link
               href="/packs"
-              className="ml-auto text-xs sm:text-sm font-bold text-[#2563EB] hover:underline"
+              className="ml-auto text-xs sm:text-sm font-bold text-[#A54B22] hover:underline"
             >
               Browse All Micro-Topic Packs →
             </Link>

@@ -164,9 +164,9 @@ export default function AdminBroadcastPage() {
         {loading ? (
           <p className="text-sm text-muted">Loading current banner...</p>
         ) : activeBanner ? (
-          <div className="rounded-2xl bg-gradient-to-r from-[#181A1F] via-[#1D2944] to-[#2563EB] p-5 text-white flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-2xl bg-gradient-to-r from-[#181A1F] via-[#1D2944] to-[#A54B22] p-5 text-white flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#C9F269] text-[#181A1F] px-2.5 py-0.5 text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E6A63A] text-[#181A1F] px-2.5 py-0.5 text-[10px] font-bold">
                 <Sparkles className="h-3 w-3" /> LIVE NOTICE
               </span>
               <p className="font-bold text-base">{activeBanner.title}</p>

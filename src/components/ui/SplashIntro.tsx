@@ -11,7 +11,6 @@ export function SplashIntro() {
   // Start visible only on initial load; immediately skip on ad-landing /try and /topics routes
   const [phase, setPhase] = useState<"hidden" | "enter" | "exit">("hidden");
   const isMicroGkRoute =
-    pathname === "/" ||
     pathname?.startsWith("/try") ||
     pathname?.startsWith("/topics") ||
     pathname?.startsWith("/learn");
@@ -53,7 +52,7 @@ export function SplashIntro() {
   return (
     <div
       aria-label="InstantKA loading animation"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#090F24] via-[#141B5E] to-[#1D4ED8] transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#090F24] via-[#14382C] to-[#8C3E1B] transition-all duration-500 ease-out ${
         phase === "exit" ? "opacity-0 scale-105 pointer-events-none" : "opacity-100 scale-100"
       }`}
     >
@@ -83,9 +82,9 @@ export function SplashIntro() {
         <div className="relative animate-splash-logo">
           <div
             aria-hidden="true"
-            className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-[#FFC815]/40 via-[#38BDF8]/40 to-[#C9F269]/40 blur-2xl opacity-80"
+            className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-[#FFC815]/40 via-[#38BDF8]/40 to-[#E6A63A]/40 blur-2xl opacity-80"
           />
-          <div className="relative rounded-3xl bg-[#141B5E]/90 p-3 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div className="relative rounded-3xl bg-[#14382C]/90 p-3 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.45)] overflow-hidden">
             <BrandLogo variant="dark" className="h-14 sm:h-16 w-auto rounded-2xl" />
             <div
               aria-hidden="true"
@@ -95,7 +94,7 @@ export function SplashIntro() {
         </div>
 
         <div className="space-y-2 animate-splash-text">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-[#C9F269]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-[#E6A63A]">
             2026 Current Affairs • Crisp Mastery
           </span>
           <p className="text-sm sm:text-base text-white/80 font-medium">
@@ -105,7 +104,7 @@ export function SplashIntro() {
 
         {/* Sleek 2-Second Progress Beam */}
         <div className="w-52 sm:w-64 h-1.5 rounded-full bg-white/15 overflow-hidden">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#FFC815] via-[#C9F269] to-[#38BDF8] animate-splash-bar" />
+          <div className="h-full rounded-full bg-gradient-to-r from-[#FFC815] via-[#E6A63A] to-[#38BDF8] animate-splash-bar" />
         </div>
       </div>
 

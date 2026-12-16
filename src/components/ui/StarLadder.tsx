@@ -20,17 +20,17 @@ export function StarLadder({ completedCount, totalCount }: StarLadderProps) {
   ];
 
   return (
-    <div className="h-full rounded-[28px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#121A2B] p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-5">
+    <div className="h-full rounded-[28px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#142620] p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-5">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 px-3 py-1 text-xs font-bold">
             <Sparkles className="h-3.5 w-3.5" /> Interactive Star Ladder
           </span>
-          <span className="font-mono text-xs font-bold text-[#2563EB] dark:text-[#C9F269]">
+          <span className="font-mono text-xs font-bold text-[#A54B22] dark:text-[#E6A63A]">
             {pct}% Mastery
           </span>
         </div>
-        <h3 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white">
+        <h3 className="font-serif text-2xl font-bold text-[#14382C] dark:text-white">
           Drag Slider to Preview Your Mastery Climb
         </h3>
       </div>
@@ -44,7 +44,7 @@ export function StarLadder({ completedCount, totalCount }: StarLadderProps) {
           value={simulated}
           aria-label="Simulate completed lessons"
           onChange={(e) => setSimulated(Number(e.target.value))}
-          className="w-full accent-[#2563EB] cursor-pointer"
+          className="w-full accent-[#A54B22] cursor-pointer"
         />
         <div className="flex justify-between text-[11px] font-mono text-slate-400">
           <span>
@@ -62,8 +62,8 @@ export function StarLadder({ completedCount, totalCount }: StarLadderProps) {
               key={st.label}
               className={`rounded-2xl border p-3.5 text-center space-y-1.5 transition-all duration-300 ${
                 unlocked
-                  ? "border-amber-400/70 bg-gradient-to-b from-amber-50 to-white dark:from-amber-500/15 dark:to-[#0B101B] text-[#141B5E] dark:text-white shadow-sm -translate-y-0.5"
-                  : "border-black/[0.06] dark:border-white/[0.06] bg-[#F6F7FA] dark:bg-white/[0.03] text-slate-400 opacity-70"
+                  ? "border-amber-400/70 bg-gradient-to-b from-amber-50 to-white dark:from-amber-500/15 dark:to-[#0E1C17] text-[#14382C] dark:text-white shadow-sm -translate-y-0.5"
+                  : "border-black/[0.06] dark:border-white/[0.06] bg-[#ECE4D0] dark:bg-white/[0.03] text-slate-400 opacity-70"
               }`}
             >
               <Star

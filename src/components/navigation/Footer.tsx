@@ -11,7 +11,6 @@ export function Footer() {
   const pathname = usePathname();
   const { user } = useAuth();
   if (
-    pathname === "/" ||
     pathname.startsWith("/try") ||
     pathname.startsWith("/topics") ||
     pathname.startsWith("/learn") ||

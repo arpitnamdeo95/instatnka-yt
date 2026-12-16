@@ -55,7 +55,7 @@ export default function MockTestsPage() {
       <div className="mx-auto max-w-5xl space-y-6">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A54B22] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
           </Link>

@@ -131,8 +131,8 @@ function CourseOverviewInner() {
                   onClick={() => router.push(`/course?courseId=${c.id}`)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#141B5E] text-white border-transparent"
-                      : "bg-white text-forest border-forest/15 hover:border-[#2563EB]"
+                      ? "bg-[#14382C] text-white border-transparent"
+                      : "bg-white text-forest border-forest/15 hover:border-[#A54B22]"
                   }`}
                 >
                   {c.title} {c.owned ? "• Owned" : `• ₹${c.priceInr}`}
@@ -201,7 +201,7 @@ function CourseOverviewInner() {
               <button
                 type="button"
                 onClick={() => setCheckoutOpen(true)}
-                className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-[#C9F269] hover:bg-white text-[#141B5E] text-sm font-extrabold shadow-md transition-all cursor-pointer"
+                className="inline-flex items-center justify-center h-11 px-6 rounded-full bg-[#E6A63A] hover:bg-white text-[#14382C] text-sm font-extrabold shadow-md transition-all cursor-pointer"
               >
                 Unlock Full Course • ₹{course.priceInr}
               </button>

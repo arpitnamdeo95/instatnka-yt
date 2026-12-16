@@ -102,20 +102,20 @@ export function DashboardHeroBanner({
     <div
       className={`relative rounded-[32px] p-6 sm:p-8 text-white overflow-hidden ${
         hasPurchased
-          ? "bg-gradient-to-br from-[#0F172A] via-[#141B5E] to-[#1E3A8A] border-2 border-amber-400/50 shadow-[0_24px_60px_-18px_rgba(245,176,65,0.28)]"
-          : "bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#1E3A8A] border border-white/15 shadow-[0_24px_60px_-18px_rgba(20,27,94,0.48)]"
+          ? "bg-gradient-to-br from-[#0F172A] via-[#14382C] to-[#1B4A3A] border-2 border-amber-400/50 shadow-[0_24px_60px_-18px_rgba(245,176,65,0.28)]"
+          : "bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1B4A3A] border border-white/15 shadow-[0_24px_60px_-18px_rgba(20,27,94,0.48)]"
       }`}
     >
       {/* Ambient Animated Studio Glows */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full blur-[90px] animate-orb-slow ${
-          hasPurchased ? "bg-amber-400/25" : "bg-[#2563EB]/40"
+          hasPurchased ? "bg-amber-400/25" : "bg-[#A54B22]/40"
         }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-[#C9F269]/20 blur-[90px] animate-orb-reverse"
+        className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-[#E6A63A]/20 blur-[90px] animate-orb-reverse"
       />
       <div
         aria-hidden="true"
@@ -128,7 +128,7 @@ export function DashboardHeroBanner({
           <div className="flex flex-wrap items-center gap-2">
             {hasPurchased ? (
               <>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 text-[#141B5E] px-3.5 py-1 text-[11px] font-extrabold shadow-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 text-[#14382C] px-3.5 py-1 text-[11px] font-extrabold shadow-md">
                   <Crown className="h-3.5 w-3.5 fill-current" /> PREMIUM MEMBER
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-amber-300/35 px-3 py-1 text-[11px] font-semibold text-amber-200">
@@ -142,7 +142,7 @@ export function DashboardHeroBanner({
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-extrabold ${
                     trial.expired
                       ? "bg-rose-500 text-white"
-                      : "bg-[#C9F269] text-[#141B5E]"
+                      : "bg-[#E6A63A] text-[#14382C]"
                   }`}
                 >
                   <Timer className="h-3.5 w-3.5" />
@@ -155,7 +155,7 @@ export function DashboardHeroBanner({
                 <button
                   type="button"
                   onClick={onUnlockClick}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-white hover:to-white text-[#141B5E] px-3.5 py-1 text-[11px] font-extrabold shadow-md transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-white hover:to-white text-[#14382C] px-3.5 py-1 text-[11px] font-extrabold shadow-md transition-all cursor-pointer"
                 >
                   <Crown className="h-3.5 w-3.5" /> Buy Premium — ₹{priceInr}
                 </button>
@@ -180,7 +180,7 @@ export function DashboardHeroBanner({
                   cy="46"
                   r={radius}
                   fill="none"
-                  stroke={hasPurchased ? "#FBBF24" : "#C9F269"}
+                  stroke={hasPurchased ? "#FBBF24" : "#E6A63A"}
                   strokeWidth="7"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -194,7 +194,7 @@ export function DashboardHeroBanner({
                 </span>
                 <span
                   className={`text-[9px] uppercase tracking-wider mt-0.5 ${
-                    hasPurchased ? "text-amber-300" : "text-[#C9F269]"
+                    hasPurchased ? "text-amber-300" : "text-[#E6A63A]"
                   }`}
                 >
                   Done
@@ -226,7 +226,7 @@ export function DashboardHeroBanner({
           {/* Interactive Target Exam Focus Bar */}
           <div className="pt-1 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-white/65 mr-1">
-              <Target className="h-3.5 w-3.5 text-[#C9F269]" /> Exam Focus:
+              <Target className="h-3.5 w-3.5 text-[#E6A63A]" /> Exam Focus:
             </span>
             {EXAM_TARGETS.map((ex) => {
               const active = ex.id === examId;
@@ -237,7 +237,7 @@ export function DashboardHeroBanner({
                   onClick={() => selectExam(ex.id)}
                   className={`rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
                     active
-                      ? "bg-white text-[#141B5E] shadow-sm"
+                      ? "bg-white text-[#14382C] shadow-sm"
                       : "bg-white/10 text-white/75 hover:bg-white/20"
                   }`}
                 >
@@ -245,7 +245,7 @@ export function DashboardHeroBanner({
                 </button>
               );
             })}
-            <span className="text-[11px] font-mono text-[#C9F269] ml-1">
+            <span className="text-[11px] font-mono text-[#E6A63A] ml-1">
               • ~{activeExam.daysDefault}d revision window
             </span>
           </div>
@@ -260,7 +260,7 @@ export function DashboardHeroBanner({
             {resumePart ? (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269]/20 text-[#C9F269] border border-[#C9F269]/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A]/20 text-[#E6A63A] border border-[#E6A63A]/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                     {progressPct === 100 ? (
                       <>
                         <CheckCircle2 className="h-3 w-3" /> Quick Rewatch
@@ -273,12 +273,12 @@ export function DashboardHeroBanner({
                   </span>
                   <div className="flex items-center gap-2 text-[11px] font-mono text-white/80">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-[#C9F269]" />
+                      <Clock className="h-3 w-3 text-[#E6A63A]" />
                       {Math.max(1, Math.round(resumePart.durationSeconds / 60))}m
                     </span>
                     <span>•</span>
                     <span className="inline-flex items-center gap-1">
-                      <BookOpen className="h-3 w-3 text-[#C9F269]" />
+                      <BookOpen className="h-3 w-3 text-[#E6A63A]" />
                       {resumePart.ebookPagesCount} slides
                     </span>
                   </div>
@@ -295,7 +295,7 @@ export function DashboardHeroBanner({
                     </div>
                     <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#C9F269] transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#E6A63A] transition-all duration-500"
                         style={{ width: `${Math.max(6, resumeWatchedPct)}%` }}
                       />
                     </div>
@@ -311,8 +311,8 @@ export function DashboardHeroBanner({
                           size="md"
                           className={`w-full border-none font-bold ${
                             hasPurchased
-                              ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] hover:from-white hover:to-white"
-                              : "bg-[#C9F269] text-[#141B5E] hover:bg-white"
+                              ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-[#14382C] hover:from-white hover:to-white"
+                              : "bg-[#E6A63A] text-[#14382C] hover:bg-white"
                           }`}
                         >
                           <Play className="h-4 w-4 fill-current" />
@@ -327,7 +327,7 @@ export function DashboardHeroBanner({
                         variant="secondary"
                         size="md"
                         onClick={onUnlockClick}
-                        className="w-full bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E] hover:from-white hover:to-white border-none font-bold"
+                        className="w-full bg-gradient-to-r from-amber-300 to-yellow-400 text-[#14382C] hover:from-white hover:to-white border-none font-bold"
                       >
                         <Crown className="h-4 w-4" />
                         Buy Premium — ₹{priceInr}
@@ -348,7 +348,7 @@ export function DashboardHeroBanner({
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="bg-[#C9F269] text-[#141B5E] border-none"
+                    className="bg-[#E6A63A] text-[#14382C] border-none"
                   >
                     Open Course Player <ArrowRight className="h-3.5 w-3.5" />
                   </Button>

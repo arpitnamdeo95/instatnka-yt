@@ -31,8 +31,8 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
 
   const isRefunded = input.status === "refunded";
   const statusLabel = isRefunded ? "REFUNDED" : "PAID IN FULL";
-  const statusBg = isRefunded ? "#FEE2E2" : "#C9F269";
-  const statusColor = isRefunded ? "#991B1B" : "#141B5E";
+  const statusBg = isRefunded ? "#FEE2E2" : "#E6A63A";
+  const statusColor = isRefunded ? "#991B1B" : "#14382C";
 
   const logoUrl = `${brandConfig.domain}/brand/logo-dark.png`;
 
@@ -48,7 +48,7 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.12), transparent 40%),
                   radial-gradient(circle at 88% 90%, rgba(255, 200, 21, 0.14), transparent 42%),
-                  #F2F3F7;
+                  #F6F0E3;
       color: #181A1F;
       min-height: 100vh;
       padding: 28px 16px 48px;
@@ -88,7 +88,7 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #2563EB, #141B5E);
+      background: linear-gradient(135deg, #A54B22, #14382C);
       color: #FFFFFF;
       box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.55);
     }
@@ -116,7 +116,7 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
     }
     .hero {
       position: relative;
-      background: linear-gradient(135deg, #141B5E 0%, #1B2A7A 52%, #2563EB 100%);
+      background: linear-gradient(135deg, #14382C 0%, #1B2A7A 52%, #A54B22 100%);
       color: #FFFFFF;
       padding: 34px 36px;
       overflow: hidden;
@@ -230,13 +230,13 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #2563EB;
+      color: #A54B22;
       margin-bottom: 6px;
     }
     .party-name {
       font-size: 16px;
       font-weight: 800;
-      color: #141B5E;
+      color: #14382C;
       margin-bottom: 6px;
     }
     .party-line {
@@ -275,7 +275,7 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
     }
     tbody tr:last-child td { border-bottom: none; }
     .right { text-align: right; }
-    .course-title { font-weight: 700; color: #141B5E; font-size: 15px; }
+    .course-title { font-weight: 700; color: #14382C; font-size: 15px; }
     .course-sub { font-size: 12px; color: #64748B; margin-top: 3px; }
     .bottom-grid {
       display: grid;
@@ -292,7 +292,7 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
     .seal-title {
       font-size: 12px;
       font-weight: 800;
-      color: #141B5E;
+      color: #14382C;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -311,7 +311,7 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
       line-height: 1.5;
     }
     .totals-card {
-      background: linear-gradient(145deg, #141B5E, #1E293B);
+      background: linear-gradient(145deg, #14382C, #1E293B);
       color: #FFFFFF;
       border-radius: 20px;
       padding: 20px 22px;
@@ -335,7 +335,7 @@ export function buildGstInvoiceHtml(input: InvoiceInput): string {
       align-items: baseline;
       font-size: 18px;
       font-weight: 800;
-      color: #C9F269;
+      color: #E6A63A;
     }
     .footer-note {
       margin-top: 26px;

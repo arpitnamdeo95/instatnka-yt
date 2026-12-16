@@ -141,7 +141,7 @@ export default function AdminLeadsPage() {
     <div className="space-y-6 max-w-7xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14382C] dark:text-white">
             Interested Leads &amp; Checkout Recovery
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -185,7 +185,7 @@ export default function AdminLeadsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="p-4">
           <p className="text-xs text-slate-500">Total Leads</p>
-          <p className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1">
+          <p className="font-serif text-2xl font-bold text-[#14382C] dark:text-white mt-1">
             {leads.length}
           </p>
         </Card>
@@ -210,7 +210,7 @@ export default function AdminLeadsPage() {
         <div className="flex items-start gap-2.5">
           <Tag className="h-4 w-4 text-violet-600 dark:text-violet-300 shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-bold text-[#141B5E] dark:text-white">
+            <p className="text-xs font-bold text-[#14382C] dark:text-white">
               Optional: Add a Discount Code to Your Reminder Emails &amp; WhatsApp Messages
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -223,7 +223,7 @@ export default function AdminLeadsPage() {
           value={offerCoupon}
           onChange={(e) => setOfferCoupon(e.target.value.replace(/\s+/g, "").toUpperCase())}
           placeholder="Example: SAVE50"
-          className="h-10 w-full sm:w-44 px-3.5 rounded-xl border border-violet-300 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-mono font-bold text-[#141B5E] dark:text-white uppercase shrink-0"
+          className="h-10 w-full sm:w-44 px-3.5 rounded-xl border border-violet-300 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-mono font-bold text-[#14382C] dark:text-white uppercase shrink-0"
         />
       </Card>
 
@@ -304,10 +304,10 @@ export default function AdminLeadsPage() {
                       className="hover:bg-[#FAF9FE] dark:hover:bg-white/[0.02] transition-colors"
                     >
                       <td className="px-5 py-4">
-                        <p className="font-bold text-[#141B5E] dark:text-white">{l.name}</p>
+                        <p className="font-bold text-[#14382C] dark:text-white">{l.name}</p>
                         <p className="text-xs text-slate-500">{l.email}</p>
                       </td>
-                      <td className="px-5 py-4 font-mono text-xs text-[#141B5E] dark:text-slate-300">
+                      <td className="px-5 py-4 font-mono text-xs text-[#14382C] dark:text-slate-300">
                         {l.phone}
                       </td>
                       <td className="px-5 py-4 text-xs text-slate-500">
@@ -358,7 +358,7 @@ export default function AdminLeadsPage() {
                           <select
                             value={l.status}
                             onChange={(e) => updateStatus(l.id, e.target.value)}
-                            className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0E0B1A] px-2 py-1 text-xs font-bold text-[#141B5E] dark:text-white"
+                            className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0E0B1A] px-2 py-1 text-xs font-bold text-[#14382C] dark:text-white"
                           >
                             <option value="initiated">Unpaid</option>
                             <option value="follow_up">Reminded</option>

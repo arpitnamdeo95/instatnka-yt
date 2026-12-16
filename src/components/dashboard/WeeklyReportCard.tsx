@@ -39,15 +39,15 @@ export function WeeklyReportCard({
   return (
     <Tilt3DCard
       maxTilt={4}
-      className="rounded-[30px] bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#2563EB] text-white p-6 sm:p-8 shadow-[0_24px_60px_-16px_rgba(20,27,94,0.48)] border border-white/15 space-y-6"
+      className="rounded-[30px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#A54B22] text-white p-6 sm:p-8 shadow-[0_24px_60px_-16px_rgba(20,27,94,0.48)] border border-white/15 space-y-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold ${
               hasPurchased
-                ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-[#141B5E]"
-                : "bg-[#C9F269] text-[#141B5E]"
+                ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-[#14382C]"
+                : "bg-[#E6A63A] text-[#14382C]"
             }`}
           >
             {hasPurchased ? (
@@ -67,7 +67,7 @@ export function WeeklyReportCard({
         </div>
 
         <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-center">
-          <p className="font-mono text-2xl font-extrabold text-[#C9F269] leading-none">
+          <p className="font-mono text-2xl font-extrabold text-[#E6A63A] leading-none">
             {progressPct}%
           </p>
           <p className="text-[10px] uppercase tracking-wider text-white/75 mt-1">
@@ -79,7 +79,7 @@ export function WeeklyReportCard({
       {/* 4 Crisp Report Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-2xl bg-white/[0.08] border border-white/10 p-3.5 space-y-1">
-          <Trophy className="h-4 w-4 text-[#C9F269]" />
+          <Trophy className="h-4 w-4 text-[#E6A63A]" />
           <p className="font-mono text-xl font-bold">
             {completedCount}/{totalParts}
           </p>
@@ -114,7 +114,7 @@ export function WeeklyReportCard({
             href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-4 py-2 text-xs font-extrabold hover:bg-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-4 py-2 text-xs font-extrabold hover:bg-white transition-colors"
           >
             <Share2 className="h-3.5 w-3.5" /> Share on WhatsApp
           </a>
@@ -123,7 +123,7 @@ export function WeeklyReportCard({
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#C9F269]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#E6A63A]" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copied!" : "Copy Summary"}
           </button>
           <button

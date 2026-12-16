@@ -308,7 +308,7 @@ export default function AdminCoursePage() {
     <div className="space-y-6 max-w-6xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14382C] dark:text-white">
             Course, Videos &amp; Multi-Format Content
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -348,7 +348,7 @@ export default function AdminCoursePage() {
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
                   active
                     ? "bg-[#6D28D9] text-white border-transparent shadow-sm"
-                    : "bg-white dark:bg-[#161229] text-[#141B5E] dark:text-slate-200 border-black/10 dark:border-white/10 hover:border-violet-400"
+                    : "bg-white dark:bg-[#161229] text-[#14382C] dark:text-slate-200 border-black/10 dark:border-white/10 hover:border-violet-400"
                 }`}
               >
                 {c.title} • ₹{c.priceInr}
@@ -361,7 +361,7 @@ export default function AdminCoursePage() {
       {showNewCourse && (
         <Card className="p-6 border-2 border-violet-400/50 space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+            <h2 className="text-lg font-bold text-[#14382C] dark:text-white">
               Launch a New Paid Course
             </h2>
             <p className="text-xs text-slate-500">
@@ -823,7 +823,7 @@ export default function AdminCoursePage() {
                               <Link
                                 href={`/course/${pt.id}`}
                                 target="_blank"
-                                className="inline-flex items-center gap-1 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-500/10 px-2.5 py-1.5 text-xs font-bold text-[#2563EB] hover:bg-blue-100 transition-colors"
+                                className="inline-flex items-center gap-1 rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-500/10 px-2.5 py-1.5 text-xs font-bold text-[#A54B22] hover:bg-blue-100 transition-colors"
                               >
                                 <Eye className="h-3.5 w-3.5" /> Preview
                               </Link>

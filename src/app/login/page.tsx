@@ -239,7 +239,7 @@ function LoginFormInner() {
         type="button"
         variant="outline"
         size="lg"
-        className="w-full bg-white dark:bg-[#151E32] text-[#181A1F] dark:text-white hover:bg-[#181A1F] hover:text-white dark:hover:bg-[#2563EB] border-black/15 dark:border-white/15"
+        className="w-full bg-white dark:bg-[#142620] text-[#181A1F] dark:text-white hover:bg-[#181A1F] hover:text-white dark:hover:bg-[#A54B22] border-black/15 dark:border-white/15"
         onClick={handleGoogleLogin}
         isLoading={googleLoading}
       >
@@ -273,7 +273,7 @@ function LoginFormInner() {
       </div>
 
       {/* 3-Mode Switcher (High-Contrast in BOTH Light & Dark Mode) */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-sand dark:bg-[#0B101B] p-1 text-xs font-semibold">
+      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-sand dark:bg-[#0E1C17] p-1 text-xs font-semibold">
         {(
           [
             { id: "magic", label: "Magic Link" },
@@ -292,7 +292,7 @@ function LoginFormInner() {
                 setIsError(false);
               }}
               className={`rounded-lg py-2 transition-all cursor-pointer ${active
-                ? "bg-[#181A1F] dark:bg-[#2563EB] text-white shadow-xs"
+                ? "bg-[#181A1F] dark:bg-[#A54B22] text-white shadow-xs"
                 : "text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white"
                 }`}
             >
@@ -377,7 +377,7 @@ function LoginFormInner() {
           <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#181A1F] dark:text-white">
             Temporary Preview Login
           </span>
-          <span className="text-[10px] font-semibold text-[#2563EB]">Remove before launch</span>
+          <span className="text-[10px] font-semibold text-[#A54B22]">Remove before launch</span>
         </div>
         <div className="text-xs font-mono text-slate-700 dark:text-slate-200 space-y-0.5">
           <p>
@@ -410,7 +410,7 @@ function LoginFormInner() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/10 dark:border-white/10 text-xs">
-        <Link href="/forgot-access" className="font-semibold text-[#2563EB] hover:underline">
+        <Link href="/forgot-access" className="font-semibold text-[#A54B22] hover:underline">
           Forgot access? Resend link
         </Link>
         <a

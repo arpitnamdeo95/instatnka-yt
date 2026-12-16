@@ -182,7 +182,7 @@ function MockTestRunnerInner() {
         <Card className="p-8 max-w-md text-center space-y-4">
           <p className="font-serif text-xl text-forest">Mock test unavailable</p>
           <p className="text-sm text-muted">{loadError || "This mock test could not be loaded."}</p>
-          <Link href="/mock-tests" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:underline">
+          <Link href="/mock-tests" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A54B22] hover:underline">
             <ArrowLeft className="h-4 w-4" /> Back to Mock Tests
           </Link>
         </Card>

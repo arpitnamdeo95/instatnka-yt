@@ -243,7 +243,7 @@ export default function AdminCouponsPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white">
+        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14382C] dark:text-white">
           Course Price &amp; Discount Codes
         </h1>
         <p className="text-sm text-slate-500 mt-1">
@@ -276,7 +276,7 @@ export default function AdminCouponsPage() {
       {/* 1. SIMPLE COURSE PRICE BOX */}
       <Card className="p-6 space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+          <h2 className="text-lg font-bold text-[#14382C] dark:text-white">
             1. Course Price
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -297,7 +297,7 @@ export default function AdminCouponsPage() {
               min={1}
               value={priceInr}
               onChange={(e) => setPriceInr(e.target.value)}
-              className="h-11 w-full px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-base font-bold text-[#141B5E] dark:text-white"
+              className="h-11 w-full px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E1C17] text-base font-bold text-[#14382C] dark:text-white"
             />
           </div>
           <div>
@@ -309,7 +309,7 @@ export default function AdminCouponsPage() {
               min={1}
               value={originalPriceInr}
               onChange={(e) => setOriginalPriceInr(e.target.value)}
-              className="h-11 w-full px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-base font-bold text-slate-500 dark:text-slate-300"
+              className="h-11 w-full px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E1C17] text-base font-bold text-slate-500 dark:text-slate-300"
             />
           </div>
           <div>
@@ -331,7 +331,7 @@ export default function AdminCouponsPage() {
               type="datetime-local"
               value={countdownEndAt}
               onChange={(e) => setCountdownEndAt(e.target.value)}
-              className="h-11 w-full px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-xs font-semibold text-[#141B5E] dark:text-white"
+              className="h-11 w-full px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E1C17] text-xs font-semibold text-[#14382C] dark:text-white"
             />
           </div>
           <Button type="submit" variant="primary" size="md" isLoading={savingPrice} className="h-11">
@@ -344,7 +344,7 @@ export default function AdminCouponsPage() {
       <Card className="p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+            <h2 className="text-lg font-bold text-[#14382C] dark:text-white">
               2. Make a New Discount Code
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -368,7 +368,7 @@ export default function AdminCouponsPage() {
                   setDiscountValue(preset.val);
                   if (!code.trim()) setCode(preset.sample);
                 }}
-                className="rounded-full bg-[#F2F3F7] dark:bg-white/10 hover:bg-[#141B5E] hover:text-white px-3 py-1 text-xs font-bold text-[#141B5E] dark:text-slate-200 transition-colors cursor-pointer"
+                className="rounded-full bg-[#F6F0E3] dark:bg-white/10 hover:bg-[#14382C] hover:text-white px-3 py-1 text-xs font-bold text-[#14382C] dark:text-slate-200 transition-colors cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -389,7 +389,7 @@ export default function AdminCouponsPage() {
                 placeholder="Example: SAVE50"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\s+/g, "").toUpperCase())}
-                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-sm font-mono font-bold text-[#141B5E] dark:text-white uppercase"
+                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E1C17] text-sm font-mono font-bold text-[#14382C] dark:text-white uppercase"
               />
               <p className="text-[11px] text-slate-400 mt-1">No spaces (letters &amp; numbers)</p>
             </div>
@@ -399,12 +399,12 @@ export default function AdminCouponsPage() {
               <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
                 Discount Type
               </label>
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F2F3F7] dark:bg-white/10 h-11">
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F6F0E3] dark:bg-white/10 h-11">
                 <button
                   type="button"
                   onClick={() => setDiscountType("flat")}
                   className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${discountType === "flat"
-                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
+                    ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-300"
                     }`}
                 >
@@ -414,7 +414,7 @@ export default function AdminCouponsPage() {
                   type="button"
                   onClick={() => setDiscountType("percent")}
                   className={`rounded-lg text-xs font-bold transition-all cursor-pointer ${discountType === "percent"
-                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
+                    ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-300"
                     }`}
                 >
@@ -438,7 +438,7 @@ export default function AdminCouponsPage() {
                 required
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-sm font-bold text-[#141B5E] dark:text-white"
+                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E1C17] text-sm font-bold text-[#14382C] dark:text-white"
               />
               <p className="text-[11px] text-slate-400 mt-1">
                 {discountType === "flat" ? "Example: 50 means ₹50 off" : "Example: 20 means 20% off"}
@@ -456,7 +456,7 @@ export default function AdminCouponsPage() {
                 placeholder="Unlimited"
                 value={maxUses}
                 onChange={(e) => setMaxUses(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-sm text-[#141B5E] dark:text-white"
+                className="w-full h-11 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E1C17] text-sm text-[#14382C] dark:text-white"
               />
               <p className="text-[11px] text-slate-400 mt-1">Leave empty for unlimited</p>
             </div>
@@ -470,17 +470,17 @@ export default function AdminCouponsPage() {
                 type="datetime-local"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="w-full h-11 px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0B101B] text-xs font-semibold text-[#141B5E] dark:text-white"
+                className="w-full h-11 px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E1C17] text-xs font-semibold text-[#14382C] dark:text-white"
               />
               <p className="text-[11px] text-slate-400 mt-1">Leave empty for no expiry</p>
             </div>
           </div>
 
           {/* Live Plain-English Price Preview + Submit */}
-          <div className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-2xl bg-[#ECE4D0] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-4 flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               Preview: With code{" "}
-              <strong className="font-mono text-[#141B5E] dark:text-white">
+              <strong className="font-mono text-[#14382C] dark:text-white">
                 {code || "YOURCODE"}
               </strong>
               , students pay{" "}
@@ -501,7 +501,7 @@ export default function AdminCouponsPage() {
       <Card className="p-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#141B5E] dark:text-white">
+            <h2 className="text-lg font-bold text-[#14382C] dark:text-white">
               3. Your Coupon Codes ({coupons.length})
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -518,7 +518,7 @@ export default function AdminCouponsPage() {
         ) : coupons.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-8 text-center space-y-2">
             <Tag className="h-7 w-7 text-slate-400 mx-auto" />
-            <p className="text-sm font-bold text-[#141B5E] dark:text-white">
+            <p className="text-sm font-bold text-[#14382C] dark:text-white">
               No coupon codes yet
             </p>
             <p className="text-xs text-slate-500">
@@ -532,7 +532,7 @@ export default function AdminCouponsPage() {
               return (
                 <div
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F8F9FC] dark:bg-white/[0.03] p-4"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.07] dark:border-white/10 bg-[#F6F0E3] dark:bg-white/[0.03] p-4"
                 >
                   <div className="flex items-center gap-3.5">
                     <div
@@ -545,7 +545,7 @@ export default function AdminCouponsPage() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-mono font-bold text-base text-[#141B5E] dark:text-white">
+                        <p className="font-mono font-bold text-base text-[#14382C] dark:text-white">
                           {c.code}
                         </p>
                         <span
@@ -586,7 +586,7 @@ export default function AdminCouponsPage() {
                         setCopiedId(c.id);
                         setTimeout(() => setCopiedId(null), 1600);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white hover:border-[#2563EB] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 px-3 py-1.5 text-xs font-bold text-[#14382C] dark:text-white hover:border-[#A54B22] cursor-pointer transition-colors"
                     >
                       {copiedId === c.id ? (
                         <>
@@ -603,7 +603,7 @@ export default function AdminCouponsPage() {
                       type="button"
                       disabled={togglingId === c.id}
                       onClick={() => toggleActive(c)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white hover:border-[#2563EB] cursor-pointer transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/10 px-3 py-1.5 text-xs font-bold text-[#14382C] dark:text-white hover:border-[#A54B22] cursor-pointer transition-colors disabled:opacity-50"
                     >
                       <Power className="h-3.5 w-3.5" />
                       {c.active ? "Turn Off" : "Turn On"}

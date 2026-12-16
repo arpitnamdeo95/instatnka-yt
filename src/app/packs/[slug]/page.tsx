@@ -47,7 +47,7 @@ function MicroPackDetailInner() {
         backHref="/packs"
         backLabel="All Packs"
       >
-        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-12 text-center">
+        <div className="rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-12 text-center">
           <p className="text-sm text-slate-500 dark:text-slate-400 animate-pulse">
             Loading micro-topic pack…
           </p>
@@ -63,8 +63,8 @@ function MicroPackDetailInner() {
         backHref="/packs"
         backLabel="All Packs"
       >
-        <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-12 text-center space-y-4">
-          <h1 className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white">
+        <div className="rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-12 text-center space-y-4">
+          <h1 className="font-serif text-2xl font-bold text-[#14382C] dark:text-white">
             Micro-topic pack not found
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
@@ -72,7 +72,7 @@ function MicroPackDetailInner() {
           </p>
           <Link
             href="/packs"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#141B5E] hover:bg-[#2563EB] text-white font-bold text-sm transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#14382C] hover:bg-[#A54B22] text-white font-bold text-sm transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> Browse All Packs
           </Link>
@@ -97,8 +97,8 @@ export default function MicroPackDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] flex items-center justify-center p-6">
-          <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] px-10 py-8 text-center shadow-xs">
+        <div className="min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] flex items-center justify-center p-6">
+          <div className="rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] px-10 py-8 text-center shadow-xs">
             <p className="text-sm text-slate-500 dark:text-slate-400 animate-pulse">
               Loading micro-topic pack…
             </p>

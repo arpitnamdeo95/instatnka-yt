@@ -17,7 +17,6 @@ export function Header() {
 
   const isExamRunner = pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests";
   const isAppWorkspace =
-    pathname === "/" ||
     pathname.startsWith("/try") ||
     pathname.startsWith("/topics") ||
     pathname.startsWith("/learn") ||
@@ -36,13 +35,16 @@ export function Header() {
 
   const navLinks = user
     ? [
+        { href: "/try/kerala-jan-2026", label: "Guest Mode" },
+        { href: "/topics", label: "Topics" },
         { href: "/packs", label: "Micro-Packs" },
         { href: "/dashboard", label: "Dashboard" },
       ]
     : [
+        { href: "/try/kerala-jan-2026", label: "Guest Mode" },
+        { href: "/topics", label: "Topics" },
         { href: "/packs", label: "Micro-Packs" },
         { href: "/#curriculum", label: "Syllabus" },
-        { href: "/blog", label: "Blog" },
         { href: "/#buy", label: "Enroll" },
       ];
 
@@ -67,7 +69,7 @@ export function Header() {
                 href={item.href}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
                   active
-                    ? "bg-[#141B5E] dark:bg-[#2563EB] text-white font-semibold shadow-xs"
+                    ? "bg-[#14382C] dark:bg-[#A54B22] text-white font-semibold shadow-xs"
                     : "text-forest/80 hover:text-forest hover:bg-forest/5"
                 }`}
               >

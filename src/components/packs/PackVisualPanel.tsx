@@ -18,7 +18,7 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
   const isLit = (key: string) => h === "all" || h === key;
   const strokeFor = (key: string) => (isLit(key) ? "#38BDF8" : "#475569");
   const widthFor = (key: string) => (isLit(key) ? 5.5 : 3);
-  const labelColor = (key: string) => (isLit(key) ? "#C9F269" : "#CBD5E1");
+  const labelColor = (key: string) => (isLit(key) ? "#E6A63A" : "#CBD5E1");
 
   return (
     <svg
@@ -133,7 +133,7 @@ export function PackVisualPanel({
 }: PackVisualPanelProps) {
   if (visualType === "image" && imageUrl) {
     return (
-      <div className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-xs flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
+      <div className="rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-xs flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
         <div className="relative flex-1 rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0F172A] flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -153,7 +153,7 @@ export function PackVisualPanel({
 
   if (visualType === "indus-map") {
     return (
-      <div className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-xs flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
+      <div className="rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-xs flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
         <div className="flex-1 flex items-center justify-center">
           <IndusRiverMap highlight={highlightKey || "all"} />
         </div>
@@ -167,12 +167,12 @@ export function PackVisualPanel({
   }
 
   return (
-    <div className="rounded-[26px] bg-gradient-to-br from-[#141B5E] via-[#1E3A8A] to-[#2563EB] text-white p-6 shadow-sm flex flex-col items-center justify-center text-center min-h-[290px] sm:min-h-[340px] relative overflow-hidden">
-      <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[#C9F269]/20 blur-3xl pointer-events-none" />
-      <span className="h-14 w-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mb-4 text-[#C9F269]">
+    <div className="rounded-[26px] bg-gradient-to-br from-[#14382C] via-[#1B4A3A] to-[#A54B22] text-white p-6 shadow-sm flex flex-col items-center justify-center text-center min-h-[290px] sm:min-h-[340px] relative overflow-hidden">
+      <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[#E6A63A]/20 blur-3xl pointer-events-none" />
+      <span className="h-14 w-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center mb-4 text-[#E6A63A]">
         <Sparkles className="h-7 w-7" />
       </span>
-      <p className="text-xs font-bold uppercase tracking-widest text-[#C9F269] mb-2">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#E6A63A] mb-2">
         Key Visual Anchor
       </p>
       <h4 className="text-xl sm:text-2xl font-extrabold text-white max-w-sm leading-snug">

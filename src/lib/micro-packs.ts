@@ -67,7 +67,7 @@ export const DEFAULT_MICRO_PACKS: MicroTopicPack[] = [
     title: "Kerala Renaissance & Social Reformers",
     subject: "Kerala PSC",
     estimatedMinutes: 8,
-    accentColor: "#2563EB",
+    accentColor: "#A54B22",
     published: true,
     isFreePreview: true,
     sortOrder: 1,

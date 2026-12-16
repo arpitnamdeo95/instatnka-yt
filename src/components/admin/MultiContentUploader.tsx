@@ -462,7 +462,7 @@ export function MultiContentUploader({
                   value={videoLink}
                   onChange={(e) => setVideoLink(e.target.value)}
                   placeholder="https://www.youtube.com/watch?v=..."
-                  className="flex-1 h-10 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-mono text-[#141B5E] dark:text-white"
+                  className="flex-1 h-10 px-3.5 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-mono text-[#14382C] dark:text-white"
                 />
                 <Button type="submit" variant="primary" size="sm" isLoading={busy}>
                   <Save className="h-3.5 w-3.5" /> Save Video Link
@@ -482,7 +482,7 @@ export function MultiContentUploader({
                   <select
                     value={monthTag}
                     onChange={(e) => setMonthTag(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-semibold text-[#141B5E] dark:text-white"
+                    className="w-full h-10 px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-semibold text-[#14382C] dark:text-white"
                   >
                     {MONTHS.map((m) => (
                       <option key={m || "none"} value={m}>
@@ -498,7 +498,7 @@ export function MultiContentUploader({
                   <select
                     value={topicTag}
                     onChange={(e) => setTopicTag(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-semibold text-[#141B5E] dark:text-white"
+                    className="w-full h-10 px-3 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#0E0B1A] text-xs font-semibold text-[#14382C] dark:text-white"
                   >
                     {TOPICS.map((t) => (
                       <option key={t || "none"} value={t}>
@@ -538,7 +538,7 @@ export function MultiContentUploader({
           {tab === "mcqs" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#141B5E] dark:text-white">
+                <p className="text-xs font-bold text-[#14382C] dark:text-white">
                   Lesson MCQs ({mcqs.length})
                 </p>
                 <button
@@ -564,7 +564,7 @@ export function MultiContentUploader({
                 />
               )}
               <form onSubmit={handleAddMcq} className="space-y-2.5 bg-white dark:bg-[#0E0B1A] p-4 rounded-xl border border-black/10 dark:border-white/10">
-                <p className="text-xs font-bold text-[#141B5E] dark:text-white">Add a New MCQ</p>
+                <p className="text-xs font-bold text-[#14382C] dark:text-white">Add a New MCQ</p>
                 <input
                   type="text"
                   required
@@ -622,7 +622,7 @@ export function MultiContentUploader({
                       className="flex items-start justify-between gap-2 rounded-xl bg-white dark:bg-[#0E0B1A] border border-black/10 p-3 text-xs"
                     >
                       <div>
-                        <p className="font-bold text-[#141B5E] dark:text-white">
+                        <p className="font-bold text-[#14382C] dark:text-white">
                           Q{i + 1}. {m.question}
                         </p>
                         <p className="text-emerald-600 mt-0.5">
@@ -651,7 +651,7 @@ export function MultiContentUploader({
           {tab === "flashcards" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#141B5E] dark:text-white">
+                <p className="text-xs font-bold text-[#14382C] dark:text-white">
                   Lesson Flashcards ({flashcards.length})
                 </p>
                 <button
@@ -677,7 +677,7 @@ export function MultiContentUploader({
                 />
               )}
               <form onSubmit={handleAddFlashcard} className="space-y-2.5 bg-white dark:bg-[#0E0B1A] p-4 rounded-xl border border-black/10 dark:border-white/10">
-                <p className="text-xs font-bold text-[#141B5E] dark:text-white">
+                <p className="text-xs font-bold text-[#14382C] dark:text-white">
                   Add a New Flip Flashcard
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -718,7 +718,7 @@ export function MultiContentUploader({
                       className="flex items-start justify-between gap-2 rounded-xl bg-white dark:bg-[#0E0B1A] border border-black/10 p-3 text-xs"
                     >
                       <div>
-                        <p className="font-bold text-[#141B5E] dark:text-white">
+                        <p className="font-bold text-[#14382C] dark:text-white">
                           {f.front} → {f.back}
                         </p>
                         {f.hook && <p className="text-violet-600 mt-0.5">Hook: {f.hook}</p>}
@@ -777,7 +777,7 @@ export function MultiContentUploader({
                         href={lk.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-bold text-[#2563EB] hover:underline truncate"
+                        className="font-bold text-[#A54B22] hover:underline truncate"
                       >
                         {lk.label} ({lk.url})
                       </a>
@@ -803,7 +803,7 @@ export function MultiContentUploader({
           {tab === "video" && (
             <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-violet-300 dark:border-white/15 bg-white dark:bg-[#0E0B1A] p-5 text-center cursor-pointer hover:border-violet-500">
               <Film className="h-6 w-6 text-violet-600 mb-1.5" />
-              <span className="text-xs font-bold text-[#141B5E] dark:text-white">
+              <span className="text-xs font-bold text-[#14382C] dark:text-white">
                 {busy ? "Uploading video..." : "Click to upload MP4 / WebM video (max 50MB)"}
               </span>
               <input
@@ -820,7 +820,7 @@ export function MultiContentUploader({
           {tab === "audio" && (
             <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-violet-300 dark:border-white/15 bg-white dark:bg-[#0E0B1A] p-5 text-center cursor-pointer hover:border-violet-500">
               <Headphones className="h-6 w-6 text-violet-600 mb-1.5" />
-              <span className="text-xs font-bold text-[#141B5E] dark:text-white">
+              <span className="text-xs font-bold text-[#14382C] dark:text-white">
                 {busy ? "Uploading audio..." : "Click to upload MP3 / M4A audio lesson"}
               </span>
               <input
@@ -840,7 +840,7 @@ export function MultiContentUploader({
           {tab === "images" && (
             <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-violet-300 dark:border-white/15 bg-white dark:bg-[#0E0B1A] p-5 text-center cursor-pointer hover:border-violet-500">
               <Images className="h-6 w-6 text-violet-600 mb-1.5" />
-              <span className="text-xs font-bold text-[#141B5E] dark:text-white">
+              <span className="text-xs font-bold text-[#14382C] dark:text-white">
                 {busy ? "Uploading slide images..." : "Select multiple slide images (JPG / PNG / WebP)"}
               </span>
               <input

@@ -161,7 +161,7 @@ export function HeroOrbitalStage({
       onMouseEnter={() => setPaused(true)}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className="h-full rounded-[32px] bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#1D3587] text-white p-5 sm:p-7 shadow-[0_28px_70px_-16px_rgba(20,27,94,0.55)] border border-white/15 relative overflow-hidden flex flex-col justify-between gap-5"
+      className="h-full rounded-[32px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1D3587] text-white p-5 sm:p-7 shadow-[0_28px_70px_-16px_rgba(20,27,94,0.55)] border border-white/15 relative overflow-hidden flex flex-col justify-between gap-5"
     >
       {/* Animated Conic & Orbital Backdrop Rings */}
       <div
@@ -170,19 +170,19 @@ export function HeroOrbitalStage({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full border border-dashed border-[#C9F269]/20 animate-spin-reverse-slow"
+        className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full border border-dashed border-[#E6A63A]/20 animate-spin-reverse-slow"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-64 rounded-full bg-[#2563EB]/35 blur-[80px]"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-64 rounded-full bg-[#A54B22]/35 blur-[80px]"
       />
 
       {/* Top Mode Switcher Bar */}
       <div className="relative z-10 flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2">
           <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C9F269] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#C9F269]" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E6A63A] opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E6A63A]" />
           </span>
           <span className="text-[11px] font-mono uppercase tracking-wider text-white/80 font-bold">
             2026 Interactive Reactor
@@ -195,7 +195,7 @@ export function HeroOrbitalStage({
             onClick={() => setMode("orbit")}
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
               mode === "orbit"
-                ? "bg-[#C9F269] text-[#141B5E] shadow-xs"
+                ? "bg-[#E6A63A] text-[#14382C] shadow-xs"
                 : "text-white/75 hover:text-white"
             }`}
           >
@@ -206,7 +206,7 @@ export function HeroOrbitalStage({
             onClick={() => setMode("radar")}
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
               mode === "radar"
-                ? "bg-[#C9F269] text-[#141B5E] shadow-xs"
+                ? "bg-[#E6A63A] text-[#14382C] shadow-xs"
                 : "text-white/75 hover:text-white"
             }`}
           >
@@ -236,13 +236,13 @@ export function HeroOrbitalStage({
                   onMouseEnter={() => setActiveIdx(idx)}
                   className={`rounded-2xl p-2 text-center transition-all cursor-pointer border flex flex-col items-center gap-1 ${
                     isSelected
-                      ? "bg-white text-[#141B5E] border-white shadow-[0_10px_25px_rgba(201,242,105,0.3)] -translate-y-1 scale-[1.03]"
+                      ? "bg-white text-[#14382C] border-white shadow-[0_10px_25px_rgba(201,242,105,0.3)] -translate-y-1 scale-[1.03]"
                       : "bg-white/[0.07] text-white/80 border-white/10 hover:bg-white/15"
                   }`}
                 >
                   <Icon
                     className={`h-3.5 w-3.5 ${
-                      isSelected ? "text-[#2563EB]" : "text-[#C9F269]"
+                      isSelected ? "text-[#A54B22]" : "text-[#E6A63A]"
                     }`}
                   />
                   <span className="text-[11px] font-bold leading-none">{item.short}</span>
@@ -272,11 +272,11 @@ export function HeroOrbitalStage({
               </span>
               <div className="flex items-center gap-2 text-[11px] font-mono text-white/80">
                 <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3 w-3 text-[#C9F269]" /> {active.mins}m
+                  <Clock className="h-3 w-3 text-[#E6A63A]" /> {active.mins}m
                 </span>
                 <span>•</span>
                 <span className="inline-flex items-center gap-1">
-                  <BookOpen className="h-3 w-3 text-[#C9F269]" /> {active.slides} slides
+                  <BookOpen className="h-3 w-3 text-[#E6A63A]" /> {active.slides} slides
                 </span>
               </div>
             </div>
@@ -290,16 +290,16 @@ export function HeroOrbitalStage({
             </p>
 
             {/* Instant Memory Hook Pill */}
-            <div className="rounded-xl bg-[#090E24]/70 border border-[#C9F269]/35 px-3.5 py-2.5 flex items-center gap-2 text-xs">
-              <Sparkles className="h-4 w-4 text-[#C9F269] shrink-0" />
+            <div className="rounded-xl bg-[#090E24]/70 border border-[#E6A63A]/35 px-3.5 py-2.5 flex items-center gap-2 text-xs">
+              <Sparkles className="h-4 w-4 text-[#E6A63A] shrink-0" />
               <span className="text-white/95">
-                <strong className="text-[#C9F269]">Memory Hook:</strong> {active.hook}
+                <strong className="text-[#E6A63A]">Memory Hook:</strong> {active.hook}
               </span>
             </div>
           </div>
         </div>
       ) : (
-        <div className="relative z-10 rounded-[24px] bg-white text-[#141B5E] p-4 animate-fade-slide-up">
+        <div className="relative z-10 rounded-[24px] bg-white text-[#14382C] p-4 animate-fade-slide-up">
           <RadarMastery3D axes={HERO_RADAR_AXES} />
         </div>
       )}
@@ -310,14 +310,14 @@ export function HeroOrbitalStage({
           <Link href={previewHref} className="relative shrink-0 group">
             <span
               aria-hidden="true"
-              className="absolute inset-0 rounded-xl bg-[#C9F269]/60 animate-pulse-ring"
+              className="absolute inset-0 rounded-xl bg-[#E6A63A]/60 animate-pulse-ring"
             />
-            <span className="relative h-10 w-10 rounded-xl bg-[#C9F269] text-[#141B5E] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <span className="relative h-10 w-10 rounded-xl bg-[#E6A63A] text-[#14382C] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
               <Play className="h-4 w-4 fill-current ml-0.5" />
             </span>
           </Link>
           <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-[#C9F269] font-bold">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-[#E6A63A] font-bold">
               Free Sample Lesson + Slide Deck
             </p>
             <p className="text-xs font-bold text-white truncate">{firstPartTitle}</p>
@@ -328,7 +328,7 @@ export function HeroOrbitalStage({
           <Button
             variant="secondary"
             size="sm"
-            className="bg-white text-[#141B5E] hover:bg-[#C9F269] border-none text-xs"
+            className="bg-white text-[#14382C] hover:bg-[#E6A63A] border-none text-xs"
           >
             Watch <ArrowRight className="h-3.5 w-3.5" />
           </Button>

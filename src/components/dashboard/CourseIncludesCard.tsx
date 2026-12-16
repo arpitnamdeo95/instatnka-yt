@@ -104,20 +104,20 @@ export function CourseIncludesCard({
   ];
 
   return (
-    <div className="rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-sm p-6 sm:p-7 space-y-5">
+    <div className="rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] shadow-sm p-6 sm:p-7 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
         <div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-bold ${
               hasPurchased
                 ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                : "bg-[#C9F269] text-[#141B5E]"
+                : "bg-[#E6A63A] text-[#14382C]"
             }`}
           >
             <Sparkles className="h-3 w-3" />
             {hasPurchased ? "All Course Benefits Unlocked" : "What You Get After Buying"}
           </span>
-          <h3 className="text-xl font-bold text-[#141B5E] dark:text-white mt-2">
+          <h3 className="text-xl font-bold text-[#14382C] dark:text-white mt-2">
             {hasPurchased
               ? "Your Enrolled Course Entitlements"
               : "Everything Included in the 2026 Current Affairs Course"}
@@ -146,7 +146,7 @@ export function CourseIncludesCard({
           const cardBody = (
             <>
               <div className="flex items-center justify-between gap-2">
-                <span className="h-9 w-9 rounded-xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-xl bg-blue-600/10 text-[#A54B22] flex items-center justify-center shrink-0">
                   <Icon className="h-4 w-4" />
                 </span>
                 {item.unlocked ? (
@@ -159,11 +159,11 @@ export function CourseIncludesCard({
                   </span>
                 )}
               </div>
-              <p className="text-sm font-bold text-[#141B5E] dark:text-white">{item.title}</p>
+              <p className="text-sm font-bold text-[#14382C] dark:text-white">{item.title}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {item.detail}
               </p>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2563EB] pt-1">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A54B22] pt-1">
                 {item.unlocked ? item.actionLabel : "Unlock Now"} <ArrowRight className="h-3 w-3" />
               </span>
             </>
@@ -171,7 +171,7 @@ export function CourseIncludesCard({
 
           const baseClass = `rounded-2xl border p-4 space-y-2 text-left transition-all block w-full ${
             item.unlocked
-              ? "bg-[#F8FAFC] dark:bg-white/[0.04] border-emerald-500/20 hover:border-[#2563EB]/40 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer"
+              ? "bg-[#F6F0E3] dark:bg-white/[0.04] border-emerald-500/20 hover:border-[#A54B22]/40 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer"
               : "bg-[#F8F9FB] dark:bg-white/[0.02] border-black/[0.06] dark:border-white/[0.07] hover:border-amber-400 cursor-pointer"
           }`;
 

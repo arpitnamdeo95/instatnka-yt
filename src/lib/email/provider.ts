@@ -53,11 +53,11 @@ function getFromAddress() {
 
 function wrapEmailLayout(title: string, bodyHtml: string, cta?: { label: string; href: string }) {
   return `
-  <div style="background:#F2F3F7;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#181A1F;">
+  <div style="background:#F6F0E3;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#181A1F;">
     <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(24,26,31,0.08);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,0.06);">
-      <div style="background:linear-gradient(135deg,#181A1F,#1D4ED8);padding:26px 28px;color:#FFFFFF;">
+      <div style="background:linear-gradient(135deg,#181A1F,#8C3E1B);padding:26px 28px;color:#FFFFFF;">
         <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">
-          ${brandConfig.logoText}<span style="color:#C9F269;">${brandConfig.logoMark}</span>
+          ${brandConfig.logoText}<span style="color:#E6A63A;">${brandConfig.logoMark}</span>
         </div>
         <h1 style="margin:10px 0 0;font-size:22px;line-height:1.3;color:#FFFFFF;">${title}</h1>
       </div>
@@ -66,7 +66,7 @@ function wrapEmailLayout(title: string, bodyHtml: string, cta?: { label: string;
         ${
           cta
             ? `<div style="margin-top:24px;">
-                <a href="${cta.href}" style="display:inline-block;background:#2563EB;color:#FFFFFF;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px;font-size:14px;">
+                <a href="${cta.href}" style="display:inline-block;background:#A54B22;color:#FFFFFF;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px;font-size:14px;">
                   ${cta.label} →
                 </a>
               </div>`

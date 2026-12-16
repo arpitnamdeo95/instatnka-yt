@@ -97,10 +97,10 @@ export default function MicroPacksHubPage() {
     >
       <div className="space-y-6">
         {/* Clean InstantKA Hero Header */}
-        <header className="rounded-[28px] bg-gradient-to-r from-[#141B5E] via-[#1D3B8B] to-[#2563EB] text-white p-6 sm:p-8 shadow-md">
+        <header className="rounded-[28px] bg-gradient-to-r from-[#14382C] via-[#1B4A3A] to-[#A54B22] text-white p-6 sm:p-8 shadow-md">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-extrabold">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-3 py-1 text-xs font-extrabold">
                 <Sparkles className="h-3.5 w-3.5" /> 9:16 Mobile-First Micro E-Books
               </span>
               <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight">
@@ -120,7 +120,7 @@ export default function MicroPacksHubPage() {
               </div>
               <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 border border-white/15">
                 <p className="text-[11px] text-blue-100/80 font-semibold">Format</p>
-                <p className="text-xl font-black text-[#C9F269]">9:16</p>
+                <p className="text-xl font-black text-[#E6A63A]">9:16</p>
               </div>
             </div>
           </div>
@@ -135,8 +135,8 @@ export default function MicroPacksHubPage() {
                 type="button"
                 onClick={() => setSubjectFilter(subj)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${subjectFilter === subj
-                  ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-xs"
-                  : "bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:border-[#2563EB]"
+                  ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-xs"
+                  : "bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:border-[#A54B22]"
                   }`}
               >
                 {subj}
@@ -151,7 +151,7 @@ export default function MicroPacksHubPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search micro-packs..."
-              className="w-full h-9 pl-9 pr-8 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 text-xs text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
+              className="w-full h-9 pl-9 pr-8 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 text-xs text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#A54B22]/30"
             />
             {searchQuery && (
               <button
@@ -171,13 +171,13 @@ export default function MicroPacksHubPage() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-60 rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] animate-pulse"
+                className="h-60 rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] animate-pulse"
               />
             ))}
           </div>
         ) : visible.length === 0 ? (
-          <div className="rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-10 text-center space-y-3">
-            <p className="font-serif text-xl font-bold text-[#141B5E] dark:text-white">
+          <div className="rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-10 text-center space-y-3">
+            <p className="font-serif text-xl font-bold text-[#14382C] dark:text-white">
               No matching micro-packs found
             </p>
             <p className="text-xs text-slate-500">
@@ -204,11 +204,11 @@ export default function MicroPacksHubPage() {
                 <Link
                   key={pack.id}
                   href={`/packs/${pack.slug}`}
-                  className="group h-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#2563EB] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-all"
+                  className="group h-full rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#A54B22] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-all"
                 >
                   <div className="p-5 sm:p-6 space-y-3.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="px-2.5 py-0.5 rounded-full bg-blue-600/10 text-[#2563EB] dark:text-blue-300 font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-600/10 text-[#A54B22] dark:text-blue-300 font-bold">
                         {pack.subject}
                       </span>
                       <span className="inline-flex items-center gap-1 text-slate-500 font-semibold">
@@ -220,14 +220,14 @@ export default function MicroPacksHubPage() {
                       <p className="text-[11px] text-slate-400 font-medium truncate">
                         {pack.breadcrumb}
                       </p>
-                      <h2 className="font-serif text-xl font-bold text-[#141B5E] dark:text-white group-hover:text-[#2563EB] transition-colors mt-0.5 line-clamp-2">
+                      <h2 className="font-serif text-xl font-bold text-[#14382C] dark:text-white group-hover:text-[#A54B22] transition-colors mt-0.5 line-clamp-2">
                         {pack.title}
                       </h2>
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5">
-                        <Volume2 className="h-3.5 w-3.5 text-[#2563EB] shrink-0" />
+                        <Volume2 className="h-3.5 w-3.5 text-[#A54B22] shrink-0" />
                         {pack.slides.length} pages
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5">
@@ -244,13 +244,13 @@ export default function MicroPacksHubPage() {
                       <div className="space-y-1 pt-1">
                         <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
                           <span>Progress</span>
-                          <span className="text-[#2563EB] dark:text-[#C9F269] font-bold">
+                          <span className="text-[#A54B22] dark:text-[#E6A63A] font-bold">
                             {pct}%
                           </span>
                         </div>
                         <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#141B5E] to-[#2563EB]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#14382C] to-[#A54B22]"
                             style={{ width: `${Math.max(4, pct)}%` }}
                           />
                         </div>
@@ -268,7 +268,7 @@ export default function MicroPacksHubPage() {
                     ) : (
                       <span className="text-xs text-slate-500 font-medium">Ready to start</span>
                     )}
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] dark:text-[#C9F269] shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#A54B22] dark:text-[#E6A63A] shrink-0">
                       Open Pack <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>

@@ -186,7 +186,7 @@ export function CheckoutModal({
           contact: phone.trim(),
         },
         theme: {
-          color: "#2563EB",
+          color: "#A54B22",
         },
         handler: async (response: {
           razorpay_payment_id: string;
@@ -263,11 +263,11 @@ export function CheckoutModal({
       aria-modal="true"
       aria-labelledby="checkout-modal-title"
     >
-      <div className="w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] bg-white dark:bg-[#121A2B] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div className="w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] bg-white dark:bg-[#142620] border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#181A1F] via-[#1E2942] to-[#1D4ED8] text-white px-6 py-5 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#181A1F] via-[#1E2942] to-[#8C3E1B] text-white px-6 py-5 flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-mono uppercase tracking-wider text-[#C9F269] font-bold">
+            <p className="text-[11px] font-mono uppercase tracking-wider text-[#E6A63A] font-bold">
               {brandConfig.name} • Secure Razorpay Checkout
             </p>
             <h2 id="checkout-modal-title" className="font-serif text-xl font-bold mt-0.5">
@@ -286,7 +286,7 @@ export function CheckoutModal({
 
         <div className="p-6 space-y-5">
           {/* Price Summary */}
-          <div className="rounded-2xl bg-[#F2F3F7] dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.08] p-4 flex items-center justify-between">
+          <div className="rounded-2xl bg-[#F6F0E3] dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.08] p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 1-Year Full Access + Slide E-Book
@@ -302,7 +302,7 @@ export function CheckoutModal({
                 )}
               </div>
             </div>
-            <span className="rounded-full bg-[#C9F269] text-[#181A1F] px-3 py-1 text-[11px] font-bold">
+            <span className="rounded-full bg-[#E6A63A] text-[#181A1F] px-3 py-1 text-[11px] font-bold">
               GST Included
             </span>
           </div>
@@ -314,7 +314,7 @@ export function CheckoutModal({
             </div>
           ) : !user ? (
             <div className="space-y-4 text-center py-2">
-              <div className="h-12 w-12 rounded-2xl bg-blue-600/10 text-[#2563EB] flex items-center justify-center mx-auto">
+              <div className="h-12 w-12 rounded-2xl bg-blue-600/10 text-[#A54B22] flex items-center justify-center mx-auto">
                 <Lock className="h-6 w-6" />
               </div>
               <div className="space-y-1.5">
@@ -385,7 +385,7 @@ export function CheckoutModal({
                     value={coupon}
                     onChange={(e) => setCoupon(e.target.value.toUpperCase())}
                     placeholder="Coupon code (optional)"
-                    className="w-full h-10 pl-8 pr-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-xs font-mono uppercase focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 pl-8 pr-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#ECE4D0] dark:bg-white/5 text-xs font-mono uppercase focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <Button type="submit" variant="outline" size="sm">
@@ -393,7 +393,7 @@ export function CheckoutModal({
                 </Button>
               </form>
               {couponMsg && (
-                <p className="text-xs font-semibold text-[#2563EB] -mt-3">{couponMsg}</p>
+                <p className="text-xs font-semibold text-[#A54B22] -mt-3">{couponMsg}</p>
               )}
 
               {/* Authenticated Checkout Form */}
@@ -408,7 +408,7 @@ export function CheckoutModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#ECE4D0] dark:bg-white/5 text-sm focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -422,7 +422,7 @@ export function CheckoutModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="10-digit mobile number"
-                    className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F7FA] dark:bg-white/5 text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#ECE4D0] dark:bg-white/5 text-sm focus:outline-none focus:border-blue-500"
                   />
                 </div>
 

@@ -132,12 +132,12 @@ export function ProtectedVideoPlayer({
           className="h-full w-full border-0"
         />
       ) : isAudioOnly ? (
-        <div className="h-full w-full bg-gradient-to-br from-[#0D1333] via-[#141B5E] to-[#2563EB] flex flex-col items-center justify-center p-6 text-white gap-5">
-          <span className="h-16 w-16 rounded-2xl bg-[#C9F269] text-[#141B5E] flex items-center justify-center shadow-xl">
+        <div className="h-full w-full bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#A54B22] flex flex-col items-center justify-center p-6 text-white gap-5">
+          <span className="h-16 w-16 rounded-2xl bg-[#E6A63A] text-[#14382C] flex items-center justify-center shadow-xl">
             <Headphones className="h-8 w-8" />
           </span>
           <div className="text-center space-y-1">
-            <p className="text-xs font-mono uppercase tracking-wider text-[#C9F269] font-bold">
+            <p className="text-xs font-mono uppercase tracking-wider text-[#E6A63A] font-bold">
               Audio Revision Lesson
             </p>
             <p className="text-sm text-white/80">

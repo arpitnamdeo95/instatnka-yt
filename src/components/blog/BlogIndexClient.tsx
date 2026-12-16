@@ -30,12 +30,12 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
   }, [posts, category, search]);
 
   return (
-    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 py-10 sm:py-14">
+    <div className="min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Hero Bento Header */}
-        <div className="rounded-[32px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] p-7 sm:p-10 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="rounded-[32px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-7 sm:p-10 shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F269] text-[#181A1F] px-3.5 py-1 text-xs font-bold">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#181A1F] px-3.5 py-1 text-xs font-bold">
               <Sparkles className="h-3.5 w-3.5" /> Free Exam Notes &amp; SEO Guides
             </span>
             <h1 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-[#181A1F] dark:text-white">
@@ -53,7 +53,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search articles, topics, exams..."
-              className="w-full h-11 pl-10 pr-4 rounded-2xl bg-[#F2F3F7] dark:bg-white/10 border border-black/[0.06] dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              className="w-full h-11 pl-10 pr-4 rounded-2xl bg-[#F6F0E3] dark:bg-white/10 border border-black/[0.06] dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
         </div>
@@ -68,7 +68,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
               className={`rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 category === cat
                   ? "bg-[#181A1F] dark:bg-blue-600 text-white shadow-sm"
-                  : "bg-white dark:bg-[#121A2B] text-slate-600 dark:text-slate-300 border border-black/[0.05] hover:border-blue-500/30"
+                  : "bg-white dark:bg-[#142620] text-slate-600 dark:text-slate-300 border border-black/[0.05] hover:border-blue-500/30"
               }`}
             >
               {cat}
@@ -78,7 +78,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
 
         {/* 3D Bento Articles Grid */}
         {filtered.length === 0 ? (
-          <div className="rounded-[28px] bg-white dark:bg-[#121A2B] p-12 text-center text-sm text-slate-500">
+          <div className="rounded-[28px] bg-white dark:bg-[#142620] p-12 text-center text-sm text-slate-500">
             No articles match &quot;{search}&quot;.
           </div>
         ) : (
@@ -87,7 +87,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
               <Link key={post.slug} href={`/blog/${post.slug}`} className="block group h-full">
                 <Tilt3DCard
                   maxTilt={7}
-                  className="h-full rounded-[26px] bg-white dark:bg-[#121A2B] border border-black/[0.05] dark:border-white/[0.08] shadow-sm flex flex-col justify-between overflow-hidden"
+                  className="h-full rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] shadow-sm flex flex-col justify-between overflow-hidden"
                 >
                   <div>
                     <div
@@ -112,7 +112,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
                           year: "numeric",
                         })}
                       </p>
-                      <h2 className="text-lg font-bold leading-snug text-[#181A1F] dark:text-white group-hover:text-[#2563EB] transition-colors">
+                      <h2 className="text-lg font-bold leading-snug text-[#181A1F] dark:text-white group-hover:text-[#A54B22] transition-colors">
                         {post.title}
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">
@@ -121,7 +121,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
                     </div>
                   </div>
 
-                  <div className="px-6 pb-6 pt-2 flex items-center justify-between text-xs font-bold text-[#2563EB]">
+                  <div className="px-6 pb-6 pt-2 flex items-center justify-between text-xs font-bold text-[#A54B22]">
                     <span>Read Revision Guide</span>
                     <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -132,9 +132,9 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
         )}
 
         {/* Course CTA Banner */}
-        <div className="rounded-[32px] bg-gradient-to-r from-[#181A1F] via-[#1E2942] to-[#1D4ED8] p-7 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+        <div className="rounded-[32px] bg-gradient-to-r from-[#181A1F] via-[#1E2942] to-[#8C3E1B] p-7 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-block rounded-full bg-[#C9F269] text-[#181A1F] px-3 py-0.5 text-xs font-bold">
+            <span className="inline-block rounded-full bg-[#E6A63A] text-[#181A1F] px-3 py-0.5 text-xs font-bold">
               Want All 12 Months in Crisp Videos + Slide E-Books?
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold">
@@ -145,7 +145,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
             </p>
           </div>
           <Link href="/#buy" className="shrink-0">
-            <Button variant="primary" size="lg" className="bg-white text-[#181A1F] hover:bg-[#C9F269]">
+            <Button variant="primary" size="lg" className="bg-white text-[#181A1F] hover:bg-[#E6A63A]">
               Enroll Now <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>

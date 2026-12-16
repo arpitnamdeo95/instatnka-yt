@@ -163,7 +163,7 @@ export default function AdminStudentsPage() {
     <div className="space-y-6 max-w-7xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#141B5E] dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14382C] dark:text-white">
             Students &amp; Course Access
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -207,7 +207,7 @@ export default function AdminStudentsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="p-4">
           <p className="text-xs text-slate-500">Total Signed Up</p>
-          <p className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1">
+          <p className="font-serif text-2xl font-bold text-[#14382C] dark:text-white mt-1">
             {students.length}
           </p>
         </Card>
@@ -217,7 +217,7 @@ export default function AdminStudentsPage() {
         </Card>
         <Card className="p-4">
           <p className="text-xs text-slate-500">Free Users Only</p>
-          <p className="font-serif text-2xl font-bold text-[#141B5E] dark:text-white mt-1">
+          <p className="font-serif text-2xl font-bold text-[#14382C] dark:text-white mt-1">
             {students.length - enrolledCount}
           </p>
         </Card>
@@ -312,7 +312,7 @@ export default function AdminStudentsPage() {
                       className="hover:bg-[#FAF9FE] dark:hover:bg-white/[0.02] transition-colors"
                     >
                       <td className="px-5 py-4">
-                        <p className="font-bold text-[#141B5E] dark:text-white">{s.name}</p>
+                        <p className="font-bold text-[#14382C] dark:text-white">{s.name}</p>
                         <p className="text-xs text-slate-500">{s.email}</p>
                         {s.phone !== "—" && (
                           <p className="text-[11px] font-mono text-slate-400">{s.phone}</p>
@@ -323,7 +323,7 @@ export default function AdminStudentsPage() {
                           value={s.role}
                           disabled={isBusy}
                           onChange={(e) => updateRole(s, e.target.value)}
-                          className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0E0B1A] px-2.5 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white"
+                          className="rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0E0B1A] px-2.5 py-1.5 text-xs font-bold text-[#14382C] dark:text-white"
                         >
                           <option value="student">Student</option>
                           <option value="partner">Partner</option>
@@ -359,7 +359,7 @@ export default function AdminStudentsPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => extendAccess(s, 30)}
-                            className="inline-flex items-center gap-1 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 hover:border-violet-500 px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-xl bg-white dark:bg-white/10 border border-black/10 dark:border-white/15 hover:border-violet-500 px-3 py-1.5 text-xs font-bold text-[#14382C] dark:text-white transition-colors cursor-pointer disabled:opacity-50"
                           >
                             <CalendarPlus className="h-3.5 w-3.5 text-violet-600" /> +30 Days
                           </button>

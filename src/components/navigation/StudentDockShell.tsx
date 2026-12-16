@@ -138,9 +138,9 @@ export function StudentDockShell({
     .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#F2F3F7] dark:bg-[#0B101B] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
+    <div className="min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
       {/* PERSISTENT FLOATING GLASS STUDIO DOCK RAIL (DESKTOP) */}
-      <aside className="hidden md:flex md:w-[92px] md:my-3 md:ml-3 flex-col items-center justify-between py-5 rounded-[28px] bg-white/95 dark:bg-[#121A2B]/95 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_20px_50px_-18px_rgba(20,27,94,0.16)] sticky top-3 h-[calc(100vh-24px)] shrink-0 z-30">
+      <aside className="hidden md:flex md:w-[92px] md:my-3 md:ml-3 flex-col items-center justify-between py-5 rounded-[28px] bg-white/95 dark:bg-[#142620]/95 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_20px_50px_-18px_rgba(20,27,94,0.16)] sticky top-3 h-[calc(100vh-24px)] shrink-0 z-30">
         {/* Top Brand Mark */}
         <Link
           href="/"
@@ -151,7 +151,7 @@ export function StudentDockShell({
             variant="icon"
             className="h-11 w-11 rounded-2xl shadow-md group-hover:scale-105 transition-transform"
           />
-          <span className="text-[10px] font-bold tracking-tight text-[#141B5E] dark:text-slate-300">
+          <span className="text-[10px] font-bold tracking-tight text-[#14382C] dark:text-slate-300">
             Studio
           </span>
         </Link>
@@ -171,24 +171,24 @@ export function StudentDockShell({
                 <span
                   className={`relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 ${
                     active
-                      ? "bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white shadow-[0_10px_22px_-5px_rgba(37,99,235,0.55)] scale-105"
+                      ? "bg-gradient-to-br from-[#14382C] to-[#A54B22] text-white shadow-[0_10px_22px_-5px_rgba(37,99,235,0.55)] scale-105"
                       : item.highlight
-                      ? "bg-blue-600/10 text-[#2563EB] dark:text-blue-300 group-hover:bg-[#141B5E] group-hover:text-white"
-                      : "text-slate-500 dark:text-slate-400 bg-transparent group-hover:bg-[#F2F3F7] dark:group-hover:bg-white/10 group-hover:text-[#141B5E] dark:group-hover:text-white"
+                      ? "bg-blue-600/10 text-[#A54B22] dark:text-blue-300 group-hover:bg-[#14382C] group-hover:text-white"
+                      : "text-slate-500 dark:text-slate-400 bg-transparent group-hover:bg-[#F6F0E3] dark:group-hover:bg-white/10 group-hover:text-[#14382C] dark:group-hover:text-white"
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                   {item.highlight && !active && (
-                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-[#C9F269] ring-2 ring-white dark:ring-[#121A2B]" />
+                    <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-[#E6A63A] ring-2 ring-white dark:ring-[#142620]" />
                   )}
                 </span>
                 <span
                   className={`text-[10px] font-bold transition-colors ${
                     active
-                      ? "text-[#141B5E] dark:text-white"
+                      ? "text-[#14382C] dark:text-white"
                       : item.highlight
-                      ? "text-[#2563EB] dark:text-blue-300"
-                      : "text-slate-400 group-hover:text-[#141B5E] dark:group-hover:text-white"
+                      ? "text-[#A54B22] dark:text-blue-300"
+                      : "text-slate-400 group-hover:text-[#14382C] dark:group-hover:text-white"
                   }`}
                 >
                   {item.short}
@@ -206,10 +206,10 @@ export function StudentDockShell({
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Mode"}
             className="flex flex-col items-center gap-0.5 group cursor-pointer focus:outline-none"
           >
-            <span className="h-9 w-9 rounded-xl bg-[#F2F3F7] dark:bg-white/10 text-slate-600 dark:text-slate-300 group-hover:bg-[#141B5E] group-hover:text-white flex items-center justify-center transition-colors">
+            <span className="h-9 w-9 rounded-xl bg-[#F6F0E3] dark:bg-white/10 text-slate-600 dark:text-slate-300 group-hover:bg-[#14382C] group-hover:text-white flex items-center justify-center transition-colors">
               {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </span>
-            <span className="text-[9px] font-bold text-slate-400 group-hover:text-[#141B5E] dark:group-hover:text-white">
+            <span className="text-[9px] font-bold text-slate-400 group-hover:text-[#14382C] dark:group-hover:text-white">
               {isFullscreen ? "Exit" : "Full"}
             </span>
           </button>
@@ -219,7 +219,7 @@ export function StudentDockShell({
       {/* MAIN WORKSPACE COLUMN */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* TOP GLASS WORKSPACE BAR */}
-        <header className="sticky top-0 z-20 bg-[#F2F3F7]/85 dark:bg-[#0B101B]/85 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.06]">
+        <header className="sticky top-0 z-20 bg-[#F6F0E3]/85 dark:bg-[#0E1C17]/85 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.06]">
           <div className="h-16 px-4 sm:px-7 flex items-center justify-between gap-3 max-w-[1440px] mx-auto w-full">
             <div className="flex items-center gap-3 min-w-0">
               <Link href="/" className="md:hidden shrink-0">
@@ -228,7 +228,7 @@ export function StudentDockShell({
               {backHref && (
                 <Link
                   href={backHref}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 hover:border-[#2563EB] px-3 py-1.5 text-xs font-bold text-[#141B5E] dark:text-white transition-colors shrink-0 shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 hover:border-[#A54B22] px-3 py-1.5 text-xs font-bold text-[#14382C] dark:text-white transition-colors shrink-0 shadow-xs"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{backLabel || "Back"}</span>
@@ -237,7 +237,7 @@ export function StudentDockShell({
               {(pageTitle || pageSubtitle) && (
                 <div className="min-w-0">
                   {pageTitle && (
-                    <p className="text-sm sm:text-base font-bold text-[#141B5E] dark:text-white truncate">
+                    <p className="text-sm sm:text-base font-bold text-[#14382C] dark:text-white truncate">
                       {pageTitle}
                     </p>
                   )}
@@ -257,12 +257,12 @@ export function StudentDockShell({
                 <div className="flex items-center gap-1.5">
                   <Link
                     href="/dashboard?tab=account"
-                    className="hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 hover:border-[#2563EB]/40 shadow-xs transition-colors"
+                    className="hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 hover:border-[#A54B22]/40 shadow-xs transition-colors"
                   >
-                    <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#141B5E] to-[#2563EB] text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#14382C] to-[#A54B22] text-white text-[10px] font-bold flex items-center justify-center">
                       {initials}
                     </span>
-                    <span className="text-xs font-bold text-[#141B5E] dark:text-white">
+                    <span className="text-xs font-bold text-[#14382C] dark:text-white">
                       {firstName}
                     </span>
                   </Link>
@@ -273,7 +273,7 @@ export function StudentDockShell({
                       router.push("/login");
                     }}
                     title="Sign Out"
-                    className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer shadow-xs"
+                    className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer shadow-xs"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                   </button>
@@ -281,7 +281,7 @@ export function StudentDockShell({
               ) : (
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-[#141B5E] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors shadow-xs"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-[#14382C] hover:bg-[#A54B22] text-white text-xs font-bold transition-colors shadow-xs"
                 >
                   Sign In
                 </Link>
@@ -300,8 +300,8 @@ export function StudentDockShell({
                   href={item.href}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
                     active
-                      ? "bg-[#141B5E] dark:bg-[#2563EB] text-white shadow-sm"
-                      : "bg-white dark:bg-[#121A2B] text-slate-600 dark:text-slate-300 border border-black/[0.05] dark:border-white/10"
+                      ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-sm"
+                      : "bg-white dark:bg-[#142620] text-slate-600 dark:text-slate-300 border border-black/[0.05] dark:border-white/10"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />

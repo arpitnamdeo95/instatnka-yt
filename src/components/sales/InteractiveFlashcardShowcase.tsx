@@ -80,14 +80,14 @@ export function InteractiveFlashcardShowcase() {
           <Badge variant="violet">
             <Layers className="h-3.5 w-3.5" /> Interactive 3D Flashcards
           </Badge>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#14382C] dark:text-white">
             Tap, Flip &amp; Lock Facts Into Long-Term Memory
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
             High-contrast spaced-repetition flashcards with built-in audio pronunciation and memory hooks—crafted for effortless 2-minute phone revision.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-2xl bg-[#F2F3F7] dark:bg-white/10 px-4 py-2.5 text-xs font-mono font-bold text-[#141B5E] dark:text-[#C9F269] shrink-0">
+        <div className="inline-flex items-center gap-2 rounded-2xl bg-[#F6F0E3] dark:bg-white/10 px-4 py-2.5 text-xs font-mono font-bold text-[#14382C] dark:text-[#E6A63A] shrink-0">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           Mastered: {masteredCount} / {SAMPLE_CARDS.length}
         </div>
@@ -111,16 +111,16 @@ export function InteractiveFlashcardShowcase() {
               }`}
             >
               {/* Front Face */}
-              <div className="absolute inset-0 backface-hidden rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-[#F6F7FA] dark:bg-[#0B101B] border border-black/[0.07] dark:border-white/10 shadow-[0_20px_44px_-16px_rgba(20,27,94,0.16)]">
+              <div className="absolute inset-0 backface-hidden rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-[#ECE4D0] dark:bg-[#0E1C17] border border-black/[0.07] dark:border-white/10 shadow-[0_20px_44px_-16px_rgba(20,27,94,0.16)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:text-blue-400 px-3 py-1 text-xs font-bold">
+                  <span className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-blue-400 px-3 py-1 text-xs font-bold">
                     {card.tag}
                   </span>
                   <SpeakButton text={card.front} lang="en" />
                 </div>
 
                 <div className="text-center space-y-2.5">
-                  <p className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white">
+                  <p className="font-serif text-3xl sm:text-4xl font-bold text-[#14382C] dark:text-white">
                     {card.front}
                   </p>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -132,16 +132,16 @@ export function InteractiveFlashcardShowcase() {
                   <span className="font-mono text-slate-500 dark:text-slate-400 font-semibold">
                     {card.reviewInterval}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-white/10 px-3 py-1 font-bold text-[#2563EB] dark:text-[#C9F269] shadow-xs">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-white/10 px-3 py-1 font-bold text-[#A54B22] dark:text-[#E6A63A] shadow-xs">
                     <RotateCw className="h-3.5 w-3.5" /> Tap card to flip
                   </span>
                 </div>
               </div>
 
               {/* Back Face */}
-              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#141B5E] via-[#1B2B7C] to-[#2563EB] text-white border border-white/15 shadow-[0_24px_50px_-14px_rgba(37,99,235,0.45)]">
+              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#14382C] via-[#1B2B7C] to-[#A54B22] text-white border border-white/15 shadow-[0_24px_50px_-14px_rgba(37,99,235,0.45)]">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#C9F269] text-[#141B5E] px-3 py-1 text-xs font-bold">
+                  <span className="rounded-full bg-[#E6A63A] text-[#14382C] px-3 py-1 text-xs font-bold">
                     Answer &amp; Memory Hook
                   </span>
                   <SpeakButton
@@ -155,7 +155,7 @@ export function InteractiveFlashcardShowcase() {
                   {card.back}
                 </p>
 
-                <div className="rounded-2xl bg-black/25 border border-white/15 px-4 py-2.5 text-xs text-[#C9F269] flex items-center gap-2">
+                <div className="rounded-2xl bg-black/25 border border-white/15 px-4 py-2.5 text-xs text-[#E6A63A] flex items-center gap-2">
                   <Sparkles className="h-4 w-4 shrink-0" />
                   <span>
                     <strong className="text-white">Mnemonic:</strong> {card.mnemonic}
@@ -206,13 +206,13 @@ export function InteractiveFlashcardShowcase() {
           ].map((step) => (
             <div
               key={step.day}
-              className="rounded-2xl bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] p-4 flex items-start gap-3.5 hover:-translate-y-0.5 transition-transform"
+              className="rounded-2xl bg-[#ECE4D0] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] p-4 flex items-start gap-3.5 hover:-translate-y-0.5 transition-transform"
             >
-              <span className="rounded-xl bg-[#141B5E] text-[#C9F269] px-2.5 py-1 font-mono text-xs font-bold shrink-0">
+              <span className="rounded-xl bg-[#14382C] text-[#E6A63A] px-2.5 py-1 font-mono text-xs font-bold shrink-0">
                 {step.day}
               </span>
               <div>
-                <h3 className="font-bold text-sm text-[#141B5E] dark:text-white">{step.title}</h3>
+                <h3 className="font-bold text-sm text-[#14382C] dark:text-white">{step.title}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
                   {step.desc}
                 </p>

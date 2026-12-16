@@ -197,7 +197,7 @@ const MONTHS_2026: MonthCapsule[] = [
     code: "DEC",
     month: "December 2026",
     theme: "Year-End Grand Wrap & Final Cram Vault",
-    grad: "from-[#141B5E] via-[#2563EB] to-sky-500",
+    grad: "from-[#14382C] via-[#A54B22] to-sky-500",
     yieldPct: 99,
     mins: 20,
     slides: 16,
@@ -239,18 +239,18 @@ export function TimelineScrubber2026({
   };
 
   return (
-    <div className="rounded-[34px] bg-white dark:bg-[#121A2B] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(20,27,94,0.16)] space-y-8 overflow-hidden">
+    <div className="rounded-[34px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(20,27,94,0.16)] space-y-8 overflow-hidden">
       {/* Header + Auto-Reel Toggle */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2">
           <Badge variant="amber">
             <Calendar className="h-3.5 w-3.5" /> Interactive 2026 Time-Machine
           </Badge>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#141B5E] dark:text-white">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#14382C] dark:text-white">
             Scrub Through All 12 Months of 2026 in Seconds
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
-            Click any month or press <strong className="text-[#141B5E] dark:text-white">Auto-Reel</strong> to inspect how InstantKA condenses every single month of 2026 into one crisp video sprint + visual slide deck.
+            Click any month or press <strong className="text-[#14382C] dark:text-white">Auto-Reel</strong> to inspect how InstantKA condenses every single month of 2026 into one crisp video sprint + visual slide deck.
           </p>
         </div>
 
@@ -260,17 +260,17 @@ export function TimelineScrubber2026({
             onClick={() => setAutoPlay((p) => !p)}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer border ${
               autoPlay
-                ? "bg-[#141B5E] dark:bg-[#2563EB] text-white border-transparent shadow-md"
-                : "bg-[#F2F3F7] dark:bg-white/10 text-[#141B5E] dark:text-white border-black/10 dark:border-white/10"
+                ? "bg-[#14382C] dark:bg-[#A54B22] text-white border-transparent shadow-md"
+                : "bg-[#F6F0E3] dark:bg-white/10 text-[#14382C] dark:text-white border-black/10 dark:border-white/10"
             }`}
           >
             {autoPlay ? (
               <>
-                <Pause className="h-3.5 w-3.5 text-[#C9F269]" /> Auto-Reel Playing
+                <Pause className="h-3.5 w-3.5 text-[#E6A63A]" /> Auto-Reel Playing
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#C9F269]" /> Play 2026 Reel
+                <Play className="h-3.5 w-3.5 text-[#A54B22] dark:text-[#E6A63A]" /> Play 2026 Reel
               </>
             )}
           </button>
@@ -289,8 +289,8 @@ export function TimelineScrubber2026({
                 onClick={() => selectMonth(i)}
                 className={`rounded-2xl py-2.5 px-1 text-center font-mono text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? "bg-gradient-to-b from-[#2563EB] to-[#141B5E] text-white shadow-[0_10px_22px_-6px_rgba(37,99,235,0.65)] -translate-y-1 scale-105"
-                    : "bg-[#F2F3F7] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-white/12"
+                    ? "bg-gradient-to-b from-[#A54B22] to-[#14382C] text-white shadow-[0_10px_22px_-6px_rgba(37,99,235,0.65)] -translate-y-1 scale-105"
+                    : "bg-[#F6F0E3] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-white/12"
                 }`}
               >
                 {m.code}
@@ -300,9 +300,9 @@ export function TimelineScrubber2026({
         </div>
 
         {/* Continuous Scrubber Track */}
-        <div className="relative h-2 rounded-full bg-[#F2F3F7] dark:bg-white/10 overflow-hidden">
+        <div className="relative h-2 rounded-full bg-[#F6F0E3] dark:bg-white/10 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-[#C9F269] transition-all duration-500 ease-out"
+            className="h-full rounded-full bg-gradient-to-r from-[#A54B22] via-[#38BDF8] to-[#E6A63A] transition-all duration-500 ease-out"
             style={{ width: `${((idx + 1) / MONTHS_2026.length) * 100}%` }}
           />
         </div>
@@ -315,7 +315,7 @@ export function TimelineScrubber2026({
           <button
             type="button"
             onClick={() => selectMonth(prevIdx)}
-            className="hidden lg:flex lg:col-span-3 flex-col justify-between rounded-[24px] bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-5 text-left opacity-70 hover:opacity-100 transition-all duration-300 cursor-pointer h-64"
+            className="hidden lg:flex lg:col-span-3 flex-col justify-between rounded-[24px] bg-[#ECE4D0] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-5 text-left opacity-70 hover:opacity-100 transition-all duration-300 cursor-pointer h-64"
             style={{
               transform: "perspective(900px) rotateY(16deg) scale(0.94)",
             }}
@@ -325,8 +325,8 @@ export function TimelineScrubber2026({
               <span>{prev.code} 2026</span>
             </div>
             <div>
-              <p className="text-xs font-bold text-[#2563EB] mb-1">{prev.month}</p>
-              <p className="font-serif text-lg font-bold text-[#141B5E] dark:text-white line-clamp-2">
+              <p className="text-xs font-bold text-[#A54B22] mb-1">{prev.month}</p>
+              <p className="font-serif text-lg font-bold text-[#14382C] dark:text-white line-clamp-2">
                 {prev.theme}
               </p>
             </div>
@@ -338,7 +338,7 @@ export function TimelineScrubber2026({
           {/* Center Active 3D Hero Capsule */}
           <div
             key={current.code}
-            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#0B101B] shadow-[0_26px_60px_-18px_rgba(20,27,94,0.28)] animate-fade-slide-up"
+            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#0E1C17] shadow-[0_26px_60px_-18px_rgba(20,27,94,0.28)] animate-fade-slide-up"
           >
             {/* Dynamic Quarter Gradient Header */}
             <div
@@ -353,7 +353,7 @@ export function TimelineScrubber2026({
                 </h3>
               </div>
               <span className="rounded-2xl bg-black/25 backdrop-blur-xs border border-white/20 px-3.5 py-2 text-center">
-                <span className="block font-mono text-lg font-bold text-[#C9F269] leading-none">
+                <span className="block font-mono text-lg font-bold text-[#E6A63A] leading-none">
                   {current.yieldPct}%
                 </span>
                 <span className="text-[10px] uppercase tracking-wider text-white/80">
@@ -365,7 +365,7 @@ export function TimelineScrubber2026({
             {/* Body */}
             <div className="p-6 space-y-5">
               <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-[#2563EB] dark:text-blue-300 px-3 py-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-[#A54B22] dark:text-blue-300 px-3 py-1">
                   <Clock className="h-3.5 w-3.5" /> {current.mins} Min Crisp Video
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-1">
@@ -379,16 +379,16 @@ export function TimelineScrubber2026({
               <ul className="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
                 {current.highlights.map((h) => (
                   <li key={h} className="flex items-start gap-2.5">
-                    <span className="h-2 w-2 rounded-full bg-[#2563EB] mt-2 shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-[#A54B22] mt-2 shrink-0" />
                     <span>{h}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="rounded-2xl bg-[#141B5E] text-white px-4 py-3 text-xs flex items-center gap-2.5">
-                <Sparkles className="h-4 w-4 text-[#C9F269] shrink-0" />
+              <div className="rounded-2xl bg-[#14382C] text-white px-4 py-3 text-xs flex items-center gap-2.5">
+                <Sparkles className="h-4 w-4 text-[#E6A63A] shrink-0" />
                 <span>
-                  <strong className="text-[#C9F269]">Instant Hook:</strong> {current.hook}
+                  <strong className="text-[#E6A63A]">Instant Hook:</strong> {current.hook}
                 </span>
               </div>
 
@@ -423,7 +423,7 @@ export function TimelineScrubber2026({
           <button
             type="button"
             onClick={() => selectMonth(nextIdx)}
-            className="hidden lg:flex lg:col-span-3 flex-col justify-between rounded-[24px] bg-[#F6F7FA] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-5 text-left opacity-70 hover:opacity-100 transition-all duration-300 cursor-pointer h-64"
+            className="hidden lg:flex lg:col-span-3 flex-col justify-between rounded-[24px] bg-[#ECE4D0] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-5 text-left opacity-70 hover:opacity-100 transition-all duration-300 cursor-pointer h-64"
             style={{
               transform: "perspective(900px) rotateY(-16deg) scale(0.94)",
             }}
@@ -433,8 +433,8 @@ export function TimelineScrubber2026({
               <span>NEXT →</span>
             </div>
             <div>
-              <p className="text-xs font-bold text-[#2563EB] mb-1">{next.month}</p>
-              <p className="font-serif text-lg font-bold text-[#141B5E] dark:text-white line-clamp-2">
+              <p className="text-xs font-bold text-[#A54B22] mb-1">{next.month}</p>
+              <p className="font-serif text-lg font-bold text-[#14382C] dark:text-white line-clamp-2">
                 {next.theme}
               </p>
             </div>

@@ -39,7 +39,7 @@ export function Badge({
     default: "bg-sand text-ink border border-black/[0.06] dark:border-white/10",
     violet: "bg-blue-500/12 text-blue-700 dark:text-blue-300 border border-blue-500/25",
     teal: "bg-[#181A1F] dark:bg-blue-600 text-white border border-transparent",
-    amber: "bg-[#C9F269] text-[#181A1F] border border-[#b6e050]",
+    amber: "bg-[#E6A63A] text-[#181A1F] border border-[#b6e050]",
     danger: "bg-red-500/12 text-red-700 dark:text-red-300 border border-red-500/25",
     success: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25",
   };
