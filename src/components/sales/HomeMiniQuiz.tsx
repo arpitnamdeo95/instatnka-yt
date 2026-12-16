@@ -86,7 +86,7 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
   };
 
   return (
-    <div className="rounded-[32px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_18px_50px_-20px_rgba(20, 56, 44,0.14)]">
+    <div className="rounded-[32px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_18px_50px_-20px_rgba(20,56,44,0.14)]">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Copy */}
         <div className="lg:col-span-5 space-y-4">

@@ -100,10 +100,10 @@ export function DashboardHeroBanner({
 
   return (
     <div
-      className={`relative rounded-[32px] p-6 sm:p-8 text-white overflow-hidden ${
+      className={`relative rounded-[24px] sm:rounded-[32px] p-4 sm:p-8 text-white overflow-hidden ${
         hasPurchased
           ? "bg-gradient-to-br from-[#0F172A] via-[#14382C] to-[#1B4A3A] border-2 border-amber-400/50 shadow-[0_24px_60px_-18px_rgba(245,176,65,0.28)]"
-          : "bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1B4A3A] border border-white/15 shadow-[0_24px_60px_-18px_rgba(20, 56, 44,0.48)]"
+          : "bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1B4A3A] border border-white/15 shadow-[0_24px_60px_-18px_rgba(20,56,44,0.48)]"
       }`}
     >
       {/* Ambient Animated Studio Glows */}

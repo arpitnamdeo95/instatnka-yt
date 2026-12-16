@@ -180,7 +180,7 @@ export function StudyPlanSimulator({
       <SpotlightCard
         maxTilt={4}
         spotlightColor="rgba(201, 242, 105, 0.18)"
-        className="lg:col-span-6 rounded-[32px] bg-gradient-to-br from-[#14382C] via-[#192875] to-[#0F172A] text-white p-6 sm:p-8 shadow-[0_24px_60px_-18px_rgba(20, 56, 44,0.5)] border border-white/15"
+        className="lg:col-span-6 rounded-[32px] bg-gradient-to-br from-[#14382C] via-[#192875] to-[#0F172A] text-white p-6 sm:p-8 shadow-[0_24px_60px_-18px_rgba(20,56,44,0.5)] border border-white/15"
       >
         <div className="h-full flex flex-col justify-between gap-6">
           {/* Dynamic Result Banner */}

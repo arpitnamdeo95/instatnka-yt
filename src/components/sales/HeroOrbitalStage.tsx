@@ -161,7 +161,7 @@ export function HeroOrbitalStage({
       onMouseEnter={() => setPaused(true)}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className="h-full rounded-[32px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1D3587] text-white p-5 sm:p-7 shadow-[0_28px_70px_-16px_rgba(20, 56, 44,0.55)] border border-white/15 relative overflow-hidden flex flex-col justify-between gap-5"
+      className="h-full rounded-[32px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1D3587] text-white p-5 sm:p-7 shadow-[0_28px_70px_-16px_rgba(20,56,44,0.55)] border border-white/15 relative overflow-hidden flex flex-col justify-between gap-5"
     >
       {/* Animated Conic & Orbital Backdrop Rings */}
       <div

@@ -613,14 +613,14 @@ export default function DashboardPage() {
       {/* MAIN STUDIO CANVAS */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* TOP GLASS COMMAND BAR */}
-        <header className="sticky top-0 z-20 bg-[#F6F0E3]/85 dark:bg-[#0E1C17]/85 backdrop-blur-xl border-b border-black/[0.05] dark:border-white/[0.06]">
-          <div className="h-16 px-4 sm:px-7 flex items-center justify-between gap-3 max-w-[1440px] mx-auto w-full">
-            {/* Search Input with Cmd+K Hint */}
-            <div className="flex items-center gap-3 flex-1 max-w-md">
+        <header className="sticky top-0 z-20 bg-[#F6F0E3]/92 dark:bg-[#0E1C17]/92 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.06]">
+          <div className="h-14 sm:h-16 px-3.5 sm:px-7 flex items-center justify-between gap-2 sm:gap-3 max-w-[1440px] mx-auto w-full">
+            {/* Mobile Brand + Desktop Search Input with Cmd+K Hint */}
+            <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0 max-w-md">
               <Link href="/" className="md:hidden shrink-0">
-                <BrandLogo variant="icon" className="h-9 w-9 rounded-xl" />
+                <BrandLogo variant="auto" className="h-7 w-auto" />
               </Link>
-              <div className="relative flex-1">
+              <div className="relative flex-1 hidden sm:block">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   ref={searchInputRef}
@@ -648,19 +648,22 @@ export default function DashboardPage() {
             </div>
 
             {/* Top-Right Studio Controls */}
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              {/* Live 15-Minute Pomodoro Focus Sprint Timer */}
-              <FocusSprintTimer />
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              {/* Live 15-Minute Pomodoro Focus Sprint Timer (desktop/tablet) */}
+              <div className="hidden md:block">
+                <FocusSprintTimer />
+              </div>
 
               {/* Always-Visible Buy Premium CTA (disappears automatically after purchase) */}
               {!loading && !hasPurchased && course && (
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#14382C] hover:to-[#A54B22] text-[#14382C] hover:text-white px-3.5 py-1.5 text-xs font-extrabold shadow-[0_6px_18px_-4px_rgba(245,158,11,0.6)] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-[#14382C] hover:to-[#A54B22] text-[#14382C] hover:text-white px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold shadow-[0_6px_18px_-4px_rgba(245,158,11,0.6)] transition-all cursor-pointer"
                 >
                   <Crown className="h-3.5 w-3.5 fill-current" />
-                  <span>Buy Premium</span>
+                  <span className="sm:hidden">Pro</span>
+                  <span className="hidden sm:inline">Buy Premium</span>
                   <span className="hidden sm:inline font-mono">₹{course.priceInr}</span>
                 </button>
               )}
@@ -682,7 +685,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setAiOpen(true)}
                 title="Open Study Copilot"
-                className="relative h-9 w-9 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#A54B22] transition-colors cursor-pointer shadow-xs"
+                className="hidden sm:flex relative h-9 w-9 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#A54B22] transition-colors cursor-pointer shadow-xs"
               >
                 <Bell className="h-4 w-4" />
                 <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#A54B22]" />
@@ -743,6 +746,29 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          {/* Compact Mobile Search Row (only on small phones) */}
+          <div className="sm:hidden px-3.5 pb-2.5">
+            <div className="relative">
+              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search modules..."
+                className="w-full h-9 pl-9 pr-8 rounded-xl bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 text-xs text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#A54B22]/30"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
         </header>
 
         {/* WORKSPACE BODY */}
@@ -826,20 +852,20 @@ export default function DashboardPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                         <Link
                           href="/login"
-                          className="inline-flex items-center justify-center rounded-full border border-[#14382C]/25 px-4 py-2 text-xs font-bold text-[#14382C] dark:text-[#F6F0E3] hover:bg-white/60 transition-colors"
+                          className="inline-flex items-center justify-center rounded-full border border-[#14382C]/25 px-4 py-2.5 sm:py-2 text-xs font-bold text-[#14382C] dark:text-[#F6F0E3] hover:bg-white/60 transition-colors"
                         >
                           Sign In
                         </Link>
                         <button
                           type="button"
                           onClick={() => setCheckoutOpen(true)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#14382C] hover:bg-[#A54B22] text-[#F6F0E3] px-5 py-2.5 text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#14382C] hover:bg-[#A54B22] text-[#F6F0E3] px-4 sm:px-5 py-2.5 text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
                         >
                           <Crown className="h-3.5 w-3.5 text-[#E6A63A] fill-[#E6A63A]" />
-                          Buy Course — ₹{course.priceInr}
+                          Buy — ₹{course.priceInr}
                         </button>
                       </div>
                     </div>
@@ -936,30 +962,30 @@ export default function DashboardPage() {
                   </Link>
 
                   {/* 3 INTERACTIVE SPOTLIGHT KPI CARDS */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-4 items-stretch">
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
-                      className="h-full rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
+                      className="h-full rounded-[20px] sm:rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-3 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                          <span>Course Progress</span>
-                          <span className="h-8 w-8 rounded-xl bg-blue-600/10 text-[#A54B22] flex items-center justify-center shrink-0">
+                      <div className="space-y-2 sm:space-y-2.5 flex-1 flex flex-col justify-between">
+                        <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-500">
+                          <span className="truncate">Progress</span>
+                          <span className="hidden sm:flex h-8 w-8 rounded-xl bg-[#A54B22]/12 text-[#A54B22] items-center justify-center shrink-0">
                             <Trophy className="h-4 w-4" />
                           </span>
                         </div>
-                        <p className="font-serif text-3xl font-bold text-[#14382C] dark:text-white leading-none">
+                        <p className="font-serif text-xl sm:text-3xl font-bold text-[#14382C] dark:text-white leading-none">
                           {progressPct}%
                         </p>
-                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                        <div className="h-1.5 rounded-full bg-[#ECE4D0] dark:bg-white/10 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#A54B22] to-[#38BDF8]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#A54B22] to-[#E6A63A]"
                             style={{ width: `${Math.max(6, progressPct)}%` }}
                           />
                         </div>
-                        <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
-                          {completedCount} of {totalParts} lessons done
+                        <p className="text-[10px] sm:text-[11px] text-emerald-600 dark:text-emerald-400 font-bold truncate">
+                          {completedCount}/{totalParts} done
                         </p>
                       </div>
                     </SpotlightCard>
@@ -967,26 +993,26 @@ export default function DashboardPage() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
-                      className="h-full rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
+                      className="h-full rounded-[20px] sm:rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-3 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                          <span>Study Modules</span>
-                          <span className="h-8 w-8 rounded-xl bg-emerald-500/12 text-emerald-600 flex items-center justify-center shrink-0">
+                      <div className="space-y-2 sm:space-y-2.5 flex-1 flex flex-col justify-between">
+                        <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-500">
+                          <span className="truncate">Modules</span>
+                          <span className="hidden sm:flex h-8 w-8 rounded-xl bg-emerald-500/12 text-emerald-600 items-center justify-center shrink-0">
                             <Clock className="h-4 w-4" />
                           </span>
                         </div>
-                        <p className="font-serif text-3xl font-bold text-[#14382C] dark:text-white leading-none">
+                        <p className="font-serif text-xl sm:text-3xl font-bold text-[#14382C] dark:text-white leading-none">
                           {totalParts}
                         </p>
-                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                        <div className="h-1.5 rounded-full bg-[#ECE4D0] dark:bg-white/10 overflow-hidden">
                           <div
                             className="h-full rounded-full bg-emerald-500"
                             style={{ width: `${Math.max(10, avgWatchPct)}%` }}
                           />
                         </div>
-                        <p className="text-[11px] text-slate-500 font-medium">
-                          + {totalSlides} mobile e-book slides
+                        <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+                          {totalSlides} slides
                         </p>
                       </div>
                     </SpotlightCard>
@@ -994,38 +1020,38 @@ export default function DashboardPage() {
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("account")}
-                      className="h-full rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
+                      className="h-full rounded-[20px] sm:rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-3 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                          <span>Account &amp; Billing</span>
-                          <span className="h-8 w-8 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
+                      <div className="space-y-2 sm:space-y-2.5 flex-1 flex flex-col justify-between">
+                        <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-500">
+                          <span className="truncate">Plan</span>
+                          <span className="hidden sm:flex h-8 w-8 rounded-xl bg-amber-500/15 text-amber-600 items-center justify-center shrink-0">
                             <Award className="h-4 w-4" />
                           </span>
                         </div>
-                        <p className="font-serif text-3xl font-bold text-[#14382C] dark:text-white leading-none">
-                          {hasPurchased ? "Pro Pass" : "Preview"}
+                        <p className="font-serif text-xl sm:text-3xl font-bold text-[#14382C] dark:text-white leading-none truncate">
+                          {hasPurchased ? "Pro" : "Guest"}
                         </p>
-                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                        <div className="h-1.5 rounded-full bg-[#ECE4D0] dark:bg-white/10 overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               hasPurchased ? "bg-emerald-500 w-full" : "bg-amber-400 w-1/3"
                             }`}
                           />
                         </div>
-                        <p className="text-[11px] text-slate-500 font-medium truncate">
+                        <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
                           {purchase?.expiresAt
-                            ? `Valid till ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
-                            : "Invoice, devices & profile"}
+                            ? `Till ${new Date(purchase.expiresAt).toLocaleDateString("en-IN")}`
+                            : "Free preview"}
                         </p>
                       </div>
                     </SpotlightCard>
                   </div>
 
                   {/* FULL-WIDTH STUDY HUBS (OWN ROW SO IT NEVER COLLAPSES) */}
-                  <div className="w-full rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-6 space-y-4">
+                  <div className="w-full rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                     <div>
-                      <h2 className="text-xl font-bold tracking-tight text-[#14382C] dark:text-white">
+                      <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#14382C] dark:text-white">
                         Study Hubs
                       </h2>
                       <p className="text-xs text-slate-400 mt-0.5">
@@ -1033,7 +1059,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
                         <Link
                           href="/packs"
                           className="w-full h-full flex group"

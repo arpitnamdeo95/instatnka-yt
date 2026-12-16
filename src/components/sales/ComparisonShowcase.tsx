@@ -174,7 +174,7 @@ export function ComparisonShowcase() {
 
         <Tilt3DCard
           maxTilt={5}
-          className="rounded-[26px] bg-gradient-to-br from-[#14382C] via-[#1B2B7C] to-[#A54B22] text-white p-6 sm:p-7 space-y-4 shadow-[0_20px_48px_-16px_rgba(20, 56, 44,0.45)] border border-white/15"
+          className="rounded-[26px] bg-gradient-to-br from-[#14382C] via-[#1B2B7C] to-[#A54B22] text-white p-6 sm:p-7 space-y-4 shadow-[0_20px_48px_-16px_rgba(20,56,44,0.45)] border border-white/15"
         >
           <p className="text-xs font-bold uppercase tracking-widest text-[#E6A63A]">
             With InstantKA Studio

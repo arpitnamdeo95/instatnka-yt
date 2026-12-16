@@ -239,7 +239,7 @@ export function TimelineScrubber2026({
   };
 
   return (
-    <div className="rounded-[34px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(20, 56, 44,0.16)] space-y-8 overflow-hidden">
+    <div className="rounded-[34px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(20,56,44,0.16)] space-y-8 overflow-hidden">
       {/* Header + Auto-Reel Toggle */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2">
@@ -289,7 +289,7 @@ export function TimelineScrubber2026({
                 onClick={() => selectMonth(i)}
                 className={`rounded-2xl py-2.5 px-1 text-center font-mono text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? "bg-gradient-to-b from-[#A54B22] to-[#14382C] text-white shadow-[0_10px_22px_-6px_rgba(165, 75, 34,0.65)] -translate-y-1 scale-105"
+                    ? "bg-gradient-to-b from-[#A54B22] to-[#14382C] text-white shadow-[0_10px_22px_-6px_rgba(165,75,34,0.65)] -translate-y-1 scale-105"
                     : "bg-[#F6F0E3] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-[#ECE4D0] dark:hover:bg-white/12"
                 }`}
               >
@@ -338,7 +338,7 @@ export function TimelineScrubber2026({
           {/* Center Active 3D Hero Capsule */}
           <div
             key={current.code}
-            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#0E1C17] shadow-[0_26px_60px_-18px_rgba(20, 56, 44,0.28)] animate-fade-slide-up"
+            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#0E1C17] shadow-[0_26px_60px_-18px_rgba(20,56,44,0.28)] animate-fade-slide-up"
           >
             {/* Dynamic Quarter Gradient Header */}
             <div

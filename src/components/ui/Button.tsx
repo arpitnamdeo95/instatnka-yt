@@ -20,7 +20,7 @@ export function Button({
 
   const variants: Record<string, string> = {
     primary:
-      "bg-gradient-to-r from-[#A54B22] to-[#8C3E1B] text-white hover:from-[#8C3E1B] hover:to-[#181A1F] shadow-[0_10px_24px_-8px_rgba(165, 75, 34,0.55)]",
+      "bg-gradient-to-r from-[#A54B22] to-[#8C3E1B] text-white hover:from-[#8C3E1B] hover:to-[#181A1F] shadow-[0_10px_24px_-8px_rgba(165,75,34,0.55)]",
     teal:
       "bg-[#181A1F] dark:bg-[#14382C] text-white hover:bg-[#A54B22] shadow-[0_8px_20px_-6px_rgba(24,26,31,0.35)]",
     secondary:

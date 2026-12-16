@@ -58,7 +58,7 @@ export function StudioPreviewShowcase({
   const [tab, setTab] = useState<TabId>("player");
 
   return (
-    <div className="rounded-[34px] bg-gradient-to-br from-[#0F172A] via-[#14382C] to-[#1B4A3A] p-6 sm:p-10 text-white shadow-[0_28px_70px_-20px_rgba(20, 56, 44,0.55)] border border-white/10 relative overflow-hidden">
+    <div className="rounded-[34px] bg-gradient-to-br from-[#0F172A] via-[#14382C] to-[#1B4A3A] p-6 sm:p-10 text-white shadow-[0_28px_70px_-20px_rgba(20,56,44,0.55)] border border-white/10 relative overflow-hidden">
       {/* Ambient glow inside dark showcase */}
       <div
         aria-hidden="true"

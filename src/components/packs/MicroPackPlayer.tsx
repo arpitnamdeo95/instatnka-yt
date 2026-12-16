@@ -353,7 +353,7 @@ export function MicroPackPlayer({
               if (diff < -45 && slideIdx > 0) goToSlide(slideIdx - 1);
               setTouchStartX(null);
             }}
-            className="w-full max-w-[430px] sm:aspect-[9/16] min-h-[600px] rounded-[30px] bg-white dark:bg-[#142620] border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_-15px_rgba(20, 56, 44,0.18)] p-5 sm:p-6 flex flex-col justify-between gap-4 select-none"
+            className="w-full max-w-[430px] sm:aspect-[9/16] min-h-[600px] rounded-[30px] bg-white dark:bg-[#142620] border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_60px_-15px_rgba(20,56,44,0.18)] p-5 sm:p-6 flex flex-col justify-between gap-4 select-none"
           >
             {/* Top E-Book Page Bar */}
             <div className="space-y-2.5">
