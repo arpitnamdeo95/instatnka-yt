@@ -74,7 +74,7 @@ export function RadarMastery3D({ axes }: RadarMastery3DProps) {
         {/* Ambient 3D Cobalt Glow Behind Mesh */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-36 w-36 rounded-full bg-blue-500/25 blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-36 w-36 rounded-full bg-[#14382C]/25 blur-3xl"
         />
 
         <svg viewBox="0 0 320 280" className="w-full h-auto overflow-visible relative z-10">

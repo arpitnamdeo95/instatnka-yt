@@ -86,7 +86,7 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
   };
 
   return (
-    <div className="rounded-[32px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_18px_50px_-20px_rgba(20,27,94,0.14)]">
+    <div className="rounded-[32px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_18px_50px_-20px_rgba(20, 56, 44,0.14)]">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Copy */}
         <div className="lg:col-span-5 space-y-4">
@@ -160,7 +160,7 @@ export function HomeMiniQuiz({ onEnrollClick }: { onEnrollClick: () => void }) {
             ) : (
               <div key={current.id} className="space-y-4 animate-fade-slide-up">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-blue-400 px-3 py-1 text-[11px] font-bold">
+                  <span className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-[#E6A63A] px-3 py-1 text-[11px] font-bold">
                     {current.tag}
                   </span>
                   <span className="text-xs font-mono font-bold text-slate-400">

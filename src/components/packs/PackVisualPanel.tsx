@@ -16,7 +16,7 @@ interface PackVisualPanelProps {
 function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
   const h = highlight.toLowerCase();
   const isLit = (key: string) => h === "all" || h === key;
-  const strokeFor = (key: string) => (isLit(key) ? "#38BDF8" : "#475569");
+  const strokeFor = (key: string) => (isLit(key) ? "#E6A63A" : "#475569");
   const widthFor = (key: string) => (isLit(key) ? 5.5 : 3);
   const labelColor = (key: string) => (isLit(key) ? "#E6A63A" : "#CBD5E1");
 
@@ -51,7 +51,7 @@ function IndusRiverMap({ highlight = "all" }: { highlight?: string }) {
       <path
         d="M 192 276 L 146 300"
         fill="none"
-        stroke="#38BDF8"
+        stroke="#E6A63A"
         strokeWidth="3.5"
         strokeLinecap="round"
       />
@@ -134,7 +134,7 @@ export function PackVisualPanel({
   if (visualType === "image" && imageUrl) {
     return (
       <div className="rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-4 shadow-xs flex flex-col justify-between min-h-[290px] sm:min-h-[340px]">
-        <div className="relative flex-1 rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0F172A] flex items-center justify-center">
+        <div className="relative flex-1 rounded-2xl overflow-hidden bg-[#ECE4D0] dark:bg-[#0F172A] flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageUrl}

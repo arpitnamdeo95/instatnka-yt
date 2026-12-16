@@ -146,7 +146,7 @@ export function CourseIncludesCard({
           const cardBody = (
             <>
               <div className="flex items-center justify-between gap-2">
-                <span className="h-9 w-9 rounded-xl bg-blue-600/10 text-[#A54B22] flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-xl bg-[#A54B22]/12 text-[#A54B22] flex items-center justify-center shrink-0">
                   <Icon className="h-4 w-4" />
                 </span>
                 {item.unlocked ? (

@@ -111,9 +111,9 @@ export function InteractiveFlashcardShowcase() {
               }`}
             >
               {/* Front Face */}
-              <div className="absolute inset-0 backface-hidden rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-[#ECE4D0] dark:bg-[#0E1C17] border border-black/[0.07] dark:border-white/10 shadow-[0_20px_44px_-16px_rgba(20,27,94,0.16)]">
+              <div className="absolute inset-0 backface-hidden rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-[#ECE4D0] dark:bg-[#0E1C17] border border-black/[0.07] dark:border-white/10 shadow-[0_20px_44px_-16px_rgba(20, 56, 44,0.16)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-blue-400 px-3 py-1 text-xs font-bold">
+                  <span className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-[#E6A63A] px-3 py-1 text-xs font-bold">
                     {card.tag}
                   </span>
                   <SpeakButton text={card.front} lang="en" />
@@ -139,7 +139,7 @@ export function InteractiveFlashcardShowcase() {
               </div>
 
               {/* Back Face */}
-              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#14382C] via-[#1B2B7C] to-[#A54B22] text-white border border-white/15 shadow-[0_24px_50px_-14px_rgba(37,99,235,0.45)]">
+              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-[26px] p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#14382C] via-[#1B2B7C] to-[#A54B22] text-white border border-white/15 shadow-[0_24px_50px_-14px_rgba(165, 75, 34,0.45)]">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-[#E6A63A] text-[#14382C] px-3 py-1 text-xs font-bold">
                     Answer &amp; Memory Hook

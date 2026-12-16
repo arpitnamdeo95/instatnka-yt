@@ -84,7 +84,7 @@ export function ComparisonShowcase() {
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
                   isActive
                     ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-[#ECE4D0] dark:hover:bg-white/5"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -128,9 +128,9 @@ export function ComparisonShowcase() {
           </div>
 
           {/* InstantKA Way */}
-          <div className="rounded-2xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-500/30 p-5 space-y-4">
+          <div className="rounded-2xl bg-[#ECE4D0]/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-500/30 p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#A54B22] dark:text-blue-400">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#A54B22] dark:text-[#E6A63A]">
                 <CheckCircle2 className="h-4 w-4" /> InstantKA Method
               </span>
               <span className="font-mono text-sm font-bold text-[#14382C] dark:text-[#E6A63A]">
@@ -174,7 +174,7 @@ export function ComparisonShowcase() {
 
         <Tilt3DCard
           maxTilt={5}
-          className="rounded-[26px] bg-gradient-to-br from-[#14382C] via-[#1B2B7C] to-[#A54B22] text-white p-6 sm:p-7 space-y-4 shadow-[0_20px_48px_-16px_rgba(20,27,94,0.45)] border border-white/15"
+          className="rounded-[26px] bg-gradient-to-br from-[#14382C] via-[#1B2B7C] to-[#A54B22] text-white p-6 sm:p-7 space-y-4 shadow-[0_20px_48px_-16px_rgba(20, 56, 44,0.45)] border border-white/15"
         >
           <p className="text-xs font-bold uppercase tracking-widest text-[#E6A63A]">
             With InstantKA Studio

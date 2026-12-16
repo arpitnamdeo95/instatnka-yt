@@ -314,7 +314,7 @@ export function CheckoutModal({
             </div>
           ) : !user ? (
             <div className="space-y-4 text-center py-2">
-              <div className="h-12 w-12 rounded-2xl bg-blue-600/10 text-[#A54B22] flex items-center justify-center mx-auto">
+              <div className="h-12 w-12 rounded-2xl bg-[#A54B22]/12 text-[#A54B22] flex items-center justify-center mx-auto">
                 <Lock className="h-6 w-6" />
               </div>
               <div className="space-y-1.5">

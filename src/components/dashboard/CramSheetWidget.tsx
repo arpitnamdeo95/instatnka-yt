@@ -193,7 +193,7 @@ export function CramSheetWidget({ userId }: { userId: string }) {
                 className="rounded-2xl bg-[#ECE4D0] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] px-3.5 py-2.5 flex items-start justify-between gap-2.5 hover:border-[#A54B22]/30 transition-colors"
               >
                 <div className="space-y-1 min-w-0">
-                  <span className="inline-block rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-blue-300 px-2 py-0.5 text-[10px] font-bold">
+                  <span className="inline-block rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-[#E6A63A] px-2 py-0.5 text-[10px] font-bold">
                     {f.tag}
                   </span>
                   <p className="text-xs text-[#181A1F] dark:text-slate-200 leading-relaxed">

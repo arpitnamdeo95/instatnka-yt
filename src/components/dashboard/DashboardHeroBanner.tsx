@@ -103,7 +103,7 @@ export function DashboardHeroBanner({
       className={`relative rounded-[32px] p-6 sm:p-8 text-white overflow-hidden ${
         hasPurchased
           ? "bg-gradient-to-br from-[#0F172A] via-[#14382C] to-[#1B4A3A] border-2 border-amber-400/50 shadow-[0_24px_60px_-18px_rgba(245,176,65,0.28)]"
-          : "bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1B4A3A] border border-white/15 shadow-[0_24px_60px_-18px_rgba(20,27,94,0.48)]"
+          : "bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1B4A3A] border border-white/15 shadow-[0_24px_60px_-18px_rgba(20, 56, 44,0.48)]"
       }`}
     >
       {/* Ambient Animated Studio Glows */}
@@ -295,7 +295,7 @@ export function DashboardHeroBanner({
                     </div>
                     <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#E6A63A] transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-[#E6A63A] to-[#E6A63A] transition-all duration-500"
                         style={{ width: `${Math.max(6, resumeWatchedPct)}%` }}
                       />
                     </div>

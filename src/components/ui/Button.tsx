@@ -20,13 +20,13 @@ export function Button({
 
   const variants: Record<string, string> = {
     primary:
-      "bg-gradient-to-r from-[#A54B22] to-[#8C3E1B] text-white hover:from-[#8C3E1B] hover:to-[#181A1F] shadow-[0_10px_24px_-8px_rgba(37,99,235,0.55)]",
+      "bg-gradient-to-r from-[#A54B22] to-[#8C3E1B] text-white hover:from-[#8C3E1B] hover:to-[#181A1F] shadow-[0_10px_24px_-8px_rgba(165, 75, 34,0.55)]",
     teal:
-      "bg-[#181A1F] dark:bg-blue-600 text-white hover:bg-[#A54B22] shadow-[0_8px_20px_-6px_rgba(24,26,31,0.35)]",
+      "bg-[#181A1F] dark:bg-[#14382C] text-white hover:bg-[#A54B22] shadow-[0_8px_20px_-6px_rgba(24,26,31,0.35)]",
     secondary:
       "bg-sand text-ink hover:bg-[#181A1F] hover:text-white",
     outline:
-      "border border-black/12 dark:border-white/15 bg-white dark:bg-[#142620] text-[#181A1F] dark:text-white hover:bg-[#181A1F] hover:text-white dark:hover:bg-blue-600 shadow-xs",
+      "border border-black/12 dark:border-white/15 bg-white dark:bg-[#142620] text-[#181A1F] dark:text-white hover:bg-[#181A1F] hover:text-white dark:hover:bg-[#14382C] shadow-xs",
     ghost:
       "text-slate-600 dark:text-slate-300 hover:text-[#181A1F] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10",
     danger:

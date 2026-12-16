@@ -61,7 +61,7 @@ import { FocusSprintTimer } from "@/components/dashboard/FocusSprintTimer";
 import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
-type DashboardTab = "overview" | "courses" | "curriculum" | "notes" | "account";
+type DashboardTab = "overview" | "courses" | "curriculum" | "account";
 type LessonFilter = "all" | "active" | "saved" | "done";
 
 interface ProgressEntry {
@@ -210,7 +210,6 @@ export default function DashboardPage() {
           tabParam === "overview" ||
           tabParam === "courses" ||
           tabParam === "curriculum" ||
-          tabParam === "notes" ||
           tabParam === "account"
         ) {
           setActiveTab(tabParam);
@@ -422,13 +421,6 @@ export default function DashboardPage() {
       badge: totalParts || undefined,
       icon: BookOpen,
     },
-    {
-      id: "notes",
-      label: "Revision Notes",
-      short: "Notes",
-      badge: savedNotesCount || undefined,
-      icon: FileText,
-    },
     { id: "account", label: "Settings & Profile", short: "Settings", icon: User },
   ];
 
@@ -635,7 +627,7 @@ export default function DashboardPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search lessons or your notes..."
+                  placeholder="Search modules..."
                   className="w-full h-10 pl-10 pr-14 rounded-2xl bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 text-sm text-[#181A1F] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#A54B22]/30 transition-all shadow-xs"
                 />
                 {searchQuery ? (
@@ -972,8 +964,8 @@ export default function DashboardPage() {
                     </div>
                   </Link>
 
-                  {/* 4 INTERACTIVE SPOTLIGHT KPI CARDS */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+                  {/* 3 INTERACTIVE SPOTLIGHT KPI CARDS */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
                     <SpotlightCard
                       maxTilt={0}
                       onClick={() => setActiveTab("curriculum")}
@@ -1024,38 +1016,6 @@ export default function DashboardPage() {
                         </div>
                         <p className="text-[11px] text-slate-500 font-medium">
                           + {totalSlides} mobile e-book slides
-                        </p>
-                      </div>
-                    </SpotlightCard>
-
-                    <SpotlightCard
-                      maxTilt={0}
-                      onClick={() => setActiveTab("notes")}
-                      className="h-full rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-4 sm:p-5 shadow-xs cursor-pointer flex flex-col justify-between"
-                    >
-                      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                          <span>Private Notes</span>
-                          <span className="h-8 w-8 rounded-xl bg-violet-500/12 text-violet-600 flex items-center justify-center shrink-0">
-                            <FileText className="h-4 w-4" />
-                          </span>
-                        </div>
-                        <p className="font-serif text-3xl font-bold text-[#14382C] dark:text-white leading-none">
-                          {savedNotesCount}
-                        </p>
-                        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-violet-500"
-                            style={{
-                              width: `${Math.min(
-                                100,
-                                Math.max(8, Math.round((savedNotesCount / Math.max(1, totalParts)) * 100))
-                              )}%`,
-                            }}
-                          />
-                        </div>
-                        <p className="text-[11px] text-[#A54B22] dark:text-blue-400 font-bold">
-                          Open &amp; edit vault →
                         </p>
                       </div>
                     </SpotlightCard>
@@ -1672,13 +1632,12 @@ export default function DashboardPage() {
                                   <Download className="h-3.5 w-3.5" /> Invoice
                                 </a>
                               ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab("notes")}
-                                  className="h-10 rounded-2xl bg-[#F6F0E3] dark:bg-white/10 text-xs font-bold text-[#14382C] dark:text-white cursor-pointer"
+                                <Link
+                                  href="/packs"
+                                  className="h-10 rounded-2xl bg-[#F6F0E3] dark:bg-white/10 text-xs font-bold text-[#14382C] dark:text-white flex items-center justify-center"
                                 >
-                                  My Notes
-                                </button>
+                                  Micro-Packs
+                                </Link>
                               )}
                             </div>
                           ) : (
@@ -2166,174 +2125,6 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              {/* TAB 3: PRIVATE REVISION NOTES VAULT */}
-              {activeTab === "notes" && (
-                <div className="space-y-5 animate-fade-slide-up">
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                      <Badge variant="violet">Cloud-Synced Study Vault</Badge>
-                      <h2 className="font-serif text-3xl font-bold text-[#14382C] dark:text-white mt-1.5">
-                        My Private Revision Notes
-                      </h2>
-                      <p className="text-sm text-slate-500">
-                        Every note syncs privately to your account across phone and laptop.
-                      </p>
-                    </div>
-
-                    <div className="inline-flex rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 p-1 text-xs font-bold">
-                      <button
-                        type="button"
-                        onClick={() => setNotesOnlySaved(false)}
-                        className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
-                          !notesOnlySaved
-                            ? "bg-[#14382C] dark:bg-[#A54B22] text-white"
-                            : "text-slate-500"
-                        }`}
-                      >
-                        All Lessons ({allParts.length})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setNotesOnlySaved(true)}
-                        className={`rounded-full px-3.5 py-1.5 transition-all cursor-pointer ${
-                          notesOnlySaved
-                            ? "bg-[#14382C] dark:bg-[#A54B22] text-white"
-                            : "text-slate-500"
-                        }`}
-                      >
-                        Saved Notes ({savedNotesCount})
-                      </button>
-                    </div>
-                  </div>
-
-                  {noteStatus && (
-                    <div className="rounded-2xl bg-emerald-500/12 border border-emerald-500/25 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                      {noteStatus}
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {allParts
-                      .filter((pt) => (notesOnlySaved ? Boolean(notesMap[pt.id]) : true))
-                      .map((pt) => {
-                        const existing = notesMap[pt.id];
-                        const isEditing = editingPartId === pt.id;
-                        return (
-                          <SpotlightCard
-                            key={pt.id}
-                            maxTilt={0}
-                            className="rounded-[24px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] p-5 shadow-sm"
-                          >
-                            <div className="h-full flex flex-col justify-between gap-3">
-                              <div className="space-y-2.5">
-                                <div className="flex items-start justify-between gap-2">
-                                  <Link
-                                    href={`/course/${pt.id}`}
-                                    className="font-bold text-sm text-[#14382C] dark:text-white hover:text-[#A54B22]"
-                                  >
-                                    {pt.title}
-                                  </Link>
-                                  <span
-                                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold shrink-0 ${
-                                      existing
-                                        ? "bg-[#E6A63A] text-[#14382C]"
-                                        : "bg-slate-100 dark:bg-white/10 text-slate-500"
-                                    }`}
-                                  >
-                                    {existing ? "Synced" : "Empty"}
-                                  </span>
-                                </div>
-
-                                {isEditing ? (
-                                  <div className="space-y-2.5">
-                                    {/* Quick 1-Tap Note Starter Chips */}
-                                    <div className="flex flex-wrap gap-1.5">
-                                      {[
-                                        { label: "+ Memory Hook", prefix: "⚡ Hook: " },
-                                        { label: "+ Key Article/Date", prefix: "📌 Fact: " },
-                                        { label: "+ Exam Trap", prefix: "⚠️ Watch out: " },
-                                      ].map((tpl) => (
-                                        <button
-                                          key={tpl.label}
-                                          type="button"
-                                          onClick={() =>
-                                            setDraftNote((prev) =>
-                                              prev
-                                                ? `${prev}\n${tpl.prefix}`
-                                                : tpl.prefix
-                                            )
-                                          }
-                                          className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-blue-300 px-2.5 py-0.5 text-[10px] font-bold hover:bg-[#A54B22] hover:text-white transition-colors cursor-pointer"
-                                        >
-                                          {tpl.label}
-                                        </button>
-                                      ))}
-                                    </div>
-
-                                    <textarea
-                                      rows={4}
-                                      value={draftNote}
-                                      onChange={(e) => setDraftNote(e.target.value)}
-                                      placeholder="Write key dates, articles, or memory hooks..."
-                                      className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-[#ECE4D0] dark:bg-[#0E1C17] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A54B22]/30"
-                                    />
-                                    <div className="flex items-center gap-2">
-                                      <Button
-                                        variant="primary"
-                                        size="sm"
-                                        onClick={async () => {
-                                          await saveNote(pt.id);
-                                          setEditingPartId("");
-                                        }}
-                                      >
-                                        <Save className="h-3.5 w-3.5" /> Save Note
-                                      </Button>
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => setEditingPartId("")}
-                                      >
-                                        Cancel
-                                      </Button>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <p className="text-xs text-slate-500 dark:text-slate-400 whitespace-pre-wrap leading-relaxed min-h-[52px]">
-                                    {existing?.noteText ||
-                                      "No revision note written for this lesson yet. Tap Add Note to jot down dates or memory hooks."}
-                                  </p>
-                                )}
-                              </div>
-
-                              {!isEditing && (
-                                <div className="flex items-center justify-between pt-3 border-t border-black/[0.05] dark:border-white/[0.07]">
-                                  <span className="text-[11px] text-slate-400">
-                                    {existing?.updatedAt
-                                      ? `Updated ${new Date(existing.updatedAt).toLocaleDateString(
-                                          "en-IN"
-                                        )}`
-                                      : "Private to your account"}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setEditingPartId(pt.id);
-                                      setDraftNote(existing?.noteText || "");
-                                    }}
-                                    className="rounded-full bg-[#F6F0E3] dark:bg-white/10 hover:bg-[#14382C] hover:text-white px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer"
-                                  >
-                                    {existing ? "Edit Note" : "+ Add Note"}
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          </SpotlightCard>
-                        );
-                      })}
-                  </div>
-                </div>
-              )}
-
               {/* TAB 5: RICH STUDENT SETTINGS & ACCOUNT */}
               {activeTab === "account" && (
                 <div className="animate-fade-slide-up">
@@ -2484,17 +2275,14 @@ export default function DashboardPage() {
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                 Quick Studio Jumps
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("notes");
-                  setAiOpen(false);
-                }}
-                className="w-full flex items-center justify-between rounded-2xl bg-[#F6F0E3] dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-white/10 px-4 py-3 text-xs font-bold cursor-pointer transition-colors"
+              <Link
+                href="/packs"
+                onClick={() => setAiOpen(false)}
+                className="w-full flex items-center justify-between rounded-2xl bg-[#F6F0E3] dark:bg-white/5 hover:bg-[#ECE4D0] dark:hover:bg-white/10 px-4 py-3 text-xs font-bold transition-colors"
               >
-                <span>Open my {savedNotesCount} saved revision notes</span>
+                <span>Open 9:16 Micro-Topic E-Books</span>
                 <ArrowRight className="h-3.5 w-3.5 text-[#A54B22]" />
-              </button>
+              </Link>
               {hasPurchased ? (
                 <Link
                   href="/word-rain"

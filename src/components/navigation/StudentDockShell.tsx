@@ -88,14 +88,6 @@ const DOCK_ITEMS: DockItem[] = [
       p.startsWith("/weak-topics"),
   },
   {
-    id: "notes",
-    label: "Revision Notes",
-    short: "Notes",
-    href: "/dashboard?tab=notes",
-    icon: FileText,
-    match: () => false,
-  },
-  {
     id: "account",
     label: "Settings & Profile",
     short: "Settings",
@@ -140,7 +132,7 @@ export function StudentDockShell({
   return (
     <div className="min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
       {/* PERSISTENT FLOATING GLASS STUDIO DOCK RAIL (DESKTOP) */}
-      <aside className="hidden md:flex md:w-[92px] md:my-3 md:ml-3 flex-col items-center justify-between py-5 rounded-[28px] bg-white/95 dark:bg-[#142620]/95 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_20px_50px_-18px_rgba(20,27,94,0.16)] sticky top-3 h-[calc(100vh-24px)] shrink-0 z-30">
+      <aside className="hidden md:flex md:w-[92px] md:my-3 md:ml-3 flex-col items-center justify-between py-5 rounded-[28px] bg-white/95 dark:bg-[#142620]/95 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_20px_50px_-18px_rgba(20, 56, 44,0.16)] sticky top-3 h-[calc(100vh-24px)] shrink-0 z-30">
         {/* Top Brand Mark */}
         <Link
           href="/"
@@ -171,9 +163,9 @@ export function StudentDockShell({
                 <span
                   className={`relative h-11 w-11 rounded-2xl flex items-center justify-center transition-all duration-200 ${
                     active
-                      ? "bg-gradient-to-br from-[#14382C] to-[#A54B22] text-white shadow-[0_10px_22px_-5px_rgba(37,99,235,0.55)] scale-105"
+                      ? "bg-gradient-to-br from-[#14382C] to-[#A54B22] text-white shadow-[0_10px_22px_-5px_rgba(165, 75, 34,0.55)] scale-105"
                       : item.highlight
-                      ? "bg-blue-600/10 text-[#A54B22] dark:text-blue-300 group-hover:bg-[#14382C] group-hover:text-white"
+                      ? "bg-[#A54B22]/12 text-[#A54B22] dark:text-[#E6A63A] group-hover:bg-[#14382C] group-hover:text-white"
                       : "text-slate-500 dark:text-slate-400 bg-transparent group-hover:bg-[#F6F0E3] dark:group-hover:bg-white/10 group-hover:text-[#14382C] dark:group-hover:text-white"
                   }`}
                 >
@@ -187,7 +179,7 @@ export function StudentDockShell({
                     active
                       ? "text-[#14382C] dark:text-white"
                       : item.highlight
-                      ? "text-[#A54B22] dark:text-blue-300"
+                      ? "text-[#A54B22] dark:text-[#E6A63A]"
                       : "text-slate-400 group-hover:text-[#14382C] dark:group-hover:text-white"
                   }`}
                 >

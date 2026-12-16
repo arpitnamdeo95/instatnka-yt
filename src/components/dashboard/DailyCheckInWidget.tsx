@@ -236,7 +236,7 @@ export function DailyCheckInWidget({ userId }: { userId: string }) {
         ) : (
           <div key={current.id} className="space-y-3.5 animate-fade-slide-up">
             <div className="flex items-center justify-between text-xs">
-              <span className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-blue-300 px-2.5 py-0.5 font-bold">
+              <span className="rounded-full bg-[#A54B22]/10 text-[#A54B22] dark:text-[#E6A63A] px-2.5 py-0.5 font-bold">
                 {current.tag}
               </span>
               <span className="font-mono font-bold text-slate-400">

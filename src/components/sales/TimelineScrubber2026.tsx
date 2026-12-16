@@ -32,7 +32,7 @@ const MONTHS_2026: MonthCapsule[] = [
     code: "JAN",
     month: "January 2026",
     theme: "Republic Day Honours & Padma Awards",
-    grad: "from-blue-600 via-indigo-600 to-cyan-500",
+    grad: "from-[#14382C] via-indigo-600 to-cyan-500",
     yieldPct: 96,
     mins: 17,
     slides: 14,
@@ -77,7 +77,7 @@ const MONTHS_2026: MonthCapsule[] = [
     code: "APR",
     month: "April 2026",
     theme: "RBI Monetary Policy & Climate Tech",
-    grad: "from-sky-600 via-blue-600 to-indigo-700",
+    grad: "from-[#14382C] via-blue-600 to-indigo-700",
     yieldPct: 90,
     mins: 15,
     slides: 11,
@@ -122,7 +122,7 @@ const MONTHS_2026: MonthCapsule[] = [
     code: "JUL",
     month: "July 2026",
     theme: "Monsoon Session Bills & Wimbledon",
-    grad: "from-indigo-600 via-blue-700 to-sky-500",
+    grad: "from-[#14382C] via-blue-700 to-sky-500",
     yieldPct: 94,
     mins: 17,
     slides: 13,
@@ -239,7 +239,7 @@ export function TimelineScrubber2026({
   };
 
   return (
-    <div className="rounded-[34px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(20,27,94,0.16)] space-y-8 overflow-hidden">
+    <div className="rounded-[34px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-10 shadow-[0_24px_64px_-24px_rgba(20, 56, 44,0.16)] space-y-8 overflow-hidden">
       {/* Header + Auto-Reel Toggle */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2">
@@ -289,8 +289,8 @@ export function TimelineScrubber2026({
                 onClick={() => selectMonth(i)}
                 className={`rounded-2xl py-2.5 px-1 text-center font-mono text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? "bg-gradient-to-b from-[#A54B22] to-[#14382C] text-white shadow-[0_10px_22px_-6px_rgba(37,99,235,0.65)] -translate-y-1 scale-105"
-                    : "bg-[#F6F0E3] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-white/12"
+                    ? "bg-gradient-to-b from-[#A54B22] to-[#14382C] text-white shadow-[0_10px_22px_-6px_rgba(165, 75, 34,0.65)] -translate-y-1 scale-105"
+                    : "bg-[#F6F0E3] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-[#ECE4D0] dark:hover:bg-white/12"
                 }`}
               >
                 {m.code}
@@ -302,7 +302,7 @@ export function TimelineScrubber2026({
         {/* Continuous Scrubber Track */}
         <div className="relative h-2 rounded-full bg-[#F6F0E3] dark:bg-white/10 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#A54B22] via-[#38BDF8] to-[#E6A63A] transition-all duration-500 ease-out"
+            className="h-full rounded-full bg-gradient-to-r from-[#A54B22] via-[#E6A63A] to-[#E6A63A] transition-all duration-500 ease-out"
             style={{ width: `${((idx + 1) / MONTHS_2026.length) * 100}%` }}
           />
         </div>
@@ -338,7 +338,7 @@ export function TimelineScrubber2026({
           {/* Center Active 3D Hero Capsule */}
           <div
             key={current.code}
-            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#0E1C17] shadow-[0_26px_60px_-18px_rgba(20,27,94,0.28)] animate-fade-slide-up"
+            className="lg:col-span-6 rounded-[28px] overflow-hidden border border-black/[0.08] dark:border-white/15 bg-white dark:bg-[#0E1C17] shadow-[0_26px_60px_-18px_rgba(20, 56, 44,0.28)] animate-fade-slide-up"
           >
             {/* Dynamic Quarter Gradient Header */}
             <div
@@ -365,7 +365,7 @@ export function TimelineScrubber2026({
             {/* Body */}
             <div className="p-6 space-y-5">
               <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-[#A54B22] dark:text-blue-300 px-3 py-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE4D0] dark:bg-[#14382C]/15 text-[#A54B22] dark:text-[#E6A63A] px-3 py-1">
                   <Clock className="h-3.5 w-3.5" /> {current.mins} Min Crisp Video
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-1">

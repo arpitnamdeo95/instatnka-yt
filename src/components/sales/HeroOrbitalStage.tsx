@@ -43,7 +43,7 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "3-2-4 = 3 Commissioners • 24×7 Fair Polls",
     mins: 16,
     slides: 12,
-    color: "from-blue-600 to-indigo-600",
+    color: "from-[#14382C] to-indigo-600",
     icon: Landmark,
   },
   {
@@ -79,7 +79,7 @@ const ORBITAL_TOPICS: OrbitalTopic[] = [
     hook: "Host + Theme + Declaration = Guaranteed Marks",
     mins: 17,
     slides: 13,
-    color: "from-sky-600 to-blue-600",
+    color: "from-[#14382C] to-[#1B4A3A]",
     icon: Globe2,
   },
   {
@@ -161,7 +161,7 @@ export function HeroOrbitalStage({
       onMouseEnter={() => setPaused(true)}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className="h-full rounded-[32px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1D3587] text-white p-5 sm:p-7 shadow-[0_28px_70px_-16px_rgba(20,27,94,0.55)] border border-white/15 relative overflow-hidden flex flex-col justify-between gap-5"
+      className="h-full rounded-[32px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#1D3587] text-white p-5 sm:p-7 shadow-[0_28px_70px_-16px_rgba(20, 56, 44,0.55)] border border-white/15 relative overflow-hidden flex flex-col justify-between gap-5"
     >
       {/* Animated Conic & Orbital Backdrop Rings */}
       <div

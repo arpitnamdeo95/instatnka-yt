@@ -90,7 +90,7 @@ const ASPIRANT_VOICES = [
       "I used to hoard 10 Telegram PDFs and never finish one. Finishing one 16-min InstantKA lesson + swiping its Slide E-Book on the metro completely fixed my revision consistency.",
     highlight: "Finished Jan–Dec revision in 6 days",
     initials: "AV",
-    accent: "from-blue-600 to-indigo-600",
+    accent: "from-[#14382C] to-indigo-600",
   },
   {
     name: "Rohan Kulkarni",
@@ -254,7 +254,7 @@ export default function SalesLandingPage() {
 
       {/* FLOATING QUICK-JUMP GLASS PILL DOCK (DESKTOP) */}
       <div
-        className={`hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-full bg-[#14382C]/90 dark:bg-[#142620]/95 backdrop-blur-xl border border-white/15 px-3 py-1.5 shadow-[0_18px_45px_rgba(20,27,94,0.45)] text-white transition-all duration-500 ${showFloatingDock
+        className={`hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1 rounded-full bg-[#14382C]/90 dark:bg-[#142620]/95 backdrop-blur-xl border border-white/15 px-3 py-1.5 shadow-[0_18px_45px_rgba(20, 56, 44,0.45)] text-white transition-all duration-500 ${showFloatingDock
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-8 pointer-events-none"
           }`}
@@ -300,14 +300,14 @@ export default function SalesLandingPage() {
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: heroSpot.active ? 1 : 0,
-            background: `radial-gradient(560px circle at ${heroSpot.x}px ${heroSpot.y}px, rgba(37, 99, 235, 0.13), transparent 70%)`,
+            background: `radial-gradient(560px circle at ${heroSpot.x}px ${heroSpot.y}px, rgba(165, 75, 34, 0.13), transparent 70%)`,
           }}
         />
 
         {/* Ambient Floating Studio Orbs */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/5 h-96 w-96 rounded-full bg-blue-500/18 blur-[110px] animate-orb-slow"
+          className="pointer-events-none absolute -top-24 left-1/5 h-96 w-96 rounded-full bg-[#E6A63A]/20 blur-[110px] animate-orb-slow"
         />
         <div
           aria-hidden="true"
@@ -319,7 +319,7 @@ export default function SalesLandingPage() {
             {/* LEFT KINETIC HERO STAGE (7 COLS) */}
             <SpotlightCard
               maxTilt={2}
-              className="lg:col-span-7 rounded-[34px] bg-white/95 dark:bg-[#142620]/95 backdrop-blur-md border border-black/[0.06] dark:border-white/[0.08] shadow-[0_24px_64px_-20px_rgba(20,27,94,0.16)] p-7 sm:p-10"
+              className="lg:col-span-7 rounded-[34px] bg-white/95 dark:bg-[#142620]/95 backdrop-blur-md border border-black/[0.06] dark:border-white/[0.08] shadow-[0_24px_64px_-20px_rgba(20, 56, 44,0.16)] p-7 sm:p-10"
             >
               <div className="h-full flex flex-col justify-between gap-7">
                 <div className="space-y-5">
@@ -342,7 +342,7 @@ export default function SalesLandingPage() {
                     Master 2026{" "}
                     <span
                       key={wordIdx}
-                      className="animate-word-flip inline-block rounded-2xl bg-gradient-to-r from-[#A54B22] to-[#8C3E1B] text-white px-3.5 py-0.5 shadow-[0_10px_25px_-8px_rgba(37,99,235,0.65)]"
+                      className="animate-word-flip inline-block rounded-2xl bg-gradient-to-r from-[#A54B22] to-[#8C3E1B] text-white px-3.5 py-0.5 shadow-[0_10px_25px_-8px_rgba(165, 75, 34,0.65)]"
                     >
                       {KINETIC_FLIP_WORDS[wordIdx]}
                     </span>{" "}
@@ -364,7 +364,7 @@ export default function SalesLandingPage() {
                         variant="primary"
                         size="lg"
                         onClick={openCheckout}
-                        className="relative overflow-hidden group shadow-[0_14px_32px_-8px_rgba(37,99,235,0.6)]"
+                        className="relative overflow-hidden group shadow-[0_14px_32px_-8px_rgba(165, 75, 34,0.6)]"
                       >
                         <span
                           aria-hidden="true"
@@ -421,7 +421,7 @@ export default function SalesLandingPage() {
                 {/* Bottom 3 Tactile Feature Capsules */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-black/[0.05] dark:border-white/[0.08]">
                   <div className="rounded-2xl bg-[#ECE4D0] dark:bg-white/[0.04] p-3.5 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
-                    <span className="h-9 w-9 rounded-xl bg-blue-600/10 text-blue-600 flex items-center justify-center shrink-0">
+                    <span className="h-9 w-9 rounded-xl bg-[#A54B22]/12 text-[#A54B22] flex items-center justify-center shrink-0">
                       <Clock className="h-4 w-4" />
                     </span>
                     <div>
@@ -441,7 +441,7 @@ export default function SalesLandingPage() {
                     </div>
                   </div>
                   <div className="rounded-2xl bg-[#ECE4D0] dark:bg-white/[0.04] p-3.5 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
-                    <span className="h-9 w-9 rounded-xl bg-violet-500/12 text-violet-600 flex items-center justify-center shrink-0">
+                    <span className="h-9 w-9 rounded-xl bg-[#E6A63A]/20 text-[#A54B22] flex items-center justify-center shrink-0">
                       <ShieldCheck className="h-4 w-4" />
                     </span>
                     <div>
@@ -470,7 +470,7 @@ export default function SalesLandingPage() {
                 value: 12,
                 suffix: " Months",
                 label: "Complete Jan–Dec 2026",
-                accent: "text-[#A54B22] bg-blue-600/10",
+                accent: "text-[#A54B22] bg-[#A54B22]/12",
               },
               {
                 icon: Layers,
@@ -484,7 +484,7 @@ export default function SalesLandingPage() {
                 value: 10,
                 suffix: "× Faster",
                 label: "Revision vs 400-Page PDFs",
-                accent: "text-violet-600 bg-violet-500/12",
+                accent: "text-[#A54B22] bg-[#E6A63A]/20",
               },
               {
                 icon: Smartphone,
@@ -636,7 +636,7 @@ export default function SalesLandingPage() {
                 icon: PlayCircle,
                 title: `${totalParts} Crisp HD Video Lessons`,
                 desc: `All ${totalMinutes} minutes of focused 15–20 min classes covering Jan–Dec 2026 Current Affairs with resume playback.`,
-                accent: "bg-blue-600/10 text-blue-600",
+                accent: "bg-[#A54B22]/12 text-[#A54B22]",
               },
               {
                 icon: Layers,
@@ -654,13 +654,13 @@ export default function SalesLandingPage() {
                 icon: FileText,
                 title: "Private Notes & Exam-Eve Cram Sheet",
                 desc: "Write private lesson notes and star tricky dates, articles & schemes into a one-page last-night cram sheet.",
-                accent: "bg-violet-500/12 text-violet-600",
+                accent: "bg-[#E6A63A]/20 text-[#A54B22]",
               },
               {
                 icon: Smartphone,
                 title: "2-Device Access (Mobile + Laptop)",
                 desc: "Watch smoothly on your phone while commuting and on laptop at your study desk for 12 full months.",
-                accent: "bg-sky-500/12 text-sky-600",
+                accent: "bg-[#CC703E]/15 text-[#CC703E]",
               },
               {
                 icon: Award,
@@ -744,7 +744,7 @@ export default function SalesLandingPage() {
                       {ch.parts.map((pt) => (
                         <div
                           key={pt.id}
-                          className="p-4 sm:px-7 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
+                          className="p-4 sm:px-7 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F6F0E3]/70 dark:hover:bg-white/[0.02] transition-colors"
                         >
                           <div className="flex items-center gap-3">
                             {pt.isFreePreview ? (
@@ -882,11 +882,11 @@ export default function SalesLandingPage() {
       {/* SECTION 13: ROTATING ELECTRIC BORDER-BEAM FLAGSHIP PRICING CARD */}
       <RevealOnScroll>
         <section id="buy" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="relative p-[2.5px] rounded-[34px] overflow-hidden shadow-[0_28px_72px_-20px_rgba(37,99,235,0.32)]">
+          <div className="relative p-[2.5px] rounded-[34px] overflow-hidden shadow-[0_28px_72px_-20px_rgba(165, 75, 34,0.32)]">
             {/* Rotating Conic Electric Border Beam */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-[100%] bg-[conic-gradient(from_0deg,#A54B22_0deg,#E6A63A_120deg,transparent_220deg,#38BDF8_300deg,#A54B22_360deg)] animate-border-beam"
+              className="pointer-events-none absolute -inset-[100%] bg-[conic-gradient(from_0deg,#A54B22_0deg,#E6A63A_120deg,transparent_220deg,#E6A63A_300deg,#A54B22_360deg)] animate-border-beam"
             />
 
             <div className="relative rounded-[32px] bg-white dark:bg-[#142620] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

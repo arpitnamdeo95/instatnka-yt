@@ -39,7 +39,7 @@ export function WeeklyReportCard({
   return (
     <Tilt3DCard
       maxTilt={4}
-      className="rounded-[30px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#A54B22] text-white p-6 sm:p-8 shadow-[0_24px_60px_-16px_rgba(20,27,94,0.48)] border border-white/15 space-y-6"
+      className="rounded-[30px] bg-gradient-to-br from-[#0E1C17] via-[#14382C] to-[#A54B22] text-white p-6 sm:p-8 shadow-[0_24px_60px_-16px_rgba(20, 56, 44,0.48)] border border-white/15 space-y-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

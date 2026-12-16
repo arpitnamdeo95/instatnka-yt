@@ -355,7 +355,7 @@ export function StudentSettingsPanel({
                 type="email"
                 disabled
                 value={displayEmail}
-                className="w-full h-10 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-slate-100 dark:bg-white/[0.03] text-xs font-mono text-slate-500 cursor-not-allowed"
+                className="w-full h-10 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-[#ECE4D0] dark:bg-white/[0.03] text-xs font-mono text-slate-500 cursor-not-allowed"
               />
             </div>
 
@@ -469,7 +469,7 @@ export function StudentSettingsPanel({
         <div className="rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.07] p-6 sm:p-7 space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-[#14382C] dark:text-white flex items-center gap-2">
-              <Smartphone className="h-4 w-4 text-violet-600" /> Active Devices (Max 2)
+              <Smartphone className="h-4 w-4 text-[#A54B22]" /> Active Devices (Max 2)
             </h3>
             <Badge variant="default">{devices.length} / 2 Used</Badge>
           </div>

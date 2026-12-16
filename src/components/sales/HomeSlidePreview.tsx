@@ -120,7 +120,7 @@ export function HomeSlidePreview() {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#A54B22] dark:text-blue-400">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#A54B22] dark:text-[#E6A63A]">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>Auto-saves last read slide across mobile &amp; laptop</span>
         </div>
@@ -142,7 +142,7 @@ export function HomeSlidePreview() {
 
         <Tilt3DCard
           maxTilt={7}
-          className="w-full max-w-[430px] rounded-[42px] p-3 bg-gradient-to-b from-[#1E2547] via-[#14382C] to-[#0B1026] shadow-[0_32px_70px_-16px_rgba(20,27,94,0.5)] border-2 border-white/20"
+          className="w-full max-w-[430px] rounded-[42px] p-3 bg-gradient-to-b from-[#1E2547] via-[#14382C] to-[#0B1026] shadow-[0_32px_70px_-16px_rgba(20, 56, 44,0.5)] border-2 border-white/20"
         >
           {/* Inner Phone Display */}
           <div
