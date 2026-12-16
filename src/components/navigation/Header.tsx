@@ -17,6 +17,9 @@ export function Header() {
 
   const isExamRunner = pathname.startsWith("/mock-tests/") && pathname !== "/mock-tests";
   const isAppWorkspace =
+    pathname.startsWith("/try") ||
+    pathname.startsWith("/topics") ||
+    pathname.startsWith("/learn") ||
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/packs") ||
     pathname.startsWith("/mock-tests") ||

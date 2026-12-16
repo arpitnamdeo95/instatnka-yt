@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import React, { Suspense } from "react";
-import { DM_Serif_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Serif_Display, Plus_Jakarta_Sans, Lora, Inter } from "next/font/google";
 import "./globals.css";
 import { brandConfig } from "@/config/brand";
 import { LocaleProvider } from "@/i18n/LocaleContext";
@@ -25,6 +25,20 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const lora = Lora({
+  weight: ["500", "600", "700"],
+  variable: "--font-lora",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const inter = Inter({
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(brandConfig.domain),
   title: {
@@ -44,12 +58,14 @@ export default function RootLayout({
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${dmSerif.variable} ${plusJakarta.variable} h-full antialiased`}
+      className={`${dmSerif.variable} ${plusJakarta.variable} ${lora.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
         <AuthProvider>
           <LocaleProvider>
-            <SplashIntro />
+            <Suspense fallback={null}>
+              <SplashIntro />
+            </Suspense>
             <Suspense fallback={<div className="h-16" />}>
               <Header />
             </Suspense>

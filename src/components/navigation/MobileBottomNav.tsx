@@ -12,6 +12,9 @@ export function MobileBottomNav() {
 
   if (
     pathname === "/" ||
+    pathname.startsWith("/try") ||
+    pathname.startsWith("/topics") ||
+    pathname.startsWith("/learn") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/partner") ||
     pathname.startsWith("/dashboard") ||

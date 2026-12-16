@@ -1,12 +1,14 @@
+import { microgkConfig } from "@/config/microgk";
+
 /**
  * White-label Brand, Course & Feature-Flag Configuration.
- * Changing environment variables or this file restyles and rebrands the entire platform.
+ * Changing environment variables or microgkConfig restyles and rebrands the platform.
  */
 export const brandConfig = {
-  name: process.env.NEXT_PUBLIC_BRAND_NAME || "InstantKA",
-  domain: (process.env.NEXT_PUBLIC_APP_URL || "https://instantka.com").replace(/\/$/, ""),
-  logoText: process.env.NEXT_PUBLIC_LOGO_TEXT || "instant",
-  logoMark: process.env.NEXT_PUBLIC_LOGO_MARK || "KA",
+  name: microgkConfig.brandName,
+  domain: (process.env.NEXT_PUBLIC_APP_URL || "https://microgk.in").replace(/\/$/, ""),
+  logoText: process.env.NEXT_PUBLIC_LOGO_TEXT || microgkConfig.brandPrefix,
+  logoMark: process.env.NEXT_PUBLIC_LOGO_MARK || microgkConfig.brandAccent,
   logoUrl: process.env.NEXT_PUBLIC_LOGO_URL || "",
   supportWhatsapp: process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "919000000000",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@example.com",

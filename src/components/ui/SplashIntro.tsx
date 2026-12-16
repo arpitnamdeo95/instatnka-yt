@@ -1,15 +1,22 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const SESSION_KEY = "instantka_splash_shown_v1";
 
 export function SplashIntro() {
-  // Start visible only on initial load; immediately skip if already seen in this session
+  const pathname = usePathname();
+  // Start visible only on initial load; immediately skip on ad-landing /try and /topics routes
   const [phase, setPhase] = useState<"hidden" | "enter" | "exit">("hidden");
+  const isMicroGkRoute =
+    pathname?.startsWith("/try") ||
+    pathname?.startsWith("/topics") ||
+    pathname?.startsWith("/learn");
 
   useEffect(() => {
+    if (isMicroGkRoute) return;
     const raf = requestAnimationFrame(() => {
       try {
         const reduced =
@@ -40,7 +47,7 @@ export function SplashIntro() {
     };
   }, []);
 
-  if (phase === "hidden") return null;
+  if (isMicroGkRoute || phase === "hidden") return null;
 
   return (
     <div
