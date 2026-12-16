@@ -40,7 +40,7 @@ export function Header() {
         { href: "/topics", label: "Topics" },
       ]
     : [
-        { href: "/dashboard?guest=1", label: "Guest Mode" },
+        { href: "/login?mode=guest", label: "Guest Mode" },
         { href: "/try/kerala-jan-2026", label: "Free Sample" },
         { href: "/topics", label: "Topics" },
         { href: "/#curriculum", label: "Syllabus" },

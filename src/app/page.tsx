@@ -382,7 +382,7 @@ export default function SalesLandingPage() {
                       </Button>
                     </MagneticWrap>
 
-                    <Link href="/dashboard?guest=1">
+                    <Link href="/login?mode=guest">
                       <Button
                         variant="outline"
                         size="lg"

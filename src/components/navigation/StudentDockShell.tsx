@@ -281,34 +281,44 @@ export function StudentDockShell({
             </div>
           </div>
 
-          {/* MOBILE TAB STRIP */}
-          <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-3">
-            {DOCK_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = item.match(pathname);
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
-                    active
-                      ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-sm"
-                      : "bg-white dark:bg-[#142620] text-slate-600 dark:text-slate-300 border border-black/[0.05] dark:border-white/10"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.short}
-                </Link>
-              );
-            })}
-          </div>
         </header>
 
         {/* WORKSPACE CONTENT */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-3.5 pt-4 pb-24 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
+
+      {/* NATIVE MOBILE APP BOTTOM TAB BAR (MOBILE ONLY) */}
+      <nav
+        aria-label="Mobile workspace navigation"
+        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#F6F0E3]/95 dark:bg-[#0E1C17]/95 backdrop-blur-xl border-t border-[#14382C]/12 dark:border-white/10 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(20,56,44,0.12)]"
+      >
+        <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
+          {DOCK_ITEMS.filter((i) =>
+            ["overview", "packs", "courses", "practice", "account"].includes(i.id)
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = item.match(pathname);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors ${
+                  active
+                    ? "bg-[#14382C] text-[#F6F0E3] shadow-xs"
+                    : item.highlight
+                    ? "bg-[#ECE4D0] dark:bg-[#142620] text-[#A54B22] dark:text-[#E6A63A]"
+                    : "text-[#14382C]/65 dark:text-[#F6F0E3]/65"
+                }`}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+                <span className="text-[10px] font-bold leading-none">{item.short}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

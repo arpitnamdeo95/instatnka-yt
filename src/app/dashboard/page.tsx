@@ -743,39 +743,10 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Mobile Tab Strip */}
-          <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 pb-3">
-            <Link
-              href="/packs"
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap bg-blue-600/10 text-[#A54B22] dark:text-blue-300 border border-[#A54B22]/20"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Packs
-            </Link>
-            {railItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                    active
-                      ? "bg-[#14382C] dark:bg-[#A54B22] text-white shadow-sm"
-                      : "bg-white dark:bg-[#142620] text-slate-600 dark:text-slate-300 border border-black/[0.05]"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.short}
-                </button>
-              );
-            })}
-          </div>
         </header>
 
         {/* WORKSPACE BODY */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-3.5 pt-4 pb-24 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto space-y-5 sm:space-y-6">
           {loading ? (
             <div className="space-y-6 animate-pulse">
               <div className="h-56 rounded-[32px] bg-white/70 dark:bg-white/5" />
@@ -2309,6 +2280,62 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      {/* NATIVE MOBILE APP BOTTOM TAB BAR (MOBILE ONLY) */}
+      <nav
+        aria-label="Mobile app navigation"
+        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#F6F0E3]/95 dark:bg-[#0E1C17]/95 backdrop-blur-xl border-t border-[#14382C]/12 dark:border-white/10 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(20,56,44,0.12)]"
+      >
+        <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
+          {railItems.slice(0, 1).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#14382C] text-[#F6F0E3] shadow-xs"
+                    : "text-[#14382C]/65 dark:text-[#F6F0E3]/65"
+                }`}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+                <span className="text-[10px] font-bold leading-none">{item.short}</span>
+              </button>
+            );
+          })}
+
+          <Link
+            href="/packs"
+            className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl bg-[#ECE4D0] dark:bg-[#142620] text-[#A54B22] dark:text-[#E6A63A] transition-colors"
+          >
+            <Sparkles className="h-[18px] w-[18px]" />
+            <span className="text-[10px] font-extrabold leading-none">Packs</span>
+          </Link>
+
+          {railItems.slice(1).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#14382C] text-[#F6F0E3] shadow-xs"
+                    : "text-[#14382C]/65 dark:text-[#F6F0E3]/65"
+                }`}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+                <span className="text-[10px] font-bold leading-none">{item.short}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {course && (
         <CheckoutModal
