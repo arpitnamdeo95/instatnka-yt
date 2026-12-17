@@ -437,7 +437,7 @@ export function MicroGkMobileApp() {
     return found ? found.questionText : id;
   };
 
-  // Clean 3x2 Study Grid (E-Book, Flashcards, Quizzes, Mock Tests, Word Rain, Weak Areas — NO Video)
+  // Full 4x2 Study Hubs & Tools Grid (8 balanced tiles + Top 500 when real questions exist)
   const gridItems: Array<{
     id: string;
     label: string;
@@ -447,23 +447,32 @@ export function MicroGkMobileApp() {
     tone: string;
   }> = [
     {
-      id: "ebooks",
-      label: S.grid.ebooks,
-      icon: BookOpen,
+      id: "packs",
+      label: S.grid.microPacks,
+      icon: Sparkles,
       action: () => router.push("/packs"),
       tone: "bg-[#14382C] text-[#E6A63A]",
     },
     {
-      id: "flashcards",
-      label: S.grid.flashcards,
-      icon: Layers,
-      action: () => (hasFullAccess ? router.push("/flashcards") : setCheckoutOpen(true)),
-      locked: !hasFullAccess,
+      id: "revision",
+      label: S.grid.revision,
+      icon: CalendarClock,
+      action: () => setTab("revision"),
+      tone: "bg-[#14382C]/12 text-[#14382C]",
+    },
+    {
+      id: "ebook",
+      label: S.grid.ebook,
+      icon: BookOpen,
+      action: () => {
+        setCourseSubTab("packs");
+        setTab("course");
+      },
       tone: "bg-[#A54B22]/12 text-[#A54B22]",
     },
     {
-      id: "quizzes",
-      label: S.grid.quizzes,
+      id: "daily",
+      label: S.grid.dailyQuiz,
       icon: Flame,
       action: () => router.push("/daily"),
       tone: "bg-[#E6A63A]/25 text-[#8A4E0B]",
@@ -473,6 +482,14 @@ export function MicroGkMobileApp() {
       label: S.grid.mockTests,
       icon: ClipboardCheck,
       action: () => (hasFullAccess ? router.push("/mock-tests") : setCheckoutOpen(true)),
+      locked: !hasFullAccess,
+      tone: "bg-[#14382C]/10 text-[#14382C]",
+    },
+    {
+      id: "flashcards",
+      label: S.grid.flashcards,
+      icon: Layers,
+      action: () => (hasFullAccess ? router.push("/flashcards") : setCheckoutOpen(true)),
       locked: !hasFullAccess,
       tone: "bg-[#14382C]/10 text-[#14382C]",
     },
@@ -592,7 +609,7 @@ export function MicroGkMobileApp() {
                   </span>
                 )}
               </div>
-              <p className="text-base font-bold text-[#14382C] truncate leading-snug">
+              <p className="text-lg font-bold text-[#14382C] truncate leading-snug">
                 {S.header.helloPrefix} {firstName}
               </p>
             </div>
@@ -736,12 +753,15 @@ export function MicroGkMobileApp() {
                       >
                         {course?.title || S.courseCard.title}
                       </h1>
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <span className="rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-[#A9C4AA]">
-                          {packs.length} Packs
+                      <p className="text-sm text-[#F6F0E3]/85 leading-relaxed">
+                        {S.courseCard.subtitle}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-xs font-semibold text-[#A9C4AA]">
+                          {packs.length} Micro-Packs
                         </span>
-                        <span className="rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-[#F6F0E3]/90">
-                          {completedCount}/{totalParts} Done
+                        <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-xs font-semibold text-[#F6F0E3]/90">
+                          {completedCount}/{totalParts} Modules
                         </span>
                       </div>
                     </div>
@@ -769,7 +789,7 @@ export function MicroGkMobileApp() {
                           strokeDashoffset={ringOffset}
                         />
                       </svg>
-                      <span className="absolute text-sm font-extrabold text-[#F6F0E3]">
+                      <span className="absolute text-xs font-extrabold text-[#F6F0E3]">
                         {progressPct}%
                       </span>
                     </div>
@@ -782,80 +802,14 @@ export function MicroGkMobileApp() {
                         : `/try/${microgkConfig.defaultModuleSlug}`
                     }
                     onClick={() => triggerHaptic(10)}
-                    className="relative w-full min-h-[52px] rounded-2xl bg-[#F6F0E3] hover:bg-white text-[#14382C] text-base font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform"
+                    className="relative w-full min-h-[48px] rounded-2xl bg-[#F6F0E3] hover:bg-white text-[#14382C] text-base font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform"
                   >
                     {hasFullAccess ? S.courseCard.continueCta : S.courseCard.startSampleCta}
                     <ArrowRight className="h-4 w-4 text-[#A54B22]" />
                   </Link>
                 </section>
 
-                {/* COMPACT FLAT 3-COLUMN STATS STRIP */}
-                <section aria-label="Study overview" className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(8);
-                      setCourseSubTab("chapters");
-                      setTab("course");
-                    }}
-                    className="rounded-2xl bg-white border border-[#14382C]/10 p-3 text-left space-y-1 cursor-pointer active:scale-[0.98] transition-transform"
-                  >
-                    <p className="text-xs font-semibold text-[#14382C]/60">Progress</p>
-                    <p
-                      className="text-2xl font-bold text-[#14382C] leading-none"
-                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                    >
-                      {progressPct}%
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(8);
-                      router.push("/packs");
-                    }}
-                    className="rounded-2xl bg-white border border-[#14382C]/10 p-3 text-left space-y-1 cursor-pointer active:scale-[0.98] transition-transform"
-                  >
-                    <p className="text-xs font-semibold text-[#14382C]/60">Packs</p>
-                    <p
-                      className="text-2xl font-bold text-[#14382C] leading-none"
-                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                    >
-                      {packs.length}
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(8);
-                      if (hasFullAccess) setTab("profile");
-                      else setCheckoutOpen(true);
-                    }}
-                    className={`rounded-2xl border p-3 text-left space-y-1 cursor-pointer active:scale-[0.98] transition-transform ${
-                      hasFullAccess
-                        ? "bg-[#14382C] border-[#E6A63A]/50 text-[#F6F0E3]"
-                        : "bg-white border-[#A54B22]/25 text-[#14382C]"
-                    }`}
-                  >
-                    <p
-                      className={`text-xs font-semibold ${
-                        hasFullAccess ? "text-[#E6A63A]" : "text-[#14382C]/60"
-                      }`}
-                    >
-                      Plan
-                    </p>
-                    <p
-                      className="text-2xl font-bold leading-none truncate"
-                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                    >
-                      {hasFullAccess ? "PRO" : "Guest"}
-                    </p>
-                  </button>
-                </section>
-
-                {/* DUE FOR REVISION TODAY QUICK ALERT */}
+                {/* DUE FOR REVISION TODAY QUICK ALERT (when items are due) */}
                 {dueToday.length > 0 && (
                   <button
                     type="button"
@@ -863,98 +817,140 @@ export function MicroGkMobileApp() {
                       triggerHaptic(10);
                       setTab("revision");
                     }}
-                    className="w-full text-left rounded-2xl bg-[#A54B22] text-[#F6F0E3] px-4 py-3.5 flex items-center justify-between gap-3 shadow-xs active:scale-[0.98] transition-transform cursor-pointer"
+                    className="w-full text-left rounded-2xl bg-[#A54B22] text-[#F6F0E3] px-4 py-3 flex items-center justify-between gap-3 shadow-xs active:scale-[0.98] transition-transform cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <CalendarClock className="h-5 w-5 text-[#E6A63A] shrink-0" />
-                      <p className="text-sm font-bold leading-snug">
-                        {dueToday.length} due for revision
+                      <p className="text-xs font-bold leading-snug">
+                        {dueToday.length} question{dueToday.length === 1 ? "" : "s"} due for
+                        revision today
                       </p>
                     </div>
-                    <span className="text-sm font-extrabold text-[#E6A63A] shrink-0 inline-flex items-center gap-0.5">
-                      Revise <ArrowRight className="h-4 w-4" />
+                    <span className="text-xs font-extrabold text-[#E6A63A] shrink-0 inline-flex items-center gap-0.5">
+                      Revise <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </button>
                 )}
 
-                {/* 3x2 CLEAN STUDY GRID (Large Fonts, Zero Clutter) */}
-                <section aria-label="Study tools" className="grid grid-cols-3 gap-2.5">
-                  {gridItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          triggerHaptic(8);
-                          item.action();
-                        }}
-                        className={`relative min-h-[96px] rounded-2xl border px-2 py-3 flex flex-col items-center justify-center gap-2 text-center cursor-pointer active:scale-[0.96] transition-transform ${
-                          item.locked
-                            ? "bg-[#ECE4D0]/90 border-[#14382C]/10"
-                            : "bg-white border-[#14382C]/12 shadow-xs"
+                {/* 3-COLUMN LIVE PORTAL KPI STRIP */}
+                <section aria-label="Study summary" className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCourseSubTab("chapters");
+                      setTab("course");
+                    }}
+                    className="rounded-2xl bg-white border border-[#14382C]/10 p-3 text-left space-y-1.5 shadow-xs active:scale-[0.98] transition-transform cursor-pointer"
+                  >
+                    <p className="text-xs font-semibold text-[#14382C]/65 truncate">
+                      {S.kpis.progress}
+                    </p>
+                    <p
+                      className="text-2xl font-bold text-[#14382C] leading-none"
+                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                    >
+                      {progressPct}%
+                    </p>
+                    <div className="h-1.5 rounded-full bg-[#ECE4D0] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#A54B22]"
+                        style={{ width: `${Math.max(8, progressPct)}%` }}
+                      />
+                    </div>
+                    <p className="text-xs font-semibold text-[#14382C]/65 truncate">
+                      {completedCount}/{totalParts} done
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => router.push("/packs")}
+                    className="rounded-2xl bg-white border border-[#14382C]/10 p-3 text-left space-y-1.5 shadow-xs active:scale-[0.98] transition-transform cursor-pointer"
+                  >
+                    <p className="text-xs font-semibold text-[#14382C]/65 truncate">
+                      {S.kpis.packs}
+                    </p>
+                    <p
+                      className="text-2xl font-bold text-[#14382C] leading-none"
+                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                    >
+                      {packs.length}
+                    </p>
+                    <div className="h-1.5 rounded-full bg-[#ECE4D0] overflow-hidden">
+                      <div className="h-full rounded-full bg-[#14382C] w-2/3" />
+                    </div>
+                    <p className="text-xs font-semibold text-[#14382C]/65 truncate">
+                      9:16 E-Books
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => (hasFullAccess ? setTab("profile") : setCheckoutOpen(true))}
+                    className={`rounded-2xl p-3 text-left space-y-1.5 shadow-xs active:scale-[0.98] transition-transform cursor-pointer border ${
+                      hasFullAccess
+                        ? "bg-[#14382C] border-[#E6A63A]/50 text-[#F6F0E3]"
+                        : "bg-white border-[#A54B22]/25 text-[#14382C]"
+                    }`}
+                  >
+                    <p
+                      className={`text-xs font-semibold truncate ${
+                        hasFullAccess ? "text-[#E6A63A]" : "text-[#14382C]/65"
+                      }`}
+                    >
+                      {S.kpis.plan}
+                    </p>
+                    <p
+                      className="text-2xl font-bold leading-none truncate"
+                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                    >
+                      {hasFullAccess ? S.kpis.proLabel : S.kpis.guestLabel}
+                    </p>
+                    <div className="h-1.5 rounded-full bg-black/10 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          hasFullAccess ? "bg-[#E6A63A] w-full" : "bg-[#A54B22] w-1/3"
                         }`}
-                      >
-                        {item.locked && (
-                          <span className="absolute top-2 right-2 inline-flex items-center rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[9px] font-black leading-none">
-                            PRO
-                          </span>
-                        )}
-                        <span
-                          className={`h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 ${item.tone}`}
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="text-sm font-bold text-[#14382C] leading-tight">
-                          {item.label}
-                        </span>
-                      </button>
-                    );
-                  })}
+                      />
+                    </div>
+                    <p
+                      className={`text-xs font-semibold truncate ${
+                        hasFullAccess ? "text-[#A9C4AA]" : "text-[#A54B22]"
+                      }`}
+                    >
+                      {hasFullAccess ? formattedExpiry || "Active" : S.kpis.freePreview}
+                    </p>
+                  </button>
                 </section>
 
-                {/* FLAT DAILY 5-MCQ CHECK-IN BAR */}
-                <Link
-                  href="/daily"
-                  onClick={() => triggerHaptic(8)}
-                  className="rounded-2xl bg-[#ECE4D0] border border-[#14382C]/12 px-4 py-3.5 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="h-10 w-10 rounded-xl bg-[#E6A63A] text-[#14382C] flex items-center justify-center shrink-0">
-                      <Flame className="h-5 w-5" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-base font-bold text-[#14382C] leading-snug">
-                        Daily 5-MCQ Quiz
-                      </p>
-                      <p className="text-xs font-semibold text-[#14382C]/70">
-                        Kerala PSC daily drill
-                      </p>
+                {/* FEATURED 9:16 MICRO-TOPIC PACKS LAUNCHER + HORIZONTAL CAROUSEL */}
+                <section className="space-y-3">
+                  <Link
+                    href="/packs"
+                    className="block rounded-3xl bg-gradient-to-r from-[#14382C] via-[#1B4A3A] to-[#A54B22] p-4 text-[#F6F0E3] shadow-sm active:scale-[0.99] transition-transform"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                          <Sparkles className="h-3 w-3" /> {S.microPacks.badge}
+                        </span>
+                        <h2
+                          className="text-xl font-bold leading-snug"
+                          style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                        >
+                          {S.microPacks.title}
+                        </h2>
+                        <p className="text-sm text-[#F6F0E3]/85 leading-relaxed">
+                          {S.microPacks.subtitle}
+                        </p>
+                      </div>
+                      <span className="h-10 w-10 rounded-2xl bg-[#E6A63A] text-[#14382C] flex items-center justify-center shrink-0 mt-1">
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
                     </div>
-                  </div>
-                  <span className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-1 shrink-0">
-                    Start <ArrowRight className="h-4 w-4" />
-                  </span>
-                </Link>
+                  </Link>
 
-                {/* MICRO-PACKS HORIZONTAL CAROUSEL */}
-                {packs.length > 0 && (
-                  <section className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2
-                        className="text-xl font-bold text-[#14382C]"
-                        style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                      >
-                        {S.microPacks.title}
-                      </h2>
-                      <Link
-                        href="/packs"
-                        className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-0.5"
-                      >
-                        {S.microPacks.openAll} <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </div>
-
+                  {packs.length > 0 && (
                     <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory">
                       {packs.map((pack, idx) => {
                         const isFreePack = idx < 2;
@@ -974,24 +970,24 @@ export function MicroGkMobileApp() {
                             onClick={() =>
                               locked ? setCheckoutOpen(true) : router.push(`/packs/${pack.slug}`)
                             }
-                            className={`snap-start shrink-0 w-[250px] text-left rounded-2xl p-4 border flex flex-col justify-between gap-3 shadow-xs active:scale-[0.98] transition-transform cursor-pointer ${
+                            className={`snap-start shrink-0 w-[235px] text-left rounded-2xl p-3.5 border flex flex-col justify-between gap-2.5 shadow-xs active:scale-[0.98] transition-transform cursor-pointer ${
                               locked
                                 ? "bg-[#ECE4D0] border-[#14382C]/12"
                                 : "bg-white border-[#14382C]/12"
                             }`}
                           >
-                            <div className="space-y-2">
+                            <div className="space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold uppercase tracking-wider text-[#A54B22] truncate">
-                                  {pack.subject || "Kerala PSC"}
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A54B22] truncate">
+                                  {pack.subject || "Current Affairs"}
                                 </span>
                                 {locked ? (
-                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2.5 py-0.5 text-[10px] font-black shrink-0">
+                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[9px] font-black shrink-0">
                                     <Lock className="h-2.5 w-2.5" /> {S.microPacks.proTag}
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center rounded-full bg-[#A9C4AA]/40 text-[#14382C] px-2.5 py-0.5 text-[10px] font-bold shrink-0">
-                                    {hasFullAccess ? "Open" : S.microPacks.freePreviewTag}
+                                  <span className="inline-flex items-center rounded-full bg-[#A9C4AA]/40 text-[#14382C] px-2 py-0.5 text-[9px] font-bold shrink-0">
+                                    {hasFullAccess ? "Unlocked" : S.microPacks.freePreviewTag}
                                   </span>
                                 )}
                               </div>
@@ -1002,71 +998,301 @@ export function MicroGkMobileApp() {
                                 {pack.title}
                               </p>
                               <p className="text-xs text-[#14382C]/70">
-                                {slidesTotal} pages · {cardsTotal} cards · {quizTotal} Qs
+                                {slidesTotal} slides · {cardsTotal} cards · {quizTotal} Qs
                               </p>
                             </div>
 
-                            <span className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-1 pt-1 border-t border-[#14382C]/8">
-                              {locked ? `Unlock ₹${livePriceInr}` : pct > 0 ? `Score ${pct}%` : "Open"}
-                              <ArrowRight className="h-4 w-4" />
+                            <div className="flex items-center justify-between pt-1 border-t border-[#14382C]/8">
+                              <span className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-1">
+                                {locked ? "Unlock PRO" : pct > 0 ? `Score ${pct}% · Resume` : "Open Pack"}
+                                <ArrowRight className="h-4 w-4" />
+                              </span>
+                              <span className="text-xs font-semibold text-[#14382C]/60">
+                                ~{pack.estimatedMinutes}m
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+
+                {/* 4. 4x2 STUDY HUBS & TOOLS GRID (8 full balanced tiles) */}
+                <section aria-label="Study tools" className="grid grid-cols-4 gap-2">
+                  {gridItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={item.action}
+                        className={`relative min-h-[84px] rounded-2xl border px-1.5 py-2.5 flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer active:scale-[0.96] transition-transform ${
+                          item.locked
+                            ? "bg-[#ECE4D0]/90 border-[#14382C]/10"
+                            : "bg-white border-[#14382C]/12 shadow-xs"
+                        }`}
+                      >
+                        {item.locked && (
+                          <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-1.5 py-0.5 text-[8px] font-black leading-none">
+                            PRO
+                          </span>
+                        )}
+                        <span
+                          className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${item.tone}`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="text-xs font-bold text-[#14382C] leading-tight line-clamp-2">
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </section>
+
+                {/* FREE vs PRO MEMBERSHIP CARD (Unmistakable Guest vs Paid Difference) */}
+                {hasFullAccess ? (
+                  <section className="rounded-3xl bg-[#14382C] border-2 border-[#E6A63A]/60 p-4 text-[#F6F0E3] space-y-3 shadow-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-3 py-1 text-[11px] font-black uppercase tracking-wider">
+                        <Crown className="h-3.5 w-3.5 fill-current" /> {S.proActiveBanner.badge}
+                      </span>
+                      {formattedExpiry && (
+                        <span className="text-[11px] font-semibold text-[#A9C4AA]">
+                          Valid till {formattedExpiry}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#F6F0E3]/85 leading-relaxed">
+                      {S.proActiveBanner.subtitle}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setTab("revision")}
+                        className="flex-1 min-h-[44px] rounded-xl bg-[#F6F0E3] text-[#14382C] text-xs font-bold cursor-pointer"
+                      >
+                        3 &amp; 7-Day Revision
+                      </button>
+                      <Link
+                        href="/account"
+                        className="flex-1 min-h-[44px] rounded-xl border border-[#F6F0E3]/30 text-[#F6F0E3] text-xs font-bold flex items-center justify-center"
+                      >
+                        {S.proActiveBanner.invoiceCta}
+                      </Link>
+                    </div>
+                  </section>
+                ) : (
+                  <section className="rounded-3xl bg-[#ECE4D0] border border-[#A54B22]/30 p-4 space-y-3.5 shadow-xs">
+                    <div className="space-y-0.5">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A54B22]">
+                        {S.offerBanner.kicker}
+                      </p>
+                      <h2
+                        className="text-xl font-bold text-[#14382C] leading-snug"
+                        style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                      >
+                        Unlock Full PRO Access — ₹{livePriceInr}/year
+                      </h2>
+                      <p className="text-sm text-[#14382C]/80 leading-snug">
+                        {S.offerBanner.subtitle}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-2xl bg-[#F6F0E3] border border-[#14382C]/10 p-3 space-y-1.5">
+                        <p className="text-xs font-bold text-[#14382C]/75 uppercase tracking-wider">
+                          {S.offerBanner.freeTitle}
+                        </p>
+                        {S.offerBanner.freeItems.map((item) => (
+                          <p
+                            key={item}
+                            className="text-xs text-[#14382C]/85 flex items-start gap-1.5 leading-snug"
+                          >
+                            <Check className="h-3.5 w-3.5 text-[#14382C]/55 shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </p>
+                        ))}
+                      </div>
+
+                      <div className="rounded-2xl bg-[#14382C] border border-[#E6A63A]/50 p-3 space-y-1.5 text-[#F6F0E3]">
+                        <p className="text-xs font-extrabold text-[#E6A63A] uppercase tracking-wider flex items-center gap-1">
+                          <Crown className="h-3 w-3 fill-current" /> PRO ₹{livePriceInr}/yr
+                        </p>
+                        {S.offerBanner.proItems.map((item) => (
+                          <p
+                            key={item}
+                            className="text-xs text-[#F6F0E3]/95 flex items-start gap-1.5 leading-snug"
+                          >
+                            <Check className="h-3.5 w-3.5 text-[#E6A63A] shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setCheckoutOpen(true)}
+                      className="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-[#A54B22] to-[#CC703E] text-[#F6F0E3] text-base font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform cursor-pointer"
+                    >
+                      <Crown className="h-4 w-4 text-[#E6A63A] fill-current" />
+                      Unlock PRO — ₹{livePriceInr}/year
+                    </button>
+                  </section>
+                )}
+
+                {/* 5. TODAY'S CURRENT AFFAIRS HORIZONTAL CARDS */}
+                <section className="space-y-3">
+                  <div className="flex items-end justify-between gap-2">
+                    <div>
+                      <h2
+                        className="text-lg font-bold text-[#14382C]"
+                        style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                      >
+                        {S.sections.todaysTitle}
+                      </h2>
+                      <p className="text-xs text-[#14382C]/70">{S.sections.todaysSubtitle}</p>
+                    </div>
+                    <Link
+                      href="/topics"
+                      className="text-xs font-bold text-[#A54B22] min-h-[36px] inline-flex items-center gap-0.5 shrink-0"
+                    >
+                      {S.sections.seeAll} <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+
+                  {todaysCards.length === 0 ? (
+                    <div className="rounded-2xl bg-[#ECE4D0] p-4 text-sm text-[#14382C]/75">
+                      {S.sections.todaysEmpty}
+                    </div>
+                  ) : (
+                    <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory">
+                      {todaysCards.map((card) => {
+                        const isLocked = !card.free && !hasFullAccess;
+                        return (
+                          <button
+                            key={card.id}
+                            type="button"
+                            onClick={() =>
+                              isLocked ? setCheckoutOpen(true) : router.push(card.href)
+                            }
+                            className={`snap-start shrink-0 w-[230px] text-left rounded-2xl p-4 border flex flex-col justify-between gap-3 cursor-pointer ${
+                              isLocked
+                                ? "bg-[#ECE4D0] border-[#14382C]/10"
+                                : "bg-white border-[#14382C]/12 shadow-xs"
+                            }`}
+                          >
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#A54B22] truncate">
+                                  {card.badge}
+                                </span>
+                                {isLocked && (
+                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[9px] font-black shrink-0">
+                                    <Lock className="h-2.5 w-2.5" /> {S.sections.lockedBadge}
+                                  </span>
+                                )}
+                              </div>
+                              <p
+                                className="text-base font-bold text-[#14382C] leading-snug line-clamp-2"
+                                style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                              >
+                                {card.title}
+                              </p>
+                              <p className="text-xs text-[#14382C]/70 line-clamp-2">{card.sub}</p>
+                            </div>
+                            <span className="text-xs font-bold text-[#14382C] inline-flex items-center gap-1">
+                              {isLocked ? (
+                                <span className="text-[#A54B22]">Unlock PRO</span>
+                              ) : (
+                                <>
+                                  Open <ArrowRight className="h-3.5 w-3.5 text-[#A54B22]" />
+                                </>
+                              )}
                             </span>
                           </button>
                         );
                       })}
                     </div>
-                  </section>
-                )}
+                  )}
+                </section>
 
-                {/* FLAT 2-COLUMN QUICK SHORTCUTS: REVISION & SAVED */}
-                <section aria-label="Quick shortcuts" className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(8);
-                      setTab("revision");
-                    }}
-                    className="rounded-2xl bg-white border border-[#14382C]/12 p-4 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
-                  >
-                    <div className="space-y-0.5 min-w-0">
-                      <p className="text-sm font-bold text-[#14382C]">Revision</p>
-                      <p className="text-xs font-semibold text-[#A54B22]">
-                        {dueToday.length > 0 ? `${dueToday.length} due` : "3 & 7-day"}
-                      </p>
-                    </div>
-                    <CalendarClock className="h-5 w-5 text-[#14382C]/70 shrink-0" />
-                  </button>
+                {/* 6. FREE SAMPLE CARDS (No login to start) */}
+                <section className="space-y-3">
+                  <div>
+                    <h2
+                      className="text-lg font-bold text-[#14382C]"
+                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                    >
+                      {S.sections.freeSampleTitle}
+                    </h2>
+                    <p className="text-xs text-[#14382C]/70">{S.sections.freeSampleSubtitle}</p>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(8);
-                      setCourseSubTab("chapters");
-                      setLessonFilter("saved");
-                      setTab("course");
-                    }}
-                    className="rounded-2xl bg-white border border-[#14382C]/12 p-4 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
-                  >
-                    <div className="space-y-0.5 min-w-0">
-                      <p className="text-sm font-bold text-[#14382C]">Saved</p>
-                      <p className="text-xs font-semibold text-[#14382C]/65">
-                        {savedLessonIds.length} bookmarked
-                      </p>
+                  {freeSampleModules.length === 0 ? (
+                    <Link
+                      href={`/try/${microgkConfig.defaultModuleSlug}`}
+                      className="block rounded-2xl bg-[#ECE4D0] border border-[#14382C]/12 p-4"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-base font-bold text-[#14382C]">
+                            Kerala Current Affairs Free Sample
+                          </p>
+                          <p className="text-xs text-[#14382C]/70">No login required</p>
+                        </div>
+                        <span className="min-h-[44px] px-4 rounded-xl bg-[#14382C] text-[#F6F0E3] text-xs font-bold inline-flex items-center gap-1 shrink-0">
+                          {S.sections.freeSampleCta} <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {freeSampleModules.map((mod) => (
+                        <Link
+                          key={mod.id}
+                          href={`/try/${mod.slug}`}
+                          className="block rounded-2xl bg-[#ECE4D0] border border-[#14382C]/12 p-4"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0 space-y-0.5">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A54B22]">
+                                Free Sample · No Login
+                              </span>
+                              <p
+                                className="text-base font-bold text-[#14382C] leading-snug"
+                                style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                              >
+                                {mod.title}
+                              </p>
+                              <p className="text-xs text-[#14382C]/70">{mod.subtitle}</p>
+                            </div>
+                            <span className="min-h-[44px] px-3.5 rounded-xl bg-[#14382C] text-[#F6F0E3] text-xs font-bold inline-flex items-center gap-1 shrink-0">
+                              {S.sections.freeSampleCta} <ArrowRight className="h-3.5 w-3.5" />
+                            </span>
+                          </div>
+                        </Link>
+                      ))}
                     </div>
-                    <Bookmark className="h-5 w-5 text-[#A54B22] shrink-0" />
-                  </button>
+                  )}
                 </section>
               </>
             )}
 
-            {/* ═══════════════ TAB 2: E-BOOKS & PACKS ═══════════════ */}
+            {/* ═══════════════ TAB 2: COURSE & MICRO-PACKS ═══════════════ */}
             {tab === "course" && (
               <section className="space-y-4">
-                <h1
-                  className="text-2xl font-bold text-[#14382C]"
-                  style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                >
-                  {S.courseScreen.title}
-                </h1>
+                <div>
+                  <h1
+                    className="text-2xl font-bold text-[#14382C]"
+                    style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                  >
+                    {S.courseScreen.title}
+                  </h1>
+                  <p className="text-xs text-[#14382C]/75 mt-1">{S.courseScreen.subtitle}</p>
+                </div>
 
                 {/* Segmented Switcher: Course Chapters | 9:16 Micro-Packs */}
                 <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#ECE4D0] p-1 border border-[#14382C]/10">
@@ -1340,29 +1566,37 @@ export function MicroGkMobileApp() {
               </section>
             )}
 
-            {/* ═══════════════ TAB 3: PRACTICE (ULTRA-MINIMAL) ═══════════════ */}
+            {/* ═══════════════ TAB 3: PRACTICE (FULL PORTAL PARITY) ═══════════════ */}
             {tab === "practice" && (
-              <section className="space-y-3">
-                <h1
-                  className="text-2xl font-bold text-[#14382C]"
-                  style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                >
-                  {S.practiceScreen.title}
-                </h1>
+              <section className="space-y-3.5">
+                <div>
+                  <h1
+                    className="text-2xl font-bold text-[#14382C]"
+                    style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                  >
+                    {S.practiceScreen.title}
+                  </h1>
+                  <p className="text-xs text-[#14382C]/75 mt-1">{S.practiceScreen.subtitle}</p>
+                </div>
 
+                {/* 9:16 Micro-Topic Packs */}
                 <Link
                   href="/packs"
-                  className="rounded-2xl bg-[#14382C] text-[#F6F0E3] p-4 flex items-center justify-between gap-3 shadow-sm"
+                  className="rounded-2xl bg-gradient-to-r from-[#14382C] to-[#1B4A3A] text-[#F6F0E3] p-4 flex items-center justify-between gap-3 shadow-sm"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span className="h-12 w-12 rounded-2xl bg-[#E6A63A] text-[#14382C] flex items-center justify-center shrink-0">
                       <Sparkles className="h-5 w-5" />
                     </span>
-                    <p className="text-lg font-bold">{S.practiceScreen.microPacksTitle}</p>
+                    <div className="min-w-0">
+                      <p className="text-base font-bold">{S.practiceScreen.microPacksTitle}</p>
+                      <p className="text-xs text-[#F6F0E3]/80">{S.practiceScreen.microPacksDesc}</p>
+                    </div>
                   </div>
                   <ArrowRight className="h-5 w-5 text-[#E6A63A] shrink-0" />
                 </Link>
 
+                {/* Daily 5-MCQ Quiz */}
                 <Link
                   href="/daily"
                   className="rounded-2xl bg-white border border-[#14382C]/12 p-4 flex items-center justify-between gap-3 shadow-xs"
@@ -1371,13 +1605,17 @@ export function MicroGkMobileApp() {
                     <span className="h-12 w-12 rounded-2xl bg-[#E6A63A]/25 text-[#8A4E0B] flex items-center justify-center shrink-0">
                       <Flame className="h-5 w-5" />
                     </span>
-                    <p className="text-lg font-bold text-[#14382C]">
-                      {S.practiceScreen.dailyQuizTitle}
-                    </p>
+                    <div className="min-w-0">
+                      <p className="text-base font-bold text-[#14382C]">
+                        {S.practiceScreen.dailyQuizTitle}
+                      </p>
+                      <p className="text-xs text-[#14382C]/70">{S.practiceScreen.dailyQuizDesc}</p>
+                    </div>
                   </div>
                   <ArrowRight className="h-5 w-5 text-[#A54B22] shrink-0" />
                 </Link>
 
+                {/* Topic Quizzes */}
                 <Link
                   href={`/try/${microgkConfig.defaultModuleSlug}`}
                   className="rounded-2xl bg-[#ECE4D0] border border-[#14382C]/12 p-4 flex items-center justify-between gap-3"
@@ -1386,13 +1624,17 @@ export function MicroGkMobileApp() {
                     <span className="h-12 w-12 rounded-2xl bg-[#14382C] text-[#F6F0E3] flex items-center justify-center shrink-0">
                       <HelpCircle className="h-5 w-5" />
                     </span>
-                    <p className="text-lg font-bold text-[#14382C]">
-                      {S.practiceScreen.quizzesTitle}
-                    </p>
+                    <div className="min-w-0">
+                      <p className="text-base font-bold text-[#14382C]">
+                        {S.practiceScreen.quizzesTitle}
+                      </p>
+                      <p className="text-xs text-[#14382C]/70">{S.practiceScreen.quizzesDesc}</p>
+                    </div>
                   </div>
                   <ArrowRight className="h-5 w-5 text-[#A54B22] shrink-0" />
                 </Link>
 
+                {/* 3 & 7-Day Revision */}
                 <button
                   type="button"
                   onClick={() => setTab("revision")}
@@ -1402,39 +1644,50 @@ export function MicroGkMobileApp() {
                     <span className="h-12 w-12 rounded-2xl bg-[#A9C4AA]/40 text-[#14382C] flex items-center justify-center shrink-0">
                       <CalendarClock className="h-5 w-5" />
                     </span>
-                    <div className="flex items-center gap-2 min-w-0">
-                      <p className="text-lg font-bold text-[#14382C]">
-                        {S.practiceScreen.revisionTitle}
-                      </p>
-                      {dueToday.length > 0 && (
-                        <span className="rounded-full bg-[#A54B22] text-[#F6F0E3] px-2.5 py-0.5 text-xs font-bold">
-                          {dueToday.length}
-                        </span>
-                      )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-base font-bold text-[#14382C]">
+                          {S.practiceScreen.revisionTitle}
+                        </p>
+                        {dueToday.length > 0 && (
+                          <span className="rounded-full bg-[#A54B22] text-[#F6F0E3] px-2 py-0.5 text-[10px] font-bold">
+                            {dueToday.length} due
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#14382C]/70">{S.practiceScreen.revisionDesc}</p>
                     </div>
                   </div>
                   <ArrowRight className="h-5 w-5 text-[#A54B22] shrink-0" />
                 </button>
 
+                {/* PRO PRACTICE MODES */}
                 {[
                   {
                     href: "/mock-tests",
                     title: S.practiceScreen.mocksTitle,
+                    desc:
+                      mockTestsCount !== null
+                        ? `${mockTestsCount} live tests · ${S.practiceScreen.mocksDesc}`
+                        : S.practiceScreen.mocksDesc,
                     icon: ClipboardCheck,
                   },
                   {
                     href: "/flashcards",
                     title: S.practiceScreen.flashcardsTitle,
+                    desc: S.practiceScreen.flashcardsDesc,
                     icon: Layers,
                   },
                   {
                     href: "/word-rain",
                     title: S.practiceScreen.wordRainTitle,
+                    desc: S.practiceScreen.wordRainDesc,
                     icon: Gamepad2,
                   },
                   {
                     href: "/weak-topics",
                     title: S.practiceScreen.weakTopicsTitle,
+                    desc: S.practiceScreen.weakTopicsDesc,
                     icon: AlertTriangle,
                   },
                 ].map((tool) => {
@@ -1456,12 +1709,15 @@ export function MicroGkMobileApp() {
                         <span className="h-12 w-12 rounded-2xl bg-[#14382C]/10 text-[#14382C] flex items-center justify-center shrink-0">
                           <Icon className="h-5 w-5" />
                         </span>
-                        <p className="text-lg font-bold text-[#14382C]">{tool.title}</p>
+                        <div className="min-w-0">
+                          <p className="text-base font-bold text-[#14382C]">{tool.title}</p>
+                          <p className="text-xs text-[#14382C]/70">{tool.desc}</p>
+                        </div>
                       </div>
                       {hasFullAccess ? (
                         <ArrowRight className="h-5 w-5 text-[#A54B22] shrink-0" />
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#14382C] text-[#E6A63A] px-3 py-1 text-xs font-black shrink-0">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#14382C] text-[#E6A63A] px-2.5 py-1 text-[10px] font-black shrink-0">
                           <Lock className="h-3 w-3" /> PRO
                         </span>
                       )}
@@ -1471,29 +1727,33 @@ export function MicroGkMobileApp() {
               </section>
             )}
 
-            {/* ═══════════════ SUB-SCREEN: REVISION ═══════════════ */}
+            {/* ═══════════════ SUB-SCREEN: 3 & 7-DAY REVISION ═══════════════ */}
             {tab === "revision" && (
               <section className="space-y-4">
                 <button
                   type="button"
                   onClick={() => setTab("home")}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 text-base font-semibold text-[#14382C] cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-[#14382C] cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" /> {S.revisionScreen.back}
                 </button>
 
-                <h1
-                  className="text-2xl font-bold text-[#14382C]"
-                  style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                >
-                  {S.revisionScreen.title}
-                </h1>
+                <div>
+                  <h1
+                    className="text-2xl font-bold text-[#14382C]"
+                    style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                  >
+                    {S.revisionScreen.title}
+                  </h1>
+                  <p className="text-xs text-[#14382C]/75 mt-1">{S.revisionScreen.subtitle}</p>
+                </div>
 
                 {revisionRecords.length === 0 ? (
-                  <div className="rounded-3xl bg-[#ECE4D0] p-6 text-center space-y-4">
-                    <p className="text-lg font-bold text-[#14382C]">
+                  <div className="rounded-3xl bg-[#ECE4D0] p-6 text-center space-y-3">
+                    <p className="text-base font-bold text-[#14382C]">
                       {S.revisionScreen.emptyTitle}
                     </p>
+                    <p className="text-sm text-[#14382C]/75">{S.revisionScreen.emptyBody}</p>
                     <Link
                       href={`/try/${microgkConfig.defaultModuleSlug}`}
                       className="min-h-[48px] px-5 rounded-2xl bg-[#14382C] text-[#F6F0E3] text-sm font-bold inline-flex items-center justify-center gap-2"
