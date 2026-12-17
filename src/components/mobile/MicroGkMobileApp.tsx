@@ -552,7 +552,7 @@ export function MicroGkMobileApp() {
     : null;
 
   const rootFontSize =
-    fontScale === "xlarge" ? "18px" : fontScale === "large" ? "17px" : "16px";
+    fontScale === "xlarge" ? "20px" : fontScale === "large" ? "18.5px" : "17px";
   const ringRadius = 25;
   const ringCirc = 2 * Math.PI * ringRadius;
   const ringOffset = ringCirc - (Math.max(4, progressPct) / 100) * ringCirc;
@@ -753,12 +753,12 @@ export function MicroGkMobileApp() {
                   <div className="relative flex items-center justify-between gap-4">
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <h1
-                        className="text-xl font-bold leading-snug"
+                        className="text-2xl font-bold leading-snug"
                         style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
                       >
                         {course?.title || S.courseCard.title}
                       </h1>
-                      <p className="text-xs text-[#F6F0E3]/80 leading-relaxed">
+                      <p className="text-sm text-[#F6F0E3]/85 leading-snug">
                         {S.courseCard.subtitle}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -1048,7 +1048,7 @@ export function MicroGkMobileApp() {
                         >
                           <Icon className="h-4 w-4" />
                         </span>
-                        <span className="text-[11px] font-semibold text-[#14382C] leading-tight line-clamp-2">
+                        <span className="text-xs font-bold text-[#14382C] leading-tight line-clamp-2">
                           {item.label}
                         </span>
                       </button>
@@ -1056,94 +1056,46 @@ export function MicroGkMobileApp() {
                   })}
                 </section>
 
-                {/* FREE vs PRO MEMBERSHIP CARD (Unmistakable Guest vs Paid Difference) */}
+                {/* COMPACT FREE vs PRO BANNER */}
                 {hasFullAccess ? (
-                  <section className="rounded-3xl bg-[#14382C] border-2 border-[#E6A63A]/60 p-4 text-[#F6F0E3] space-y-3 shadow-sm">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-3 py-1 text-[11px] font-black uppercase tracking-wider">
+                  <section className="rounded-3xl bg-[#14382C] border border-[#E6A63A]/60 p-4 text-[#F6F0E3] flex items-center justify-between gap-3 shadow-sm">
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-[#E6A63A]">
                         <Crown className="h-3.5 w-3.5 fill-current" /> {S.proActiveBanner.badge}
                       </span>
-                      {formattedExpiry && (
-                        <span className="text-[11px] font-semibold text-[#A9C4AA]">
-                          Valid till {formattedExpiry}
-                        </span>
-                      )}
+                      <p className="text-sm text-[#F6F0E3]/90">
+                        {formattedExpiry ? `Valid till ${formattedExpiry}` : S.proActiveBanner.subtitle}
+                      </p>
                     </div>
-                    <p className="text-xs text-[#F6F0E3]/85 leading-relaxed">
-                      {S.proActiveBanner.subtitle}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setTab("revision")}
-                        className="flex-1 min-h-[44px] rounded-xl bg-[#F6F0E3] text-[#14382C] text-xs font-bold cursor-pointer"
-                      >
-                        3 &amp; 7-Day Revision
-                      </button>
-                      <Link
-                        href="/account"
-                        className="flex-1 min-h-[44px] rounded-xl border border-[#F6F0E3]/30 text-[#F6F0E3] text-xs font-bold flex items-center justify-center"
-                      >
-                        {S.proActiveBanner.invoiceCta}
-                      </Link>
-                    </div>
+                    <Link
+                      href="/account"
+                      className="min-h-[44px] px-4 rounded-xl bg-[#F6F0E3] text-[#14382C] text-xs font-bold inline-flex items-center shrink-0"
+                    >
+                      Account
+                    </Link>
                   </section>
                 ) : (
-                  <section className="rounded-3xl bg-[#ECE4D0] border border-[#A54B22]/30 p-4 space-y-3.5 shadow-xs">
-                    <div className="space-y-0.5">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A54B22]">
+                  <section className="rounded-3xl bg-[#ECE4D0] border border-[#A54B22]/30 p-4 flex items-center justify-between gap-3 shadow-xs">
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#A54B22]">
                         {S.offerBanner.kicker}
                       </p>
-                      <h2
+                      <p
                         className="text-lg font-bold text-[#14382C] leading-snug"
                         style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
                       >
-                        Unlock Full PRO Access — ₹{livePriceInr}/year
-                      </h2>
-                      <p className="text-xs text-[#14382C]/75 leading-snug">
+                        Unlock PRO — ₹{livePriceInr}/year
+                      </p>
+                      <p className="text-sm text-[#14382C]/75 leading-snug">
                         {S.offerBanner.subtitle}
                       </p>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-2xl bg-[#F6F0E3] border border-[#14382C]/10 p-3 space-y-1.5">
-                        <p className="text-[11px] font-bold text-[#14382C]/70 uppercase tracking-wider">
-                          {S.offerBanner.freeTitle}
-                        </p>
-                        {S.offerBanner.freeItems.map((item) => (
-                          <p
-                            key={item}
-                            className="text-[11px] text-[#14382C]/80 flex items-start gap-1.5 leading-snug"
-                          >
-                            <Check className="h-3.5 w-3.5 text-[#14382C]/50 shrink-0 mt-0.5" />
-                            <span>{item}</span>
-                          </p>
-                        ))}
-                      </div>
-
-                      <div className="rounded-2xl bg-[#14382C] border border-[#E6A63A]/50 p-3 space-y-1.5 text-[#F6F0E3]">
-                        <p className="text-[11px] font-extrabold text-[#E6A63A] uppercase tracking-wider flex items-center gap-1">
-                          <Crown className="h-3 w-3 fill-current" /> PRO ₹{livePriceInr}/yr
-                        </p>
-                        {S.offerBanner.proItems.map((item) => (
-                          <p
-                            key={item}
-                            className="text-[11px] text-[#F6F0E3]/90 flex items-start gap-1.5 leading-snug"
-                          >
-                            <Check className="h-3.5 w-3.5 text-[#E6A63A] shrink-0 mt-0.5" />
-                            <span>{item}</span>
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-
                     <button
                       type="button"
                       onClick={() => setCheckoutOpen(true)}
-                      className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#A54B22] to-[#CC703E] text-[#F6F0E3] text-sm font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform cursor-pointer"
+                      className="min-h-[48px] px-4 rounded-2xl bg-[#A54B22] text-[#F6F0E3] text-sm font-bold shrink-0 cursor-pointer"
                     >
-                      <Crown className="h-4 w-4 text-[#E6A63A] fill-current" />
-                      Unlock PRO — ₹{livePriceInr}/year
+                      Unlock
                     </button>
                   </section>
                 )}
@@ -2103,7 +2055,7 @@ export function MicroGkMobileApp() {
                 >
                   <Icon className="h-4 w-4" />
                 </span>
-                <span className="text-[11px] leading-none">{item.label}</span>
+                <span className="text-xs leading-none">{item.label}</span>
               </button>
             );
           })}

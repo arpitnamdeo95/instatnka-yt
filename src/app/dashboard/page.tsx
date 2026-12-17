@@ -849,11 +849,9 @@ export default function DashboardPage() {
                           <Sparkles className="h-5 w-5" />
                         </span>
                         <div className="min-w-0">
-                          <p className="font-bold text-sm">
-                            Guest Mode — Exploring microGK Student Panel
-                          </p>
-                          <p className="text-xs opacity-80">
-                            Explore the dashboard &amp; free sample preview. Locked modules, flashcards, mock tests &amp; analysis unlock as soon as you buy a course.
+                          <p className="font-bold text-base">Guest Mode</p>
+                          <p className="text-sm opacity-80">
+                            2 Micro-Packs free. Upgrade anytime for full access.
                           </p>
                         </div>
                       </div>
@@ -947,17 +945,15 @@ export default function DashboardPage() {
                     className="group block rounded-[24px] bg-gradient-to-r from-[#14382C] via-[#1B4A3A] to-[#A54B22] p-5 sm:p-6 text-white shadow-sm hover:shadow-md transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="space-y-1.5">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                          <Sparkles className="h-3 w-3" /> 9:16 Mobile E-Book Packs
+                      <div className="space-y-1">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-xs font-black uppercase tracking-wider">
+                          <Sparkles className="h-3 w-3" /> 9:16 Micro-Packs
                         </span>
-                        <h3 className="font-serif text-lg sm:text-xl font-bold tracking-tight">
-                          9:16 Mobile E-Book · Flashcards · Quiz · Strong &amp; Weak Analysis
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-tight">
+                          Micro-Topic Packs
                         </h3>
-                        <p className="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
-                          Simple mobile-first micro-topic packs for Kerala PSC &amp; competitive exams —
-                          swipe 9:16 e-book pages, revise flashcards, take quizzes, and see your
-                          strong &amp; weak areas.
+                        <p className="text-sm text-[#F6F0E3]/85">
+                          Read · Listen · Flashcards · Quiz · Analysis
                         </p>
                       </div>
                       <span className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E6A63A] group-hover:bg-white text-[#14382C] px-5 py-3 text-xs sm:text-sm font-extrabold shrink-0 transition-colors">
@@ -1056,11 +1052,11 @@ export default function DashboardPage() {
                   {/* FULL-WIDTH STUDY HUBS (OWN ROW SO IT NEVER COLLAPSES) */}
                   <div className="w-full rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.05] dark:border-white/[0.08] shadow-[0_14px_40px_-15px_rgba(15,23,42,0.08)] p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                     <div>
-                      <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#14382C] dark:text-white">
+                      <h2 className="text-xl font-bold tracking-tight text-[#14382C] dark:text-white">
                         Study Hubs
                       </h2>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        Launch any active-recall mode in 1 click
+                      <p className="text-sm text-slate-500 mt-0.5">
+                        Pick a mode to start
                       </p>
                     </div>
 
@@ -1216,13 +1212,13 @@ export default function DashboardPage() {
                       <div className="space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <h2 className="text-xl font-bold tracking-tight text-[#14382C] dark:text-white">
+                          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#14382C] dark:text-white">
                             {searchQuery.trim()
                               ? `Matching Modules (${filteredParts.length})`
-                              : "2026 Micro E-Books & Slide Decks"}
+                              : "Course Modules"}
                           </h2>
-                          <p className="text-xs text-slate-400">
-                            Every module opens your interactive Slide E-Book &amp; practice deck
+                          <p className="text-sm text-slate-500">
+                            Slides &amp; practice decks
                           </p>
                         </div>
 
