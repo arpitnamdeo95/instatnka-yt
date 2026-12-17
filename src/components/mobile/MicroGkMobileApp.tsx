@@ -893,7 +893,7 @@ export function MicroGkMobileApp() {
                             <div className="space-y-2">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-bold uppercase tracking-wider text-[#A54B22] truncate">
-                                  {pack.subject || "Current Affairs"}
+                                  {pack.subject || "Kerala PSC"}
                                 </span>
                                 {locked ? (
                                   <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2.5 py-0.5 text-[10px] font-black shrink-0">
@@ -918,105 +918,6 @@ export function MicroGkMobileApp() {
 
                             <span className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-1 pt-1 border-t border-[#14382C]/8">
                               {locked ? `Unlock ₹${livePriceInr}` : pct > 0 ? `Score ${pct}%` : "Open"}
-                              <ArrowRight className="h-4 w-4" />
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                {/* COMPACT PRO STATUS / UNLOCK STRIP */}
-                {hasFullAccess ? (
-                  <section className="rounded-2xl bg-[#14382C] border border-[#E6A63A]/60 p-4 text-[#F6F0E3] flex items-center justify-between gap-3">
-                    <div className="space-y-0.5 min-w-0">
-                      <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-[#E6A63A]">
-                        <Crown className="h-3.5 w-3.5 fill-current" /> {S.proActiveBanner.badge}
-                      </span>
-                      {formattedExpiry && (
-                        <p className="text-sm text-[#F6F0E3]/90">Valid till {formattedExpiry}</p>
-                      )}
-                    </div>
-                    <Link
-                      href="/account"
-                      className="min-h-[44px] px-4 rounded-xl bg-[#F6F0E3] text-[#14382C] text-sm font-bold inline-flex items-center shrink-0"
-                    >
-                      {S.proActiveBanner.invoiceCta}
-                    </Link>
-                  </section>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setCheckoutOpen(true)}
-                    className="w-full text-left rounded-2xl bg-[#ECE4D0] border border-[#A54B22]/30 p-4 flex items-center justify-between gap-3 shadow-xs cursor-pointer"
-                  >
-                    <p
-                      className="text-lg font-bold text-[#14382C]"
-                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                    >
-                      {S.offerBanner.title} — ₹{livePriceInr}/yr
-                    </p>
-                    <span className="min-h-[44px] px-4 rounded-xl bg-[#A54B22] text-[#F6F0E3] text-sm font-bold inline-flex items-center shrink-0">
-                      {S.offerBanner.cta}
-                    </span>
-                  </button>
-                )}
-
-                {/* CURRENT AFFAIRS HORIZONTAL CARDS */}
-                {todaysCards.length > 0 && (
-                  <section className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2
-                        className="text-xl font-bold text-[#14382C]"
-                        style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                      >
-                        {S.sections.todaysTitle}
-                      </h2>
-                      <Link
-                        href="/topics"
-                        className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-0.5 shrink-0"
-                      >
-                        {S.sections.seeAll} <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </div>
-
-                    <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory">
-                      {todaysCards.map((card) => {
-                        const isLocked = !card.free && !hasFullAccess;
-                        return (
-                          <button
-                            key={card.id}
-                            type="button"
-                            onClick={() =>
-                              isLocked ? setCheckoutOpen(true) : router.push(card.href)
-                            }
-                            className={`snap-start shrink-0 w-[235px] text-left rounded-2xl p-4 border flex flex-col justify-between gap-3 cursor-pointer ${
-                              isLocked
-                                ? "bg-[#ECE4D0] border-[#14382C]/10"
-                                : "bg-white border-[#14382C]/12 shadow-xs"
-                            }`}
-                          >
-                            <div className="space-y-1.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold uppercase tracking-wider text-[#A54B22] truncate">
-                                  {card.badge}
-                                </span>
-                                {isLocked && (
-                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[10px] font-black shrink-0">
-                                    <Lock className="h-2.5 w-2.5" /> {S.sections.lockedBadge}
-                                  </span>
-                                )}
-                              </div>
-                              <p
-                                className="text-base font-bold text-[#14382C] leading-snug line-clamp-2"
-                                style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                              >
-                                {card.title}
-                              </p>
-                            </div>
-                            <span className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-1">
-                              {isLocked ? "Unlock" : "Open"}
                               <ArrowRight className="h-4 w-4" />
                             </span>
                           </button>

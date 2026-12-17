@@ -59,7 +59,6 @@ import {
 } from "@/components/dashboard/DashboardHeroBanner";
 import { FocusSprintTimer } from "@/components/dashboard/FocusSprintTimer";
 import { MicroGkMobileApp } from "@/components/mobile/MicroGkMobileApp";
-import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
 type DashboardTab = "overview" | "courses" | "curriculum" | "account";
@@ -437,7 +436,7 @@ export default function DashboardPage() {
   };
 
   const practiceLinks = [
-    { href: "/mock-tests", label: "Full Mock Tests", desc: "Timed SSC & Railway tests with negative marking", icon: ClipboardCheck, tone: "bg-violet-500/12 text-violet-600" },
+    { href: "/mock-tests", label: "Full Mock Tests", desc: "Timed Kerala PSC tests", icon: ClipboardCheck, tone: "bg-violet-500/12 text-violet-600" },
     { href: "/daily", label: "Daily 5-MCQ Quiz", desc: "Quick daily revision & streak builder", icon: Flame, tone: "bg-amber-500/15 text-amber-600" },
     { href: "/flashcards", label: "3D Flashcards", desc: "Flip cards with memory hooks", icon: Zap, tone: "bg-emerald-500/12 text-emerald-600" },
     { href: "/word-rain", label: "Word Rain Arcade", desc: "60-second fast recall mini-game", icon: Gamepad2, tone: "bg-sky-500/12 text-sky-600" },
@@ -1246,7 +1245,7 @@ export default function DashboardPage() {
                           {
                             href: "/mock-tests",
                             label: "Full Mock Tests",
-                            sub: "Timed SSC / Railway",
+                            sub: "Timed Kerala PSC",
                             icon: ClipboardCheck,
                             color: "text-[#A54B22] bg-blue-600/10",
                           },
@@ -2256,7 +2255,7 @@ export default function DashboardPage() {
                   <p className="text-xs sm:text-sm text-white/95 leading-relaxed">
                     <strong>Article 324 (ECI) vs Article 148 (CAG):</strong> Both hold a tenure of{" "}
                     <span className="text-[#E6A63A] font-bold">6 years or up to age 65</span>{" "}
-                    (whichever is earlier) — a classic UPSC/SSC comparison trap!
+                    (whichever is earlier) — a classic Kerala PSC comparison trap!
                   </p>
                 </>
               )}

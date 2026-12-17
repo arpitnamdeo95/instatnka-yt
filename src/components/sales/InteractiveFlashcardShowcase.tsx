@@ -191,7 +191,7 @@ export function InteractiveFlashcardShowcase() {
             {
               day: "Day 1",
               title: "Immediate Recall",
-              desc: "Reinforce key facts right after watching the 15-minute video lesson.",
+              desc: "Reinforce key facts right after reading each 9:16 Micro-Pack.",
             },
             {
               day: "Day 3 & 7",

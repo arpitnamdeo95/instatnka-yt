@@ -125,7 +125,7 @@ export function CourseIncludesCard({
           <p className="text-xs text-slate-500 mt-0.5">
             {hasPurchased
               ? "Click any card below to jump straight into that feature."
-              : "Enroll once to unlock all locked videos, slide e-books, 2-device access, and GST invoice immediately."}
+              : "Unlock all 9:16 Micro-Packs, Slide E-Books, Flashcards, Quizzes, and Weak-Area Analysis immediately."}
           </p>
         </div>
 

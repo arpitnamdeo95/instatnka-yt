@@ -19,10 +19,7 @@ import { MagneticWrap } from "@/components/ui/MagneticWrap";
 import { Button } from "@/components/ui/Button";
 
 const EXAM_TARGETS = [
-  { id: "upsc", label: "UPSC CSE", daysDefault: 142 },
-  { id: "ssc", label: "SSC CGL", daysDefault: 68 },
-  { id: "banking", label: "IBPS / RBI", daysDefault: 54 },
-  { id: "psc", label: "State PSC", daysDefault: 95 },
+  { id: "kerala-psc", label: "Kerala PSC", daysDefault: 90 },
 ];
 
 export interface TrialStatus {
@@ -209,79 +206,36 @@ export function DashboardHeroBanner({
                   <Sparkles className="h-5 w-5 text-amber-300 inline shrink-0" />
                 )}
               </h1>
-              <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
                 {hasPurchased
-                  ? progressPct === 100
-                    ? "Premium Scholar — you have mastered every 2026 lesson! Keep your recall sharp with Daily 5-MCQ drills and your Cram Sheet."
-                    : `Your Premium Pass is active! You have completed ${completedCount} of ${totalParts} lessons. Continue your 15-minute sprint below.`
-                  : trial.expired
-                  ? "Your 3-day free trial has ended. Upgrade to Premium once to unlock all 2026 HD lessons, Slide E-Books, and 1 full year of access."
-                  : `You are on your 3-day free trial (${trial.daysLeft} ${
-                      trial.daysLeft === 1 ? "day" : "days"
-                    } left). Upgrade to Premium anytime for unlimited 1-year access to all videos & Slide E-Books.`}
+                  ? `Kerala PSC PRO Active · ${completedCount} of ${totalParts} modules done.`
+                  : "Kerala PSC E-Books, Flashcards, Quizzes & Weak-Area Analysis."}
               </p>
             </div>
           </div>
-
-          {/* Interactive Target Exam Focus Bar */}
-          <div className="pt-1 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-white/65 mr-1">
-              <Target className="h-3.5 w-3.5 text-[#E6A63A]" /> Exam Focus:
-            </span>
-            {EXAM_TARGETS.map((ex) => {
-              const active = ex.id === examId;
-              return (
-                <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => selectExam(ex.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
-                    active
-                      ? "bg-white text-[#14382C] shadow-sm"
-                      : "bg-white/10 text-white/75 hover:bg-white/20"
-                  }`}
-                >
-                  {ex.label}
-                </button>
-              );
-            })}
-            <span className="text-[11px] font-mono text-[#E6A63A] ml-1">
-              • ~{activeExam.daysDefault}d revision window
-            </span>
-          </div>
         </div>
 
-        {/* Right 3D Levitating "Up Next Sprint" Card */}
+        {/* Right "Up Next" Reading Card */}
         <div className="lg:col-span-5">
-          <Tilt3DCard
-            maxTilt={0}
-            className="rounded-[24px] bg-white/[0.1] backdrop-blur-md border border-white/20 p-5 space-y-4 shadow-2xl"
-          >
+          <div className="rounded-[24px] bg-white/[0.1] backdrop-blur-md border border-white/20 p-5 space-y-4 shadow-xl">
             {resumePart ? (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A]/20 text-[#E6A63A] border border-[#E6A63A]/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A]/20 text-[#E6A63A] border border-[#E6A63A]/35 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
                     {progressPct === 100 ? (
                       <>
-                        <CheckCircle2 className="h-3 w-3" /> Quick Rewatch
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Review
                       </>
                     ) : (
                       <>
-                        <Zap className="h-3 w-3" /> Up Next in Your Sprint
+                        <BookOpen className="h-3.5 w-3.5" /> Up Next
                       </>
                     )}
                   </span>
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-white/80">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-[#E6A63A]" />
-                      {Math.max(1, Math.round(resumePart.durationSeconds / 60))}m
-                    </span>
-                    <span>•</span>
-                    <span className="inline-flex items-center gap-1">
-                      <BookOpen className="h-3 w-3 text-[#E6A63A]" />
-                      {resumePart.ebookPagesCount} slides
-                    </span>
-                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-mono text-white/80">
+                    <BookOpen className="h-3.5 w-3.5 text-[#E6A63A]" />
+                    {resumePart.ebookPagesCount} pages
+                  </span>
                 </div>
 
                 <div>
@@ -289,13 +243,13 @@ export function DashboardHeroBanner({
                     {resumePart.title}
                   </p>
                   <div className="mt-3 space-y-1">
-                    <div className="flex justify-between text-[11px] text-white/70 font-mono">
-                      <span>Lesson Watch Progress</span>
+                    <div className="flex justify-between text-xs text-white/75 font-mono">
+                      <span>Reading Progress</span>
                       <span>{resumeWatchedPct}%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#E6A63A] to-[#E6A63A] transition-all duration-500"
+                        className="h-full rounded-full bg-[#E6A63A] transition-all duration-500"
                         style={{ width: `${Math.max(6, resumeWatchedPct)}%` }}
                       />
                     </div>
@@ -304,58 +258,50 @@ export function DashboardHeroBanner({
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   {hasPurchased || (!trial.expired && resumePart.isFreePreview) ? (
-                    <MagneticWrap strength={0.18} className="flex-1">
-                      <Link href={`/course/${resumePart.id}`} className="block">
-                        <Button
-                          variant="secondary"
-                          size="md"
-                          className={`w-full border-none font-bold ${
-                            hasPurchased
-                              ? "bg-gradient-to-r from-amber-300 to-yellow-400 text-[#14382C] hover:from-white hover:to-white"
-                              : "bg-[#E6A63A] text-[#14382C] hover:bg-white"
-                          }`}
-                        >
-                          <Play className="h-4 w-4 fill-current" />
-                          {resumeWatchedPct > 0 ? "Resume Lesson" : "Start Lesson"}
-                          <ArrowRight className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                    </MagneticWrap>
-                  ) : (
-                    <MagneticWrap strength={0.18} className="flex-1">
+                    <Link href={`/course/${resumePart.id}`} className="block flex-1">
                       <Button
                         variant="secondary"
                         size="md"
-                        onClick={onUnlockClick}
-                        className="w-full bg-gradient-to-r from-amber-300 to-yellow-400 text-[#14382C] hover:from-white hover:to-white border-none font-bold"
+                        className="w-full border-none font-bold bg-[#E6A63A] text-[#14382C] hover:bg-white"
                       >
-                        <Crown className="h-4 w-4" />
-                        Buy Premium — ₹{priceInr}
-                        {originalPriceInr > priceInr && (
-                          <span className="line-through text-xs opacity-70 ml-1">
-                            ₹{originalPriceInr}
-                          </span>
-                        )}
+                        <BookOpen className="h-4 w-4" />
+                        {resumeWatchedPct > 0 ? "Continue Reading" : "Open Module"}
+                        <ArrowRight className="h-4 w-4" />
                       </Button>
-                    </MagneticWrap>
+                    </Link>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={onUnlockClick}
+                      className="flex-1 bg-[#E6A63A] text-[#14382C] hover:bg-white border-none font-bold"
+                    >
+                      <Crown className="h-4 w-4" />
+                      Unlock PRO — ₹{priceInr}
+                      {originalPriceInr > priceInr && (
+                        <span className="line-through text-xs opacity-70 ml-1">
+                          ₹{originalPriceInr}
+                        </span>
+                      )}
+                    </Button>
                   )}
                 </div>
               </>
             ) : (
               <div className="text-center py-4 space-y-2">
-                <p className="font-bold text-base">Ready to Start Your 2026 Revision</p>
-                <Link href="/course">
+                <p className="font-bold text-base">Ready to revise?</p>
+                <Link href="/packs">
                   <Button
                     variant="secondary"
                     size="sm"
                     className="bg-[#E6A63A] text-[#14382C] border-none"
                   >
-                    Open Course Player <ArrowRight className="h-3.5 w-3.5" />
+                    Open Micro-Packs <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>
               </div>
             )}
-          </Tilt3DCard>
+          </div>
         </div>
       </div>
     </div>

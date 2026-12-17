@@ -72,7 +72,7 @@ export function StudentSettingsPanel({
   const [profileMsg, setProfileMsg] = useState("");
 
   // Study preferences
-  const [targetExam, setTargetExam] = useState("UPSC CSE");
+  const [targetExam, setTargetExam] = useState("Kerala PSC LDC");
   const [dailyGoalMins, setDailyGoalMins] = useState("30");
   const [playbackSpeed, setPlaybackSpeed] = useState("1.25x");
   const [autoOpenSlides, setAutoOpenSlides] = useState(true);
@@ -304,7 +304,7 @@ export function StudentSettingsPanel({
               Upgrade to Premium &amp; Unlock Your Full 2026 Course
             </h3>
             <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-              Get unlimited access to every HD video lesson, swipeable mobile Slide E-Book, 2-device login, VIP Premium Profile badge, and downloadable GST Tax Invoice.
+              Get unlimited access to all 9:16 Micro-Packs, Slide E-Books, Flashcards, Quizzes, and Weak-Area Analysis for 1 full year.
             </p>
           </div>
 
@@ -406,11 +406,10 @@ export function StudentSettingsPanel({
                 onChange={(e) => setTargetExam(e.target.value)}
                 className="w-full h-10 px-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#ECE4D0] dark:bg-white/5 text-sm font-medium"
               >
-                <option value="UPSC CSE">UPSC CSE</option>
-                <option value="SSC CGL / CHSL">SSC CGL / CHSL</option>
-                <option value="Banking & RBI">Banking &amp; RBI</option>
-                <option value="State PSC">State PSC</option>
-                <option value="Railways & Defence">Railways &amp; Defence</option>
+                <option value="Kerala PSC LDC">Kerala PSC LDC</option>
+                <option value="Kerala PSC Degree Level">Kerala PSC Degree Level</option>
+                <option value="Kerala PSC LGS">Kerala PSC LGS</option>
+                <option value="Kerala PSC University Assistant">Kerala PSC University Assistant</option>
               </select>
             </div>
 
@@ -432,7 +431,7 @@ export function StudentSettingsPanel({
 
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">
-                Default Video Speed
+                Default Audio Speed
               </label>
               <select
                 value={playbackSpeed}
