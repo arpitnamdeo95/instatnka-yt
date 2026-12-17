@@ -58,6 +58,7 @@ import {
   type TrialStatus,
 } from "@/components/dashboard/DashboardHeroBanner";
 import { FocusSprintTimer } from "@/components/dashboard/FocusSprintTimer";
+import { MicroGkMobileApp } from "@/components/mobile/MicroGkMobileApp";
 import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { CheckoutModal } from "@/components/sales/CheckoutModal";
 
@@ -444,7 +445,11 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 flex flex-col md:flex-row transition-colors">
+    <>
+      <div className="md:hidden">
+        <MicroGkMobileApp />
+      </div>
+      <div className="hidden md:flex min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 md:flex-row transition-colors">
       {/* FLOATING GLASS STUDIO DOCK RAIL (DESKTOP) */}
       <aside className="hidden md:flex md:w-[92px] md:my-3 md:ml-3 flex-col items-center justify-between py-5 rounded-[28px] bg-white/95 dark:bg-[#142620]/95 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_20px_50px_-18px_rgba(20,27,94,0.16)] sticky top-3 h-[calc(100vh-24px)] shrink-0 z-30">
         {/* Top Brand Mark */}
@@ -2307,62 +2312,6 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* NATIVE MOBILE APP BOTTOM TAB BAR (MOBILE ONLY) */}
-      <nav
-        aria-label="Mobile app navigation"
-        className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#F6F0E3]/95 dark:bg-[#0E1C17]/95 backdrop-blur-xl border-t border-[#14382C]/12 dark:border-white/10 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(20,56,44,0.12)]"
-      >
-        <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
-          {railItems.slice(0, 1).map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors cursor-pointer ${
-                  active
-                    ? "bg-[#14382C] text-[#F6F0E3] shadow-xs"
-                    : "text-[#14382C]/65 dark:text-[#F6F0E3]/65"
-                }`}
-              >
-                <Icon className="h-[18px] w-[18px]" />
-                <span className="text-[10px] font-bold leading-none">{item.short}</span>
-              </button>
-            );
-          })}
-
-          <Link
-            href="/packs"
-            className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl bg-[#ECE4D0] dark:bg-[#142620] text-[#A54B22] dark:text-[#E6A63A] transition-colors"
-          >
-            <Sparkles className="h-[18px] w-[18px]" />
-            <span className="text-[10px] font-extrabold leading-none">Packs</span>
-          </Link>
-
-          {railItems.slice(1).map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors cursor-pointer ${
-                  active
-                    ? "bg-[#14382C] text-[#F6F0E3] shadow-xs"
-                    : "text-[#14382C]/65 dark:text-[#F6F0E3]/65"
-                }`}
-              >
-                <Icon className="h-[18px] w-[18px]" />
-                <span className="text-[10px] font-bold leading-none">{item.short}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
       {course && (
         <CheckoutModal
           open={checkoutOpen}
@@ -2377,5 +2326,6 @@ export default function DashboardPage() {
         />
       )}
     </div>
+    </>
   );
 }

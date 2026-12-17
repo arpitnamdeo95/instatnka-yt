@@ -3,7 +3,7 @@
  * Change `brandName` here to rebrand the entire platform.
  */
 export const microgkConfig = {
-  brandName: process.env.NEXT_PUBLIC_BRAND_NAME || "microGK",
+  brandName: "microGK",
   brandPrefix: "micro",
   brandAccent: "GK",
   tagline: "Current Affairs 2026",

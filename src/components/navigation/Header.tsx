@@ -48,7 +48,11 @@ export function Header() {
       ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-cream/90 backdrop-blur-xl border-b border-forest/10">
+    <header
+      className={`${
+        pathname === "/" ? "hidden md:block " : ""
+      }sticky top-0 z-50 w-full bg-cream/90 backdrop-blur-xl border-b border-forest/10`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="inline-flex items-center select-none group">
           <BrandLogo variant="auto" className="h-8 sm:h-9 w-auto transition-transform group-hover:scale-[1.02]" />

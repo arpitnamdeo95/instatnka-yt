@@ -52,6 +52,7 @@ import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { MagneticWrap } from "@/components/ui/MagneticWrap";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
+import { MicroGkMobileApp } from "@/components/mobile/MicroGkMobileApp";
 
 const RIBBON_EXAMS = [
   "UPSC Prelims & Mains",
@@ -249,8 +250,12 @@ export default function SalesLandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 pb-24 md:pb-16 transition-colors overflow-x-clip">
-      <ScrollProgressBar />
+    <>
+      <div className="md:hidden">
+        <MicroGkMobileApp />
+      </div>
+      <div className="hidden md:block min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 pb-16 transition-colors overflow-x-clip">
+        <ScrollProgressBar />
 
       {/* FLOATING QUICK-JUMP GLASS PILL DOCK (DESKTOP) */}
       <div
@@ -1093,20 +1098,6 @@ export default function SalesLandingPage() {
         </section>
       </RevealOnScroll>
 
-      {/* Sticky Mobile Buy Bar */}
-      <div className="md:hidden fixed bottom-3 inset-x-3 z-40 rounded-2xl bg-[#14382C] text-white p-3 shadow-2xl flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs text-white/70">2026 Course</p>
-          <p className="font-bold text-base">
-            ₹{activePriceInr}{" "}
-            <span className="text-xs line-through text-white/50">₹{course.originalPriceInr}</span>
-          </p>
-        </div>
-        <Button variant="primary" size="sm" onClick={openCheckout}>
-          <Check className="h-3.5 w-3.5" /> Enroll Now
-        </Button>
-      </div>
-
       <CheckoutModal
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
@@ -1117,5 +1108,6 @@ export default function SalesLandingPage() {
       />
       <ConsentBanner />
     </div>
+    </>
   );
 }
