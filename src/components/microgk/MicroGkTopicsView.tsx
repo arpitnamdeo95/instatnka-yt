@@ -30,6 +30,7 @@ export function MicroGkTopicsView({
   const [hasFullAccess, setHasFullAccess] = useState(false);
   const [guestState, setGuestState] = useState<GuestState | null>(null);
   const [serverDueIds, setServerDueIds] = useState<string[]>([]);
+  const [livePriceInr, setLivePriceInr] = useState<number>(microgkConfig.pricing.fullAccessInr);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const refreshAccess = () => {
@@ -61,6 +62,15 @@ export function MicroGkTopicsView({
           }
           if (typeof d?.hasTop500Questions === "boolean") {
             setHasTop500Questions(d.hasTop500Questions);
+          }
+        })
+        .catch(() => {});
+
+      fetch("/api/course/catalog", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (typeof d?.course?.priceInr === "number" && d.course.priceInr >= 1) {
+            setLivePriceInr(d.course.priceInr);
           }
         })
         .catch(() => {});
@@ -233,7 +243,7 @@ export function MicroGkTopicsView({
               onClick={() => setCheckoutOpen(true)}
               className="w-full min-h-[52px] rounded-2xl bg-[#14382C] hover:bg-[#1B4A3A] text-[#F6F0E3] text-base font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
-              Unlock Full Access for ₹{microgkConfig.pricing.fullAccessInr}/year
+              Unlock Full Access for ₹{livePriceInr}/year
             </button>
           </div>
         </div>
@@ -243,6 +253,7 @@ export function MicroGkTopicsView({
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         hasTop500Questions={hasTop500Questions}
+        priceInr={livePriceInr}
         onUnlocked={refreshAccess}
       />
     </div>

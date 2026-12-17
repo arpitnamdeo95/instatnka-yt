@@ -10,6 +10,7 @@ interface MicroGkCheckoutSheetProps {
   open: boolean;
   onClose: () => void;
   hasTop500Questions?: boolean;
+  priceInr?: number;
   onUnlocked?: () => void;
 }
 
@@ -40,19 +41,39 @@ export function MicroGkCheckoutSheet({
   open,
   onClose,
   hasTop500Questions = false,
+  priceInr,
   onUnlocked,
 }: MicroGkCheckoutSheetProps) {
   const [mode, setMode] = useState<"pay" | "restore">("pay");
   const [includeTop500, setIncludeTop500] = useState(false);
+  const [livePriceInr, setLivePriceInr] = useState<number>(
+    priceInr ?? microgkConfig.pricing.fullAccessInr
+  );
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ tone: "info" | "error" | "success"; text: string } | null>(
     null
   );
 
+  useEffect(() => {
+    if (typeof priceInr === "number" && priceInr >= 1) {
+      setLivePriceInr(priceInr);
+      return;
+    }
+    if (!open) return;
+    fetch("/api/course/catalog", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (typeof d?.course?.priceInr === "number" && d.course.priceInr >= 1) {
+          setLivePriceInr(d.course.priceInr);
+        }
+      })
+      .catch(() => {});
+  }, [open, priceInr]);
+
   const showAddon = microgkConfig.pricing.top500AddonAvailable || hasTop500Questions;
   const totalInr =
-    microgkConfig.pricing.fullAccessInr +
+    livePriceInr +
     (showAddon && includeTop500 ? microgkConfig.pricing.top500AddonInr : 0);
 
   useEffect(() => {
@@ -258,7 +279,7 @@ export function MicroGkCheckoutSheet({
                 </div>
               </div>
               <span className="text-lg font-bold text-[#14382C] shrink-0">
-                ₹{microgkConfig.pricing.fullAccessInr}
+                ₹{livePriceInr}
               </span>
             </div>
 

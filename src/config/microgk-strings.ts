@@ -45,7 +45,7 @@ export const microgkStrings = {
     subtitle: "Everything unlocked for 1 full year. Instant UPI activation.",
     freeTitle: "Free Guest",
     proTitle: "PRO ₹99/yr",
-    freeItems: ["Free sample quiz", "1st Micro-Pack preview", "3 & 7-day revision"],
+    freeItems: ["Free sample quiz", "First 2 Micro-Packs free", "3 & 7-day revision"],
     proItems: [
       "All 9:16 Micro-Packs",
       "All Video & Slide E-Books",

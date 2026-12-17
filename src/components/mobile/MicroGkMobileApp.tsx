@@ -14,6 +14,7 @@ import {
   Check,
   CheckCircle2,
   ClipboardCheck,
+  Compass,
   Crown,
   Flame,
   Gamepad2,
@@ -97,6 +98,14 @@ interface RevisionDueItem {
   questionText?: string;
 }
 
+type ApiMicroPack = MicroTopicPack & {
+  locked?: boolean;
+  isFreePreview?: boolean;
+  slidesCount?: number;
+  flashcardsCount?: number;
+  quizCount?: number;
+};
+
 interface PackLocalProgress {
   listened: number;
   totalSlides: number;
@@ -138,7 +147,7 @@ export function MicroGkMobileApp() {
   const [hasTop500Questions, setHasTop500Questions] = useState(false);
   const [mockTestsCount, setMockTestsCount] = useState<number | null>(null);
 
-  const [packs, setPacks] = useState<MicroTopicPack[]>([]);
+  const [packs, setPacks] = useState<ApiMicroPack[]>([]);
   const [packProgressBySlug, setPackProgressBySlug] = useState<Record<string, PackLocalProgress>>({});
   const [savedLessonIds, setSavedLessonIds] = useState<string[]>([]);
 
@@ -147,6 +156,10 @@ export function MicroGkMobileApp() {
   const [nowMs, setNowMs] = useState<number>(0);
 
   const hasFullAccess = hasCourseAccess || hasMicroGkAccess;
+  const livePriceInr =
+    course && typeof course.priceInr === "number" && course.priceInr >= 1
+      ? course.priceInr
+      : microgkConfig.pricing.fullAccessInr;
   const userKey = user?.id || "guest";
   const firstName = user?.name?.trim().split(/\s+/)[0] || S.header.guestName;
 
@@ -928,8 +941,11 @@ export function MicroGkMobileApp() {
                   {packs.length > 0 && (
                     <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory">
                       {packs.map((pack, idx) => {
-                        const isFreePack = idx === 0;
-                        const locked = !hasFullAccess && !isFreePack;
+                        const isFreePack = idx < 2;
+                        const locked = Boolean(pack.locked) || (!hasFullAccess && !isFreePack);
+                        const slidesTotal = pack.slidesCount ?? pack.slides.length;
+                        const cardsTotal = pack.flashcardsCount ?? pack.flashcards.length;
+                        const quizTotal = pack.quizCount ?? pack.quiz.length;
                         const lp = packProgressBySlug[pack.slug];
                         const pct =
                           lp && lp.totalQuiz > 0
@@ -970,8 +986,7 @@ export function MicroGkMobileApp() {
                                 {pack.title}
                               </p>
                               <p className="text-[11px] text-[#14382C]/65">
-                                {pack.slides.length} slides · {pack.flashcards.length} cards ·{" "}
-                                {pack.quiz.length} Qs
+                                {slidesTotal} slides · {cardsTotal} cards · {quizTotal} Qs
                               </p>
                             </div>
 
@@ -1066,7 +1081,7 @@ export function MicroGkMobileApp() {
                         className="text-lg font-bold text-[#14382C] leading-snug"
                         style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
                       >
-                        {S.offerBanner.title}
+                        Unlock Full PRO Access — ₹{livePriceInr}/year
                       </h2>
                       <p className="text-xs text-[#14382C]/75 leading-snug">
                         {S.offerBanner.subtitle}
@@ -1091,7 +1106,7 @@ export function MicroGkMobileApp() {
 
                       <div className="rounded-2xl bg-[#14382C] border border-[#E6A63A]/50 p-3 space-y-1.5 text-[#F6F0E3]">
                         <p className="text-[11px] font-extrabold text-[#E6A63A] uppercase tracking-wider flex items-center gap-1">
-                          <Crown className="h-3 w-3 fill-current" /> {S.offerBanner.proTitle}
+                          <Crown className="h-3 w-3 fill-current" /> PRO ₹{livePriceInr}/yr
                         </p>
                         {S.offerBanner.proItems.map((item) => (
                           <p
@@ -1111,7 +1126,7 @@ export function MicroGkMobileApp() {
                       className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#A54B22] to-[#CC703E] text-[#F6F0E3] text-sm font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-transform cursor-pointer"
                     >
                       <Crown className="h-4 w-4 text-[#E6A63A] fill-current" />
-                      {S.offerBanner.cta}
+                      Unlock PRO — ₹{livePriceInr}/year
                     </button>
                   </section>
                 )}
@@ -1492,8 +1507,11 @@ export function MicroGkMobileApp() {
                     ) : (
                       <div className="space-y-2.5">
                         {visiblePacks.map((pack, idx) => {
-                          const isFreePack = idx === 0;
-                          const locked = !hasFullAccess && !isFreePack;
+                          const isFreePack = idx < 2;
+                          const locked = Boolean(pack.locked) || (!hasFullAccess && !isFreePack);
+                          const slidesTotal = pack.slidesCount ?? pack.slides.length;
+                          const cardsTotal = pack.flashcardsCount ?? pack.flashcards.length;
+                          const quizTotal = pack.quizCount ?? pack.quiz.length;
                           return (
                             <button
                               key={pack.slug}
@@ -1529,8 +1547,7 @@ export function MicroGkMobileApp() {
                                   {pack.title}
                                 </p>
                                 <p className="text-xs text-[#14382C]/65">
-                                  {pack.slides.length} slides · {pack.flashcards.length} flashcards ·{" "}
-                                  {pack.quiz.length} Qs
+                                  {slidesTotal} slides · {cardsTotal} flashcards · {quizTotal} Qs
                                 </p>
                               </div>
                               <ArrowRight className="h-5 w-5 text-[#A54B22] shrink-0" />
@@ -1903,7 +1920,7 @@ export function MicroGkMobileApp() {
                     className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-[#14382C] to-[#1B4A3A] text-[#F6F0E3] text-base font-bold flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                   >
                     <Crown className="h-4 w-4 text-[#E6A63A] fill-current" />
-                    {S.profileScreen.unlockCta}
+                    Unlock Full Access for ₹{livePriceInr}/year
                   </button>
                 )}
 
@@ -1995,7 +2012,7 @@ export function MicroGkMobileApp() {
               className="w-full min-h-[48px] rounded-2xl bg-[#14382C] text-[#F6F0E3] text-sm font-bold flex items-center justify-center gap-2 shadow-sm cursor-pointer"
             >
               <Lock className="h-4 w-4 text-[#E6A63A]" />
-              {S.stickyBar.unlockText}
+              Unlock Full Access for ₹{livePriceInr}/year
             </button>
           </div>
         </div>
@@ -2081,6 +2098,13 @@ export function MicroGkMobileApp() {
               </div>
 
               <div className="space-y-1">
+                <Link
+                  href="/course"
+                  onClick={() => setMenuOpen(false)}
+                  className="min-h-[48px] px-3 rounded-xl flex items-center gap-3 text-base font-semibold text-[#14382C] hover:bg-[#ECE4D0]"
+                >
+                  <Compass className="h-5 w-5 text-[#A54B22]" /> All Courses
+                </Link>
                 <Link
                   href="/packs"
                   onClick={() => setMenuOpen(false)}
@@ -2198,6 +2222,7 @@ export function MicroGkMobileApp() {
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         hasTop500Questions={hasTop500Questions}
+        priceInr={livePriceInr}
         onUnlocked={() => {
           setCheckoutOpen(false);
           void loadData();

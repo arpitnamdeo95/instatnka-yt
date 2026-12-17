@@ -1,54 +1,75 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { DEFAULT_MICRO_PACKS, type MicroTopicPack } from "@/lib/micro-packs";
+import { ArrowLeft, Crown, Lock } from "lucide-react";
+import type { MicroTopicPack } from "@/lib/micro-packs";
 import { MicroPackPlayer } from "@/components/packs/MicroPackPlayer";
 import { StudentDockShell } from "@/components/navigation/StudentDockShell";
+import { MicroGkCheckoutSheet } from "@/components/microgk/MicroGkCheckoutSheet";
+import { microgkConfig } from "@/config/microgk";
+
+type ApiPack = MicroTopicPack & {
+  locked?: boolean;
+  slidesCount?: number;
+  flashcardsCount?: number;
+  quizCount?: number;
+};
 
 function MicroPackDetailInner() {
   const params = useParams<{ slug: string }>();
   const slug = typeof params?.slug === "string" ? params.slug : "";
 
-  const [pack, setPack] = useState<MicroTopicPack | null>(() => {
-    return DEFAULT_MICRO_PACKS.find((p) => p.slug === slug) || null;
-  });
-  const [allPacks, setAllPacks] = useState<MicroTopicPack[]>(DEFAULT_MICRO_PACKS);
+  const [pack, setPack] = useState<ApiPack | null>(null);
+  const [allPacks, setAllPacks] = useState<ApiPack[]>([]);
+  const [locked, setLocked] = useState(false);
+  const [priceInr, setPriceInr] = useState<number>(microgkConfig.pricing.fullAccessInr);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    fetch("/api/micro-packs")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!active) return;
-        const list: MicroTopicPack[] =
-          Array.isArray(d?.packs) && d.packs.length > 0 ? d.packs : DEFAULT_MICRO_PACKS;
-        setAllPacks(list);
-        const found = list.find((p) => p.slug === slug) || null;
-        setPack(found);
-      })
-      .catch(() => {
-        // Offline fallback: load last cached copy of this pack from localStorage
-        try {
-          const cached = localStorage.getItem(`microgk_offline_pack_${slug}`);
-          if (active && cached) {
-            setPack(JSON.parse(cached) as MicroTopicPack);
-          }
-        } catch {
-          // ignore
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+  const loadPack = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [detailRes, listRes] = await Promise.all([
+        fetch(`/api/micro-packs?slug=${encodeURIComponent(slug)}`, { cache: "no-store" }),
+        fetch("/api/micro-packs", { cache: "no-store" }),
+      ]);
 
-    return () => {
-      active = false;
-    };
+      if (detailRes.ok) {
+        const d = await detailRes.json();
+        setPack(d.pack || null);
+        setLocked(Boolean(d.locked));
+        if (typeof d.priceInr === "number" && d.priceInr >= 1) {
+          setPriceInr(d.priceInr);
+        }
+      } else {
+        setPack(null);
+      }
+
+      if (listRes.ok) {
+        const ld = await listRes.json();
+        if (Array.isArray(ld.packs)) setAllPacks(ld.packs);
+      }
+    } catch {
+      // Offline fallback: only load previously opened (unlocked) pack from localStorage
+      try {
+        const cached = localStorage.getItem(`microgk_offline_pack_${slug}`);
+        if (cached) {
+          setPack(JSON.parse(cached) as ApiPack);
+          setLocked(false);
+        }
+      } catch {
+        // ignore
+      }
+    } finally {
+      setLoading(false);
+    }
   }, [slug]);
+
+  useEffect(() => {
+    void loadPack();
+  }, [loadPack]);
 
   if (loading && !pack) {
     return (
@@ -87,6 +108,63 @@ function MicroPackDetailInner() {
             <ArrowLeft className="h-4 w-4" /> Browse All Packs
           </Link>
         </div>
+      </StudentDockShell>
+    );
+  }
+
+  if (locked) {
+    return (
+      <StudentDockShell
+        pageTitle={pack.title}
+        pageSubtitle="Premium Micro-Topic Pack"
+        backHref="/packs"
+        backLabel="All Packs"
+      >
+        <div className="mx-auto max-w-lg rounded-[28px] bg-white dark:bg-[#142620] border border-[#14382C]/15 p-7 sm:p-9 text-center space-y-5 shadow-sm">
+          <span className="mx-auto h-14 w-14 rounded-2xl bg-[#14382C] text-[#E6A63A] flex items-center justify-center">
+            <Lock className="h-6 w-6" />
+          </span>
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#14382C] text-[#E6A63A] px-3 py-1 text-[11px] font-black uppercase tracking-wider">
+              <Crown className="h-3.5 w-3.5 fill-current" /> Premium Pack
+            </span>
+            <h1 className="font-serif text-2xl font-bold text-[#14382C] dark:text-white">
+              {pack.title}
+            </h1>
+            <p className="text-sm text-[#14382C]/75 dark:text-slate-300 leading-relaxed">
+              Your first 2 Micro-Topic Packs are free to try. Unlock all remaining 9:16 Micro-Packs,
+              Flashcards, Mock Tests, and full course access for{" "}
+              <strong className="text-[#A54B22]">₹{priceInr}/year</strong>.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setCheckoutOpen(true)}
+              className="w-full sm:w-auto min-h-[48px] px-6 rounded-2xl bg-[#14382C] hover:bg-[#A54B22] text-[#F6F0E3] font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Crown className="h-4 w-4 text-[#E6A63A] fill-current" />
+              Unlock Full Access — ₹{priceInr}/year
+            </button>
+            <Link
+              href="/packs"
+              className="w-full sm:w-auto min-h-[48px] px-5 rounded-2xl bg-[#ECE4D0] text-[#14382C] font-bold text-sm inline-flex items-center justify-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back to Free Packs
+            </Link>
+          </div>
+        </div>
+
+        <MicroGkCheckoutSheet
+          open={checkoutOpen}
+          onClose={() => setCheckoutOpen(false)}
+          priceInr={priceInr}
+          onUnlocked={() => {
+            setCheckoutOpen(false);
+            void loadPack();
+          }}
+        />
       </StudentDockShell>
     );
   }

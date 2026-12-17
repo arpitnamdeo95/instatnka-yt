@@ -5,8 +5,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   Clock,
+  Crown,
   HelpCircle,
   Layers,
+  Lock,
   Search,
   Sparkles,
   Volume2,
@@ -14,6 +16,16 @@ import {
 } from "lucide-react";
 import { DEFAULT_MICRO_PACKS, type MicroTopicPack } from "@/lib/micro-packs";
 import { StudentDockShell } from "@/components/navigation/StudentDockShell";
+import { MicroGkCheckoutSheet } from "@/components/microgk/MicroGkCheckoutSheet";
+import { microgkConfig } from "@/config/microgk";
+
+type ApiMicroPack = MicroTopicPack & {
+  locked?: boolean;
+  isFreePreview?: boolean;
+  slidesCount?: number;
+  flashcardsCount?: number;
+  quizCount?: number;
+};
 
 interface PackLocalProgress {
   listened: number;
@@ -26,29 +38,44 @@ interface PackLocalProgress {
 }
 
 export default function MicroPacksHubPage() {
-  const [packs, setPacks] = useState<MicroTopicPack[]>(DEFAULT_MICRO_PACKS);
+  const [packs, setPacks] = useState<ApiMicroPack[]>([]);
+  const [hasPaidAccess, setHasPaidAccess] = useState(false);
+  const [priceInr, setPriceInr] = useState<number>(microgkConfig.pricing.fullAccessInr);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [subjectFilter, setSubjectFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [progressBySlug, setProgressBySlug] = useState<Record<string, PackLocalProgress>>({});
 
-  useEffect(() => {
-    let active = true;
-    fetch("/api/micro-packs")
+  const loadPacks = React.useCallback(() => {
+    setLoading(true);
+    fetch("/api/micro-packs", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (active && Array.isArray(d?.packs) && d.packs.length > 0) {
+        if (Array.isArray(d?.packs)) {
           setPacks(d.packs);
+        } else {
+          setPacks(
+            DEFAULT_MICRO_PACKS.map((p, i) => ({
+              ...p,
+              isFreePreview: i < 2,
+              locked: i >= 2,
+              slidesCount: p.slides.length,
+              flashcardsCount: p.flashcards.length,
+              quizCount: p.quiz.length,
+            }))
+          );
         }
+        if (typeof d?.hasPaidAccess === "boolean") setHasPaidAccess(d.hasPaidAccess);
+        if (typeof d?.priceInr === "number" && d.priceInr >= 1) setPriceInr(d.priceInr);
       })
-      .catch(() => { })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadPacks();
+  }, [loadPacks]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -186,7 +213,11 @@ export default function MicroPacksHubPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {visible.map((pack) => {
+            {visible.map((pack, idx) => {
+              const locked = Boolean(pack.locked) || (!hasPaidAccess && idx >= 2);
+              const slidesTotal = pack.slidesCount ?? pack.slides.length;
+              const cardsTotal = pack.flashcardsCount ?? pack.flashcards.length;
+              const quizTotal = pack.quizCount ?? pack.quiz.length;
               const prog = progressBySlug[pack.slug];
               const pct = prog
                 ? Math.min(
@@ -200,20 +231,28 @@ export default function MicroPacksHubPage() {
                   )
                 )
                 : 0;
-              return (
-                <Link
-                  key={pack.id}
-                  href={`/packs/${pack.slug}`}
-                  className="group h-full rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#A54B22] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-all"
-                >
+
+              const cardInner = (
+                <>
                   <div className="p-5 sm:p-6 space-y-3.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#A54B22]/12 text-[#A54B22] dark:text-[#E6A63A] font-bold">
                         {pack.subject}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-slate-500 font-semibold">
-                        <Clock className="h-3.5 w-3.5" /> ~{pack.estimatedMinutes} min
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {locked ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#14382C] text-[#E6A63A] px-2.5 py-0.5 text-[10px] font-black">
+                            <Lock className="h-3 w-3" /> PRO
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full bg-[#A9C4AA]/40 text-[#14382C] px-2.5 py-0.5 text-[10px] font-bold">
+                            {hasPaidAccess ? "Unlocked" : "Free Trial"}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 text-slate-500 font-semibold">
+                          <Clock className="h-3.5 w-3.5" /> ~{pack.estimatedMinutes} min
+                        </span>
+                      </div>
                     </div>
 
                     <div>
@@ -228,19 +267,19 @@ export default function MicroPacksHubPage() {
                     <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#ECE4D0] dark:bg-white/5">
                         <Volume2 className="h-3.5 w-3.5 text-[#A54B22] shrink-0" />
-                        {pack.slides.length} pages
+                        {slidesTotal} pages
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#ECE4D0] dark:bg-white/5">
                         <Layers className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                        {pack.flashcards.length} cards
+                        {cardsTotal} cards
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#ECE4D0] dark:bg-white/5">
                         <HelpCircle className="h-3.5 w-3.5 text-[#A54B22] shrink-0" />
-                        {pack.quiz.length} quiz
+                        {quizTotal} quiz
                       </span>
                     </div>
 
-                    {prog && (
+                    {prog && !locked && (
                       <div className="space-y-1 pt-1">
                         <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
                           <span>Progress</span>
@@ -259,25 +298,63 @@ export default function MicroPacksHubPage() {
                   </div>
 
                   <div className="px-5 sm:px-6 py-4 bg-[#F6F0E3] dark:bg-white/[0.03] border-t border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between gap-3">
-                    {prog ? (
+                    {locked ? (
+                      <span className="text-xs font-semibold text-[#A54B22] inline-flex items-center gap-1.5">
+                        <Crown className="h-3.5 w-3.5 shrink-0" />
+                        Premium Pack · ₹{priceInr}/yr
+                      </span>
+                    ) : prog ? (
                       <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
                         <Sparkles className="h-3.5 w-3.5 shrink-0" />
                         {prog.remembered}/{prog.totalCards} cards · Quiz {prog.quizScore}/
                         {prog.totalQuiz}
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-500 font-medium">Ready to start</span>
+                      <span className="text-xs text-slate-500 font-medium">Free preview ready</span>
                     )}
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-[#A54B22] dark:text-[#E6A63A] shrink-0">
-                      Open Pack <ArrowRight className="h-3.5 w-3.5" />
+                      {locked ? "Unlock PRO" : "Open Pack"} <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
+                </>
+              );
+
+              if (locked) {
+                return (
+                  <button
+                    key={pack.id}
+                    type="button"
+                    onClick={() => setCheckoutOpen(true)}
+                    className="group h-full text-left rounded-[26px] bg-[#ECE4D0]/70 dark:bg-[#142620] border border-[#14382C]/15 hover:border-[#A54B22] shadow-xs overflow-hidden flex flex-col justify-between transition-all cursor-pointer"
+                  >
+                    {cardInner}
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={pack.id}
+                  href={`/packs/${pack.slug}`}
+                  className="group h-full rounded-[26px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] hover:border-[#A54B22] shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-all"
+                >
+                  {cardInner}
                 </Link>
               );
             })}
           </div>
         )}
       </div>
+
+      <MicroGkCheckoutSheet
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        priceInr={priceInr}
+        onUnlocked={() => {
+          setCheckoutOpen(false);
+          loadPacks();
+        }}
+      />
     </StudentDockShell>
   );
 }

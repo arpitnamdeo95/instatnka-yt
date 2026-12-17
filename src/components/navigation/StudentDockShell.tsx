@@ -62,9 +62,9 @@ const DOCK_ITEMS: DockItem[] = [
     id: "courses",
     label: "All Courses",
     short: "Courses",
-    href: "/dashboard?tab=courses",
+    href: "/course",
     icon: Compass,
-    match: () => false,
+    match: (p) => p === "/course",
   },
   {
     id: "curriculum",
@@ -72,7 +72,7 @@ const DOCK_ITEMS: DockItem[] = [
     short: "Lessons",
     href: "/dashboard?tab=curriculum",
     icon: BookOpen,
-    match: (p) => p.startsWith("/course"),
+    match: (p) => p.startsWith("/course/"),
   },
   {
     id: "practice",

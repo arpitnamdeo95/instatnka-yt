@@ -32,15 +32,31 @@ export async function POST(req: Request) {
       );
     }
 
-    // Server-side price calculation ONLY — never trust any browser-sent price
+    // Server-side price calculation ONLY — read authoritative live price from Admin courses table
     const { hasTop500Questions } = await listPublishedModules();
     const addonAllowed =
       Boolean(parsed.data.includeTop500) &&
       (microgkConfig.pricing.top500AddonAvailable || hasTop500Questions);
 
+    let basePriceInr: number = microgkConfig.pricing.fullAccessInr;
+    try {
+      const supabaseAdmin = createAdminClient();
+      const { data: liveCourse } = await supabaseAdmin
+        .from("courses")
+        .select("price_paise")
+        .eq("published", true)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (liveCourse && typeof liveCourse.price_paise === "number" && liveCourse.price_paise >= 100) {
+        basePriceInr = Math.round(liveCourse.price_paise / 100);
+      }
+    } catch {
+      // fallback to config price if DB unreachable
+    }
+
     const amountInr =
-      microgkConfig.pricing.fullAccessInr +
-      (addonAllowed ? microgkConfig.pricing.top500AddonInr : 0);
+      basePriceInr + (addonAllowed ? microgkConfig.pricing.top500AddonInr : 0);
     const amountPaise = amountInr * 100;
 
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
