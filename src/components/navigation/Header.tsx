@@ -108,14 +108,14 @@ export function Header() {
               </Button>
             </div>
           ) : (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Link
                 href="/login"
-                className="inline-flex items-center px-3.5 py-2 text-sm font-semibold text-forest hover:text-terracotta transition-colors"
+                className="inline-flex items-center px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#14382C] sm:bg-transparent text-[#F6F0E3] sm:text-forest text-xs sm:text-sm font-semibold hover:text-terracotta transition-colors"
               >
                 Sign In
               </Link>
-              <Link href="/#buy">
+              <Link href="/#buy" className="hidden sm:inline-flex">
                 <Button variant="primary" size="sm">
                   <Sparkles className="h-3.5 w-3.5" /> Enroll Now
                 </Button>

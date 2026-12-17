@@ -382,6 +382,16 @@ export default function SalesLandingPage() {
                       </Button>
                     </MagneticWrap>
 
+                    <Link href={user ? (user.role === "admin" ? "/admin" : "/dashboard") : "/login"}>
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        className="hover:-translate-y-0.5 transition-transform bg-white dark:bg-transparent border-[#14382C]/25 text-[#14382C] dark:text-white"
+                      >
+                        {user ? "Go to Dashboard" : "Sign In"}
+                      </Button>
+                    </Link>
+
                     <Link href="/login?mode=guest">
                       <Button
                         variant="outline"
