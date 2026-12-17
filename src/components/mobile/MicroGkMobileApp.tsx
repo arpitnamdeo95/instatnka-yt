@@ -956,7 +956,7 @@ export function MicroGkMobileApp() {
                   })}
                 </section>
 
-                {/* MICRO-TOPIC PACKS HORIZONTAL CAROUSEL (BELOW GRID) */}
+                {/* MICRO-TOPIC PACKS (CLEAN FULL-WIDTH EDITORIAL CARDS) */}
                 {packs.length > 0 && (
                   <section className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -974,7 +974,7 @@ export function MicroGkMobileApp() {
                       </Link>
                     </div>
 
-                    <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory">
+                    <div className="space-y-2.5">
                       {packs.map((pack, idx) => {
                         const isFreePack = idx < 2;
                         const locked = Boolean(pack.locked) || (!hasFullAccess && !isFreePack);
@@ -986,54 +986,90 @@ export function MicroGkMobileApp() {
                           lp && lp.totalQuiz > 0
                             ? Math.round((lp.quizScore / lp.totalQuiz) * 100)
                             : 0;
+                        const numLabel = String(idx + 1).padStart(2, "0");
                         return (
                           <button
                             key={pack.slug}
                             type="button"
-                            onClick={() =>
-                              locked ? setCheckoutOpen(true) : router.push(`/packs/${pack.slug}`)
-                            }
-                            className={`snap-start shrink-0 w-[235px] text-left rounded-2xl p-3.5 border flex flex-col justify-between gap-2.5 shadow-xs active:scale-[0.98] transition-transform cursor-pointer ${
+                            onClick={() => {
+                              triggerHaptic(8);
+                              if (locked) setCheckoutOpen(true);
+                              else router.push(`/packs/${pack.slug}`);
+                            }}
+                            className={`w-full text-left rounded-2xl p-4 border flex items-center gap-3.5 shadow-xs active:scale-[0.98] transition-transform cursor-pointer ${
                               locked
-                                ? "bg-[#ECE4D0] border-[#14382C]/12"
+                                ? "bg-[#ECE4D0]/85 border-[#14382C]/12"
                                 : "bg-white border-[#14382C]/12"
                             }`}
                           >
-                            <div className="space-y-1.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A54B22] truncate">
+                            {/* Left Index / Lock Badge */}
+                            <div
+                              className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 font-mono text-sm font-extrabold ${
+                                locked
+                                  ? "bg-[#14382C]/10 text-[#14382C]/65"
+                                  : "bg-[#14382C] text-[#E6A63A] shadow-xs"
+                              }`}
+                            >
+                              {locked ? <Lock className="h-5 w-5" /> : numLabel}
+                            </div>
+
+                            {/* Center Details */}
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#A54B22] truncate">
                                   {pack.subject || "Kerala PSC"}
                                 </span>
                                 {locked ? (
-                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[9px] font-black shrink-0">
-                                    <Lock className="h-2.5 w-2.5" /> {S.microPacks.proTag}
+                                  <span className="inline-flex items-center rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[10px] font-black">
+                                    {S.microPacks.proTag}
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center rounded-full bg-[#A9C4AA]/40 text-[#14382C] px-2 py-0.5 text-[9px] font-bold shrink-0">
-                                    {hasFullAccess ? "Unlocked" : S.microPacks.freePreviewTag}
+                                  <span className="inline-flex items-center rounded-full bg-[#A9C4AA]/45 text-[#14382C] px-2 py-0.5 text-[10px] font-bold">
+                                    {hasFullAccess ? "Open" : S.microPacks.freePreviewTag}
                                   </span>
                                 )}
                               </div>
+
                               <p
                                 className="text-base font-bold text-[#14382C] leading-snug line-clamp-2"
                                 style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
                               >
                                 {pack.title}
                               </p>
-                              <p className="text-xs text-[#14382C]/70">
-                                {slidesTotal} slides · {cardsTotal} cards · {quizTotal} Qs
-                              </p>
+
+                              <div className="flex items-center gap-2 text-xs text-[#14382C]/70 font-medium">
+                                <span>{slidesTotal} pages</span>
+                                <span>·</span>
+                                <span>{cardsTotal} cards</span>
+                                <span>·</span>
+                                <span>{quizTotal} Qs</span>
+                              </div>
+
+                              {!locked && pct > 0 && (
+                                <div className="pt-1 flex items-center gap-2">
+                                  <div className="flex-1 h-1.5 rounded-full bg-[#ECE4D0] overflow-hidden">
+                                    <div
+                                      className="h-full rounded-full bg-[#A54B22]"
+                                      style={{ width: `${Math.max(8, pct)}%` }}
+                                    />
+                                  </div>
+                                  <span className="text-[11px] font-bold text-[#A54B22] shrink-0">
+                                    {pct}%
+                                  </span>
+                                </div>
+                              )}
                             </div>
 
-                            <div className="flex items-center justify-between pt-1 border-t border-[#14382C]/8">
-                              <span className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-1">
-                                {locked ? "Unlock PRO" : pct > 0 ? `Score ${pct}% · Resume` : "Open Pack"}
-                                <ArrowRight className="h-4 w-4" />
-                              </span>
-                              <span className="text-xs font-semibold text-[#14382C]/60">
-                                ~{pack.estimatedMinutes}m
-                              </span>
-                            </div>
+                            {/* Right Arrow */}
+                            <span
+                              className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+                                locked
+                                  ? "bg-[#14382C]/10 text-[#14382C]/70"
+                                  : "bg-[#F6F0E3] text-[#A54B22]"
+                              }`}
+                            >
+                              <ArrowRight className="h-4 w-4" />
+                            </span>
                           </button>
                         );
                       })}
