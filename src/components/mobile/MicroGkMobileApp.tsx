@@ -53,6 +53,17 @@ import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget"
 type MobileTab = "home" | "course" | "practice" | "profile" | "revision";
 type CourseSubTab = "chapters" | "packs";
 type LessonFilter = "all" | "active" | "saved" | "done";
+type FontScale = "normal" | "large" | "xlarge";
+
+function triggerHaptic(pattern: number | number[] = 10) {
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // ignore unsupported browsers
+    }
+  }
+}
 
 interface ModuleItem {
   id: string;
@@ -113,6 +124,8 @@ export function MicroGkMobileApp() {
 
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [offlineMode, setOfflineMode] = useState(false);
+  const [fontScale, setFontScale] = useState<FontScale>("normal");
 
   const [course, setCourse] = useState<SingleCourseData | null>(null);
   const [hasCourseAccess, setHasCourseAccess] = useState(false);
@@ -154,11 +167,15 @@ export function MicroGkMobileApp() {
       ]);
 
       let anyOk = false;
+      let loadedCourse: SingleCourseData | null = null;
+      let loadedModules: ModuleItem[] = [];
+      let loadedPacks: MicroTopicPack[] = [];
 
       if (catRes.status === "fulfilled" && catRes.value.ok) {
         anyOk = true;
         const data = await catRes.value.json();
-        setCourse(data.course || null);
+        loadedCourse = data.course || null;
+        setCourse(loadedCourse);
         setHasCourseAccess(Boolean(data.hasPurchased));
         setPurchaseExpiresAt(data.purchase?.expiresAt || null);
         setAnnouncement(data.activeAnnouncement || null);
@@ -174,7 +191,8 @@ export function MicroGkMobileApp() {
       if (modRes.status === "fulfilled" && modRes.value.ok) {
         anyOk = true;
         const data = await modRes.value.json();
-        setModules(Array.isArray(data.modules) ? data.modules : []);
+        loadedModules = Array.isArray(data.modules) ? data.modules : [];
+        setModules(loadedModules);
         setHasMicroGkAccess(Boolean(data.hasPaidAccess));
         setHasTop500Questions(Boolean(data.hasTop500Questions));
       }
@@ -183,7 +201,8 @@ export function MicroGkMobileApp() {
         anyOk = true;
         const data = await packRes.value.json();
         if (Array.isArray(data.packs)) {
-          setPacks(data.packs);
+          loadedPacks = data.packs;
+          setPacks(loadedPacks);
         }
       }
 
@@ -202,11 +221,53 @@ export function MicroGkMobileApp() {
 
       setLocalAttempts(Object.values(guestState.attempts));
 
-      if (!anyOk) {
-        setErrorMsg(S.states.errorTitle);
+      if (anyOk) {
+        setOfflineMode(false);
+        try {
+          localStorage.setItem(
+            "microgk_offline_portal_v1",
+            JSON.stringify({
+              course: loadedCourse,
+              modules: loadedModules,
+              packs: loadedPacks,
+              cachedAt: Date.now(),
+            })
+          );
+        } catch {
+          // ignore quota errors
+        }
+      } else {
+        // Offline-ready fallback: restore last cached course, modules & packs
+        try {
+          const rawCache = localStorage.getItem("microgk_offline_portal_v1");
+          if (rawCache) {
+            const cached = JSON.parse(rawCache);
+            if (cached.course) setCourse(cached.course);
+            if (Array.isArray(cached.modules)) setModules(cached.modules);
+            if (Array.isArray(cached.packs)) setPacks(cached.packs);
+            setOfflineMode(true);
+          } else {
+            setErrorMsg(S.states.errorTitle);
+          }
+        } catch {
+          setErrorMsg(S.states.errorTitle);
+        }
       }
     } catch {
-      setErrorMsg(S.states.errorTitle);
+      try {
+        const rawCache = localStorage.getItem("microgk_offline_portal_v1");
+        if (rawCache) {
+          const cached = JSON.parse(rawCache);
+          if (cached.course) setCourse(cached.course);
+          if (Array.isArray(cached.modules)) setModules(cached.modules);
+          if (Array.isArray(cached.packs)) setPacks(cached.packs);
+          setOfflineMode(true);
+        } else {
+          setErrorMsg(S.states.errorTitle);
+        }
+      } catch {
+        setErrorMsg(S.states.errorTitle);
+      }
     } finally {
       setLoading(false);
     }
@@ -214,8 +275,30 @@ export function MicroGkMobileApp() {
 
   useEffect(() => {
     setNowMs(Date.now());
+    try {
+      const savedScale = localStorage.getItem("microgk_font_scale");
+      if (savedScale === "normal" || savedScale === "large" || savedScale === "xlarge") {
+        setFontScale(savedScale);
+      }
+    } catch {
+      // ignore
+    }
     void loadData();
   }, [loadData]);
+
+  const cycleFontScale = () => {
+    triggerHaptic(8);
+    setFontScale((prev) => {
+      const next: FontScale =
+        prev === "normal" ? "large" : prev === "large" ? "xlarge" : "normal";
+      try {
+        localStorage.setItem("microgk_font_scale", next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   // Sync saved lessons & pack local progress from localStorage (matches web portal keys)
   useEffect(() => {
@@ -244,6 +327,7 @@ export function MicroGkMobileApp() {
   }, [packs]);
 
   const toggleSavedLesson = (partId: string) => {
+    triggerHaptic(10);
     setSavedLessonIds((prev) => {
       const next = prev.includes(partId)
         ? prev.filter((id) => id !== partId)
@@ -452,19 +536,31 @@ export function MicroGkMobileApp() {
       })
     : null;
 
+  const rootFontSize =
+    fontScale === "xlarge" ? "18px" : fontScale === "large" ? "17px" : "16px";
+  const ringRadius = 25;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCirc - (Math.max(4, progressPct) / 100) * ringCirc;
+
   return (
     <div
       className="min-h-screen bg-[#F6F0E3] text-[#14382C] flex flex-col"
-      style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}
+      style={{
+        fontFamily: "var(--font-inter), system-ui, sans-serif",
+        fontSize: rootFontSize,
+      }}
     >
-      {/* 1. HEADER: Menu · MICROGK + PRO/GUEST Pill + Hello [Name/Guest] · Notifications */}
-      <header className="sticky top-0 z-30 bg-[#F6F0E3]/95 backdrop-blur-md border-b border-[#14382C]/10">
-        <div className="h-14 px-3 flex items-center justify-between gap-2 max-w-[480px] mx-auto w-full">
+      {/* 1. HEADER: Menu · MICROGK + PRO/GUEST Pill + Hello [Name/Guest] · Aa · Notifications */}
+      <header className="sticky top-0 z-30 bg-[#F6F0E3]/92 backdrop-blur-lg border-b border-[#14382C]/10 shadow-[0_2px_12px_rgba(20,56,44,0.04)]">
+        <div className="h-14 px-2.5 flex items-center justify-between gap-1.5 max-w-[480px] mx-auto w-full">
           <button
             type="button"
-            onClick={() => setMenuOpen(true)}
+            onClick={() => {
+              triggerHaptic(8);
+              setMenuOpen(true);
+            }}
             aria-label={S.header.openMenuAria}
-            className="h-12 w-12 rounded-xl flex items-center justify-center text-[#14382C] hover:bg-[#ECE4D0] shrink-0 cursor-pointer"
+            className="h-12 w-12 rounded-xl flex items-center justify-center text-[#14382C] hover:bg-[#ECE4D0] active:scale-95 transition-transform shrink-0 cursor-pointer"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -483,23 +579,43 @@ export function MicroGkMobileApp() {
                   {S.header.guestBadge}
                 </span>
               )}
+              {offlineMode && (
+                <span className="inline-flex items-center rounded-full bg-[#14382C]/10 text-[#14382C] px-1.5 py-0.5 text-[9px] font-bold">
+                  Offline
+                </span>
+              )}
             </div>
             <p className="text-base font-bold text-[#14382C] truncate leading-snug">
               {S.header.helloPrefix} {firstName}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setNotifOpen(true)}
-            aria-label={S.header.notificationsAria}
-            className="relative h-12 w-12 rounded-xl flex items-center justify-center text-[#14382C] hover:bg-[#ECE4D0] shrink-0 cursor-pointer"
-          >
-            <Bell className="h-5 w-5" />
-            {announcement && (
-              <span className="absolute top-3 right-3 h-2 w-2 rounded-full bg-[#A54B22]" />
-            )}
-          </button>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={cycleFontScale}
+              aria-label="Adjust text size"
+              title="Adjust text size"
+              className="h-10 px-2.5 rounded-xl bg-[#ECE4D0]/85 border border-[#14382C]/10 text-[11px] font-extrabold text-[#14382C] active:scale-95 transition-transform cursor-pointer"
+            >
+              {fontScale === "normal" ? "Aa" : fontScale === "large" ? "Aa+" : "Aa++"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                setNotifOpen(true);
+              }}
+              aria-label={S.header.notificationsAria}
+              className="relative h-12 w-12 rounded-xl flex items-center justify-center text-[#14382C] hover:bg-[#ECE4D0] active:scale-95 transition-transform shrink-0 cursor-pointer"
+            >
+              <Bell className="h-5 w-5" />
+              {announcement && (
+                <span className="absolute top-3 right-3 h-2 w-2 rounded-full bg-[#A54B22]" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -571,59 +687,86 @@ export function MicroGkMobileApp() {
                   </div>
                 )}
 
-                {/* 2. DYNAMIC HERO COURSE CARD (Distinct PRO vs Guest look) */}
+                {/* 2. DYNAMIC HERO COURSE CARD (Editorial Progress Ring + Distinct PRO vs Guest) */}
                 <section
-                  className={`relative overflow-hidden rounded-3xl p-5 space-y-4 shadow-md ${
+                  className={`relative overflow-hidden rounded-[28px] p-5 space-y-4 shadow-[0_18px_40px_-18px_rgba(20,56,44,0.45)] ${
                     hasFullAccess
-                      ? "bg-gradient-to-br from-[#14382C] via-[#1B4A3A] to-[#0F2A21] border-2 border-[#E6A63A]/60 text-[#F6F0E3]"
-                      : "bg-gradient-to-br from-[#14382C] via-[#194436] to-[#112E24] text-[#F6F0E3]"
+                      ? "bg-gradient-to-br from-[#14382C] via-[#1B4A3A] to-[#0E271E] border-2 border-[#E6A63A]/65 text-[#F6F0E3]"
+                      : "bg-gradient-to-br from-[#14382C] via-[#194436] to-[#0F2A21] text-[#F6F0E3]"
                   }`}
                 >
-                  {/* Subtle decorative warm glow */}
+                  {/* Subtle decorative warm glows */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-[#E6A63A]/15 blur-2xl"
+                    className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-[#E6A63A]/18 blur-2xl"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-16 -left-10 h-36 w-36 rounded-full bg-[#A54B22]/20 blur-2xl"
                   />
 
-                  <div className="relative space-y-2">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#E6A63A]">
-                        {S.courseCard.badge}
+                  <div className="relative flex items-center justify-between gap-2 flex-wrap">
+                    <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#E6A63A]">
+                      {S.courseCard.badge}
+                    </span>
+                    {hasFullAccess ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shadow-xs">
+                        <Crown className="h-3 w-3 fill-current" /> {S.courseCard.proActiveBadge}
                       </span>
-                      {hasFullAccess ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                          <Crown className="h-3 w-3 fill-current" /> {S.courseCard.proActiveBadge}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/12 text-[#F6F0E3] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                          {S.courseCard.freePreviewBadge}
-                        </span>
-                      )}
-                    </div>
-
-                    <h1
-                      className="text-xl font-bold leading-snug"
-                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                    >
-                      {course?.title || S.courseCard.title}
-                    </h1>
-                    <p className="text-xs text-[#F6F0E3]/80 leading-relaxed">
-                      {S.courseCard.subtitle}
-                    </p>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/12 border border-white/15 text-[#F6F0E3] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                        {S.courseCard.freePreviewBadge}
+                      </span>
+                    )}
                   </div>
 
-                  <div className="relative space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-[#A9C4AA]">{S.courseCard.progressLabel}</span>
-                      <span className="text-[#F6F0E3]">
-                        {progressPct}% {totalParts > 0 ? `(${completedCount}/${totalParts})` : ""}
-                      </span>
+                  <div className="relative flex items-center justify-between gap-4">
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <h1
+                        className="text-xl font-bold leading-snug"
+                        style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                      >
+                        {course?.title || S.courseCard.title}
+                      </h1>
+                      <p className="text-xs text-[#F6F0E3]/80 leading-relaxed">
+                        {S.courseCard.subtitle}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#A9C4AA]">
+                          {packs.length} Micro-Packs
+                        </span>
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#F6F0E3]/85">
+                          {completedCount}/{totalParts} Lessons
+                        </span>
+                      </div>
                     </div>
-                    <div className="h-2 rounded-full bg-white/15 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#A9C4AA] to-[#E6A63A] transition-all duration-300"
-                        style={{ width: `${Math.max(5, progressPct)}%` }}
-                      />
+
+                    {/* Circular SVG Progress Ring */}
+                    <div className="relative h-16 w-16 shrink-0 flex items-center justify-center">
+                      <svg className="h-16 w-16 -rotate-90" viewBox="0 0 60 60" aria-hidden="true">
+                        <circle
+                          cx="30"
+                          cy="30"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="rgba(255,255,255,0.14)"
+                          strokeWidth="5"
+                        />
+                        <circle
+                          cx="30"
+                          cy="30"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="#E6A63A"
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                          strokeDasharray={ringCirc}
+                          strokeDashoffset={ringOffset}
+                        />
+                      </svg>
+                      <span className="absolute text-xs font-extrabold text-[#F6F0E3]">
+                        {progressPct}%
+                      </span>
                     </div>
                   </div>
 
@@ -633,12 +776,36 @@ export function MicroGkMobileApp() {
                         ? `/course/${resumePart.id}`
                         : `/try/${microgkConfig.defaultModuleSlug}`
                     }
-                    className="relative w-full min-h-[48px] rounded-2xl bg-[#F6F0E3] hover:bg-white text-[#14382C] text-base font-bold flex items-center justify-center gap-2 shadow-xs active:scale-[0.99] transition-transform"
+                    onClick={() => triggerHaptic(10)}
+                    className="relative w-full min-h-[48px] rounded-2xl bg-[#F6F0E3] hover:bg-white text-[#14382C] text-base font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform"
                   >
                     {hasFullAccess ? S.courseCard.continueCta : S.courseCard.startSampleCta}
                     <ArrowRight className="h-4 w-4 text-[#A54B22]" />
                   </Link>
                 </section>
+
+                {/* DUE FOR REVISION TODAY QUICK ALERT (when items are due) */}
+                {dueToday.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setTab("revision");
+                    }}
+                    className="w-full text-left rounded-2xl bg-[#A54B22] text-[#F6F0E3] px-4 py-3 flex items-center justify-between gap-3 shadow-xs active:scale-[0.98] transition-transform cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CalendarClock className="h-5 w-5 text-[#E6A63A] shrink-0" />
+                      <p className="text-xs font-bold leading-snug">
+                        {dueToday.length} question{dueToday.length === 1 ? "" : "s"} due for
+                        revision today
+                      </p>
+                    </div>
+                    <span className="text-xs font-extrabold text-[#E6A63A] shrink-0 inline-flex items-center gap-0.5">
+                      Revise <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
+                )}
 
                 {/* 3-COLUMN LIVE PORTAL KPI STRIP */}
                 <section aria-label="Study summary" className="grid grid-cols-3 gap-2">
@@ -1834,10 +2001,10 @@ export function MicroGkMobileApp() {
         </div>
       )}
 
-      {/* 4-TAB BOTTOM NAVIGATION */}
+      {/* 4-TAB BOTTOM NAVIGATION (Frosted Glass + Haptic) */}
       <nav
         aria-label="Primary mobile navigation"
-        className="fixed bottom-0 inset-x-0 z-40 bg-[#F6F0E3] border-t border-[#14382C]/12 pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 inset-x-0 z-40 bg-[#F6F0E3]/95 backdrop-blur-lg border-t border-[#14382C]/12 shadow-[0_-6px_24px_rgba(20,56,44,0.08)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="max-w-[480px] mx-auto grid grid-cols-4 h-16 px-2">
           {(
@@ -1854,14 +2021,17 @@ export function MicroGkMobileApp() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
-                className={`min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-xl cursor-pointer transition-colors ${
+                onClick={() => {
+                  triggerHaptic(8);
+                  setTab(item.id);
+                }}
+                className={`min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-xl cursor-pointer active:scale-95 transition-all ${
                   active ? "text-[#14382C] font-bold" : "text-[#14382C]/55 font-medium"
                 }`}
               >
                 <span
-                  className={`h-7 w-11 rounded-full flex items-center justify-center ${
-                    active ? "bg-[#14382C] text-[#F6F0E3]" : ""
+                  className={`h-7 w-12 rounded-full flex items-center justify-center transition-colors ${
+                    active ? "bg-[#14382C] text-[#F6F0E3] shadow-xs" : ""
                   }`}
                 >
                   <Icon className="h-4 w-4" />

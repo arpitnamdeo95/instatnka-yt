@@ -31,6 +31,18 @@ import {
 } from "@/lib/voice-assistant";
 
 type StepId = "ebook" | "flashcards" | "quiz" | "analysis";
+type FontScale = "normal" | "large" | "xlarge";
+const AUDIO_SPEEDS = [0.85, 1, 1.25] as const;
+
+function triggerHaptic(pattern: number | number[] = 10) {
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // ignore unsupported browsers
+    }
+  }
+}
 
 const STEPS: Array<{ id: StepId; number: string; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: "ebook", number: "Step 1", label: "E-Book", icon: BookOpen },
@@ -73,10 +85,15 @@ export function MicroPackPlayer({
     return first ? new Set([first]) : new Set();
   });
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [audioSpeed, setAudioSpeed] = useState<(typeof AUDIO_SPEEDS)[number]>(1);
+  const [autoNext, setAutoNext] = useState(false);
+  const [fontScale, setFontScale] = useState<FontScale>("normal");
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>("");
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [cardTouchStartX, setCardTouchStartX] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const autoNextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ── STEP 2: FLASHCARDS ──
   const [cardQueue, setCardQueue] = useState<string[]>(() => pack.flashcards.map((c) => c.id));
@@ -112,6 +129,10 @@ export function MicroPackPlayer({
   }, []);
 
   const stopAllAudio = useCallback(() => {
+    if (autoNextTimerRef.current) {
+      clearTimeout(autoNextTimerRef.current);
+      autoNextTimerRef.current = null;
+    }
     stopSpeaking();
     if (audioRef.current) {
       audioRef.current.pause();
@@ -119,6 +140,52 @@ export function MicroPackPlayer({
     }
     setIsSpeaking(false);
   }, []);
+
+  // Load persisted font scale & cache pack offline for 4G dropouts
+  useEffect(() => {
+    try {
+      const savedScale = localStorage.getItem("microgk_font_scale");
+      if (savedScale === "normal" || savedScale === "large" || savedScale === "xlarge") {
+        setFontScale(savedScale);
+      }
+      localStorage.setItem(`microgk_offline_pack_${pack.slug}`, JSON.stringify(pack));
+    } catch {
+      // ignore storage errors
+    }
+  }, [pack]);
+
+  const cycleFontScale = () => {
+    triggerHaptic(8);
+    setFontScale((prev) => {
+      const next: FontScale =
+        prev === "normal" ? "large" : prev === "large" ? "xlarge" : "normal";
+      try {
+        localStorage.setItem("microgk_font_scale", next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const cycleAudioSpeed = () => {
+    triggerHaptic(8);
+    setAudioSpeed((prev) => {
+      const idx = AUDIO_SPEEDS.indexOf(prev);
+      const next = AUDIO_SPEEDS[(idx + 1) % AUDIO_SPEEDS.length];
+      if (audioRef.current) {
+        audioRef.current.playbackRate = next;
+      }
+      return next;
+    });
+  };
+
+  const bodyTextClass =
+    fontScale === "xlarge"
+      ? "text-[19px] leading-relaxed"
+      : fontScale === "large"
+      ? "text-[17px] leading-relaxed"
+      : "text-[15px] leading-relaxed";
 
   useEffect(() => {
     if (step !== "ebook") {
@@ -162,7 +229,49 @@ export function MicroPackPlayer({
     [voices, selectedVoiceId]
   );
 
+  const playSlideAtIndex = useCallback(
+    (idx: number, speed: number) => {
+      const targetSlide = pack.slides[idx];
+      if (!targetSlide) return;
+      setReadSlides((prev) => new Set(prev).add(targetSlide.id));
+
+      const handleFinished = () => {
+        setIsSpeaking(false);
+        if (autoNext && idx < pack.slides.length - 1) {
+          autoNextTimerRef.current = setTimeout(() => {
+            const nextIndex = idx + 1;
+            setSlideIdx(nextIndex);
+            playSlideAtIndex(nextIndex, speed);
+          }, 600);
+        }
+      };
+
+      if (targetSlide.audioUrl?.trim()) {
+        const audio = new Audio(targetSlide.audioUrl.trim());
+        audio.playbackRate = speed;
+        audioRef.current = audio;
+        setIsSpeaking(true);
+        audio.onended = handleFinished;
+        audio.onerror = () => setIsSpeaking(false);
+        audio.play().catch(() => setIsSpeaking(false));
+        return;
+      }
+
+      speakText({
+        text: targetSlide.narrationScript,
+        voice: activeVoiceObj,
+        lang: "en-IN",
+        rate: speed,
+        onStart: () => setIsSpeaking(true),
+        onEnd: handleFinished,
+        onError: () => setIsSpeaking(false),
+      });
+    },
+    [activeVoiceObj, autoNext, pack.slides]
+  );
+
   const goToSlide = (nextIdx: number) => {
+    triggerHaptic(10);
     stopAllAudio();
     const clamped = Math.max(0, Math.min(pack.slides.length - 1, nextIdx));
     setSlideIdx(clamped);
@@ -173,30 +282,13 @@ export function MicroPackPlayer({
   };
 
   const toggleSlideAudio = () => {
+    triggerHaptic(10);
     if (!currentSlide) return;
     if (isSpeaking) {
       stopAllAudio();
       return;
     }
-    setReadSlides((prev) => new Set(prev).add(currentSlide.id));
-    if (currentSlide.audioUrl?.trim()) {
-      const audio = new Audio(currentSlide.audioUrl.trim());
-      audioRef.current = audio;
-      setIsSpeaking(true);
-      audio.onended = () => setIsSpeaking(false);
-      audio.onerror = () => setIsSpeaking(false);
-      audio.play().catch(() => setIsSpeaking(false));
-      return;
-    }
-    speakText({
-      text: currentSlide.narrationScript,
-      voice: activeVoiceObj,
-      lang: "en-IN",
-      rate: 1.0,
-      onStart: () => setIsSpeaking(true),
-      onEnd: () => setIsSpeaking(false),
-      onError: () => setIsSpeaking(false),
-    });
+    playSlideAtIndex(slideIdx, audioSpeed);
   };
 
   // Flashcard handlers
@@ -208,6 +300,7 @@ export function MicroPackPlayer({
 
   const handleRemembered = () => {
     if (!activeCard) return;
+    triggerHaptic(12);
     setRememberedIds((prev) => new Set(prev).add(activeCard.id));
     setCardQueue((q) => q.slice(1));
     setAnswerRevealed(false);
@@ -215,6 +308,7 @@ export function MicroPackPlayer({
 
   const handleWeakCard = () => {
     if (!activeCard) return;
+    triggerHaptic([15, 30, 15]);
     setWeakCardIds((prev) => new Set(prev).add(activeCard.id));
     setCardQueue((q) => [...q.slice(1), activeCard.id]);
     setAnswerRevealed(false);
@@ -234,9 +328,11 @@ export function MicroPackPlayer({
     if (quizSelected !== null || !currentQuiz) return;
     setQuizSelected(optIdx);
     if (optIdx === currentQuiz.correctIndex) {
+      triggerHaptic(12);
       setQuizScore((s) => s + 1);
       setQuizCorrectIds((prev) => (prev.includes(currentQuiz.id) ? prev : [...prev, currentQuiz.id]));
     } else {
+      triggerHaptic([15, 30, 15]);
       setQuizMissedIds((prev) => (prev.includes(currentQuiz.id) ? prev : [...prev, currentQuiz.id]));
     }
   };
@@ -363,25 +459,79 @@ export function MicroPackPlayer({
                   Page {slideIdx + 1} of {pack.slides.length}
                 </span>
 
-                <button
-                  type="button"
-                  onClick={toggleSlideAudio}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-                    isSpeaking
-                      ? "bg-[#A54B22] text-white"
-                      : "bg-[#ECE4D0] dark:bg-white/10 text-[#14382C] dark:text-slate-200 hover:bg-[#14382C] hover:text-white"
-                  }`}
-                >
-                  {isSpeaking ? (
-                    <>
-                      <Pause className="h-3 w-3 fill-current" /> Pause Voice
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="h-3 w-3" /> Listen
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={cycleFontScale}
+                    aria-label="Adjust reading text size"
+                    className="h-8 px-2.5 rounded-full bg-[#ECE4D0] dark:bg-white/10 text-[#14382C] dark:text-slate-200 text-[11px] font-extrabold cursor-pointer"
+                  >
+                    {fontScale === "normal" ? "Aa" : fontScale === "large" ? "Aa+" : "Aa++"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleSlideAudio}
+                    className={`h-8 inline-flex items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-colors cursor-pointer ${
+                      isSpeaking
+                        ? "bg-[#A54B22] text-white"
+                        : "bg-[#ECE4D0] dark:bg-white/10 text-[#14382C] dark:text-slate-200 hover:bg-[#14382C] hover:text-white"
+                    }`}
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <Pause className="h-3 w-3 fill-current" /> Pause
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3 w-3" /> Listen
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Hands-Free Audio Controls Bar (Speed + Auto-Next) */}
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#F6F0E3] dark:bg-white/[0.05] border border-[#14382C]/10 px-3 py-1.5">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={toggleSlideAudio}
+                    aria-label={isSpeaking ? "Pause narration" : "Play narration"}
+                    className="h-7 w-7 rounded-full bg-[#14382C] text-[#F6F0E3] flex items-center justify-center cursor-pointer"
+                  >
+                    {isSpeaking ? (
+                      <Pause className="h-3.5 w-3.5 fill-current" />
+                    ) : (
+                      <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+                    )}
+                  </button>
+                  <span className="text-[11px] font-semibold text-[#14382C]/75 dark:text-slate-300">
+                    Hands-Free
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={cycleAudioSpeed}
+                    className="h-7 px-2.5 rounded-full bg-white dark:bg-white/10 border border-[#14382C]/15 text-[11px] font-bold text-[#14382C] dark:text-white cursor-pointer"
+                  >
+                    {audioSpeed}x
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setAutoNext((v) => !v);
+                    }}
+                    className={`h-7 px-2.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                      autoNext
+                        ? "bg-[#14382C] text-[#E6A63A]"
+                        : "bg-white dark:bg-white/10 border border-[#14382C]/15 text-[#14382C]/70 dark:text-slate-300"
+                    }`}
+                  >
+                    Auto-Next {autoNext ? "ON" : "OFF"}
+                  </button>
+                </div>
               </div>
 
               <div className="h-1.5 rounded-full bg-[#ECE4D0] dark:bg-white/10 overflow-hidden">
@@ -424,7 +574,7 @@ export function MicroPackPlayer({
                   {currentSlide.heading}
                 </h2>
 
-                <ul className="space-y-2.5 text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                <ul className={`space-y-2.5 ${bodyTextClass} text-slate-700 dark:text-slate-200`}>
                   {currentSlide.bullets.map((b, i) => (
                     <li
                       key={i}
@@ -500,7 +650,17 @@ export function MicroPackPlayer({
       {/* ══════════════════ STEP 2: FLASHCARDS ══════════════════ */}
       {step === "flashcards" && (
         <div className="mx-auto max-w-[460px] space-y-4">
-          <div className="min-h-[460px] rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-6">
+          <div
+            onTouchStart={(e) => setCardTouchStartX(e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (cardTouchStartX === null || !answerRevealed) return;
+              const diff = cardTouchStartX - e.changedTouches[0].clientX;
+              if (diff > 55) handleWeakCard();
+              if (diff < -55) handleRemembered();
+              setCardTouchStartX(null);
+            }}
+            className="min-h-[460px] rounded-[28px] bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/[0.08] p-6 sm:p-7 shadow-sm flex flex-col justify-between gap-6"
+          >
             {activeCard ? (
               <>
                 <div className="space-y-4">

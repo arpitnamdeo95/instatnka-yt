@@ -30,7 +30,17 @@ function MicroPackDetailInner() {
         const found = list.find((p) => p.slug === slug) || null;
         setPack(found);
       })
-      .catch(() => { })
+      .catch(() => {
+        // Offline fallback: load last cached copy of this pack from localStorage
+        try {
+          const cached = localStorage.getItem(`microgk_offline_pack_${slug}`);
+          if (active && cached) {
+            setPack(JSON.parse(cached) as MicroTopicPack);
+          }
+        } catch {
+          // ignore
+        }
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
