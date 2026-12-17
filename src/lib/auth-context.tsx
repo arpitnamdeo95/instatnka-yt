@@ -169,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           open={onboardingOpen}
           initialName={user.name}
           initialAvatarId={user.avatarId || "male-1"}
-          canDismiss={Boolean(user.avatarId)}
+          canDismiss
           onClose={() => setOnboardingOpen(false)}
           onSave={updateUserProfile}
         />

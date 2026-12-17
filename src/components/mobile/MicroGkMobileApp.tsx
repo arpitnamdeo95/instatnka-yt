@@ -51,6 +51,7 @@ import { SEED_QUESTIONS } from "@/lib/microgk-seed";
 import { MicroGkCheckoutSheet } from "@/components/microgk/MicroGkCheckoutSheet";
 import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { AvatarArtwork } from "@/components/ui/UserAvatar";
+import { ProfileAvatarCard } from "@/components/auth/ProfileAvatarCard";
 
 type MobileTab = "home" | "course" | "practice" | "profile" | "revision";
 type CourseSubTab = "chapters" | "packs";
@@ -1958,6 +1959,9 @@ export function MicroGkMobileApp() {
                     </p>
                   </div>
                 </div>
+
+                {/* Inline Username & 4 Male / 4 Female Avatar Selector */}
+                <ProfileAvatarCard />
 
                 {!hasFullAccess && (
                   <button
