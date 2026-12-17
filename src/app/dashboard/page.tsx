@@ -932,14 +932,7 @@ export default function DashboardPage() {
                     onUnlockClick={() => setCheckoutOpen(true)}
                   />
 
-                  {/* PERSONAL EXAM COUNTDOWN & DAILY PACE TIP */}
-                  <ExamCountdownWidget
-                    userId={profile?.id || user?.id || "guest"}
-                    completedCount={completedCount}
-                    totalParts={totalParts}
-                  />
-
-                  {/* MICRO-TOPIC PACKS LAUNCHER (LISTEN · FLASHCARDS · WORD RAIN · QUIZ) */}
+                  {/* MICRO-TOPIC PACKS LAUNCHER */}
                   <Link
                     href="/packs"
                     className="group block rounded-[24px] bg-gradient-to-r from-[#14382C] via-[#1B4A3A] to-[#A54B22] p-5 sm:p-6 text-white shadow-sm hover:shadow-md transition-colors"
