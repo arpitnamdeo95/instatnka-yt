@@ -53,6 +53,7 @@ import { MagneticWrap } from "@/components/ui/MagneticWrap";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import { MicroGkMobileApp } from "@/components/mobile/MicroGkMobileApp";
+import { MicroGkMobileLanding } from "@/components/mobile/MicroGkMobileLanding";
 
 const RIBBON_EXAMS = [
   "UPSC Prelims & Mains",
@@ -252,7 +253,16 @@ export default function SalesLandingPage() {
   return (
     <>
       <div className="md:hidden">
-        <MicroGkMobileApp />
+        {user ? (
+          <MicroGkMobileApp />
+        ) : (
+          <MicroGkMobileLanding
+            courseTitle={course.title}
+            priceInr={activePriceInr}
+            originalPriceInr={course.originalPriceInr}
+            onUnlockClick={openCheckout}
+          />
+        )}
       </div>
       <div className="hidden md:block min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#181A1F] dark:text-slate-100 pb-16 transition-colors overflow-x-clip">
         <ScrollProgressBar />
