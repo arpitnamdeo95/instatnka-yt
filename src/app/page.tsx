@@ -4,9 +4,12 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
   Check,
   Crown,
+  Headphones,
+  Layers,
   LogIn,
   MessageCircle,
   Play,
@@ -48,37 +51,43 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#F6F0E3] dark:bg-[#0E1C17] text-[#14382C] dark:text-[#F6F0E3] pb-16 transition-colors overflow-x-clip">
-      {/* 1. CLEAN FOCUSED HERO */}
-      <section className="mx-auto max-w-5xl px-4 sm:px-6 pt-10 sm:pt-14 pb-10">
+      {/* 1. ABOUT MICROGK HERO (NO BUY/ENROLL IN FRONT) */}
+      <section className="mx-auto max-w-5xl px-4 sm:px-6 pt-10 sm:pt-14 pb-8">
         <div className="rounded-[32px] bg-[#14382C] text-[#F6F0E3] p-6 sm:p-10 lg:p-12 shadow-lg space-y-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-3 py-1 text-xs font-extrabold uppercase tracking-wider">
-              <Sparkles className="h-3.5 w-3.5" /> {microgkConfig.brandName} · 2026
+          <div className="space-y-3.5 max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider">
+              <Sparkles className="h-3.5 w-3.5" /> {microgkConfig.brandName} · Kerala PSC 2026
             </span>
             <h1 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
-              {course.title}
+              A modern mobile E-Book built for Kerala PSC revision.
             </h1>
             <p className="text-base sm:text-lg text-[#F6F0E3]/85 leading-relaxed">
-              Don&apos;t just read about it — try a live question, flip a flashcard, or open a 9:16
-              Micro-Pack below.
+              {microgkConfig.brandName} turns bulky 2026 Kerala PSC current affairs into short,
+              swipeable 9:16 study packs — complete with hands-free voice listen mode, flashcards,
+              quick quizzes, and strong/weak area analysis. No heavy PDFs, no clutter — just 10
+              focused minutes a day on your phone.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={openCheckout}
-              className="min-h-[50px] px-6 text-base font-bold"
+            <Link href={`/try/${microgkConfig.defaultModuleSlug}`}>
+              <Button
+                variant="primary"
+                size="lg"
+                className="min-h-[50px] px-6 text-base font-bold"
+              >
+                <Play className="h-4 w-4 fill-current" />
+                Try Free Sample
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+
+            <Link
+              href="/login?mode=guest"
+              className="min-h-[50px] px-5 rounded-2xl border border-[#F6F0E3]/25 bg-white/10 hover:bg-white/15 text-[#F6F0E3] text-sm sm:text-base font-semibold inline-flex items-center gap-2 transition-colors"
             >
-              Enroll Now — ₹{activePriceInr}
-              {course.originalPriceInr > activePriceInr && (
-                <span className="text-xs line-through opacity-75 ml-1">
-                  ₹{course.originalPriceInr}
-                </span>
-              )}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+              Explore in Guest Mode
+            </Link>
 
             <Link href={user ? (user.role === "admin" ? "/admin" : "/dashboard") : "/login"}>
               <Button
@@ -90,43 +99,70 @@ export default function HomePage() {
                 {user ? "Go to Dashboard" : "Sign In"}
               </Button>
             </Link>
-
-            <Link
-              href="/login?mode=guest"
-              className="min-h-[50px] px-5 rounded-2xl border border-[#F6F0E3]/25 bg-white/10 hover:bg-white/15 text-[#F6F0E3] text-sm sm:text-base font-semibold inline-flex items-center gap-2 transition-colors"
-            >
-              Explore in Guest Mode
-            </Link>
           </div>
         </div>
       </section>
 
-      {/* 2. SHORT "WHAT IS MICROGK?" INTRO */}
-      <section className="mx-auto max-w-5xl px-4 sm:px-6 pb-8">
-        <div className="rounded-3xl bg-white dark:bg-[#142620] border border-[#14382C]/12 dark:border-white/10 p-6 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+      {/* 2. WHAT IS MICROGK? — CLEAR 4-PILLAR OVERVIEW */}
+      <section className="mx-auto max-w-5xl px-4 sm:px-6 pb-10">
+        <div className="rounded-3xl bg-white dark:bg-[#142620] border border-[#14382C]/12 dark:border-white/10 p-6 sm:p-8 shadow-xs space-y-6">
           <div className="space-y-2 max-w-2xl">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#A54B22]">
               What is {microgkConfig.brandName}?
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#14382C] dark:text-white leading-snug">
-              A modern mobile E-Book built for Kerala PSC revision.
+              Everything you need to remember Kerala PSC facts — in one calm app.
             </h2>
             <p className="text-sm sm:text-base text-[#14382C]/80 dark:text-slate-300 leading-relaxed">
-              {microgkConfig.brandName} turns 2026 Kerala PSC current affairs into short, swipeable
-              9:16 E-Book packs with voice listen mode, flashcards, quick quizzes, and weak-area
-              analysis — so you revise faster in just 10 minutes a day.
+              Designed for busy learners preparing for Kerala PSC LDC, Degree Level, and Plus Two
+              exams. Every topic is broken into four simple steps so you learn once and retain it
+              till exam day.
             </p>
           </div>
-          <div className="flex flex-wrap md:flex-col gap-2 shrink-0">
-            {["9:16 Mobile E-Books", "Flashcards & Quizzes", "Weak-Area Analysis"].map((pill) => (
-              <span
-                key={pill}
-                className="inline-flex items-center gap-2 rounded-full bg-[#ECE4D0] dark:bg-white/10 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-[#14382C] dark:text-[#F6F0E3]"
-              >
-                <Check className="h-3.5 w-3.5 text-[#A54B22] shrink-0" />
-                {pill}
-              </span>
-            ))}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                icon: BookOpen,
+                title: "9:16 Mobile E-Book Packs",
+                desc: "Clean, swipeable vertical cards formatted specifically for phone screens — read comfortably without zooming or scrolling long PDFs.",
+              },
+              {
+                icon: Headphones,
+                title: "Hands-Free Listen Mode",
+                desc: "Clear Indian voice narration reads every card aloud so you can revise effortlessly while travelling or managing daily work.",
+              },
+              {
+                icon: Layers,
+                title: "Flashcards, Word Rain & Quizzes",
+                desc: "Test your memory right after reading with instant-feedback MCQs, flip flashcards, and fast-paced Word Rain drills.",
+              },
+              {
+                icon: BarChart3,
+                title: "3 & 7-Day Revision + Weak Analysis",
+                desc: "See your strong and weak Kerala PSC topics automatically, with smart reminders to revisit missed questions at the right time.",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-2xl bg-[#F6F0E3]/70 dark:bg-white/5 border border-[#14382C]/10 dark:border-white/10 p-4 sm:p-5 flex items-start gap-3.5"
+                >
+                  <span className="h-10 w-10 rounded-xl bg-[#14382C] text-[#E6A63A] flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="font-serif text-base sm:text-lg font-bold text-[#14382C] dark:text-white">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#14382C]/75 dark:text-slate-300 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
