@@ -23,7 +23,6 @@ import { Badge } from "@/components/ui/Card";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Tilt3DCard } from "@/components/dashboard/Tilt3DCard";
 import type { TrialStatus } from "@/components/dashboard/DashboardHeroBanner";
-import { ProfileAvatarCard } from "@/components/auth/ProfileAvatarCard";
 
 interface DeviceRow {
   id: string;
@@ -325,9 +324,6 @@ export function StudentSettingsPanel({
           </div>
         </div>
       )}
-
-      {/* USERNAME & 4 MALE / 4 FEMALE AVATAR SELECTOR */}
-      <ProfileAvatarCard />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* CARD 1: EDIT PROFILE */}

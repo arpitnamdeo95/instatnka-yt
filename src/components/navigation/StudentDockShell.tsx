@@ -20,7 +20,6 @@ import { brandConfig } from "@/config/brand";
 import { useAuth } from "@/lib/auth-context";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { AvatarArtwork } from "@/components/ui/UserAvatar";
 
 interface StudentDockShellProps {
   children: React.ReactNode;
@@ -108,7 +107,7 @@ export function StudentDockShell({
 }: StudentDockShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout, openProfileModal } = useAuth();
+  const { user, logout } = useAuth();
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const toggleFullscreen = () => {
@@ -248,23 +247,17 @@ export function StudentDockShell({
               <ThemeToggle />
               {user ? (
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={openProfileModal}
-                    title="Edit Username & Avatar"
-                    className="hidden sm:inline-flex items-center gap-2 h-9 pl-1 pr-3 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 hover:border-[#A54B22]/40 shadow-xs transition-colors cursor-pointer"
+                  <Link
+                    href="/dashboard?tab=account"
+                    className="hidden sm:inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full bg-white dark:bg-[#142620] border border-black/[0.06] dark:border-white/10 hover:border-[#A54B22]/40 shadow-xs transition-colors"
                   >
-                    {user.avatarId ? (
-                      <AvatarArtwork avatarId={user.avatarId} className="h-7 w-7" />
-                    ) : (
-                      <span className="h-7 w-7 rounded-full bg-gradient-to-br from-[#14382C] to-[#A54B22] text-white text-[10px] font-bold flex items-center justify-center">
-                        {initials}
-                      </span>
-                    )}
+                    <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#14382C] to-[#A54B22] text-white text-[10px] font-bold flex items-center justify-center">
+                      {initials}
+                    </span>
                     <span className="text-xs font-bold text-[#14382C] dark:text-white">
                       {firstName}
                     </span>
-                  </button>
+                  </Link>
                   <button
                     type="button"
                     onClick={async () => {

@@ -16,7 +16,6 @@ import {
 import { Card, Badge } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StudentDockShell } from "@/components/navigation/StudentDockShell";
-import { ProfileAvatarCard } from "@/components/auth/ProfileAvatarCard";
 
 interface DeviceRow {
   id: string;
@@ -83,9 +82,6 @@ function AccountContentInner() {
             </span>
           </Card>
         )}
-
-        {/* Inline Username & 4 Male / 4 Female Avatar Picker */}
-        <ProfileAvatarCard />
 
         {/* Referral Card */}
         <Card className="p-6 space-y-3 bg-peacock/5 border-peacock/25">
