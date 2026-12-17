@@ -923,34 +923,24 @@ export function MicroGkMobileApp() {
                   </button>
                 </section>
 
-                {/* FEATURED 9:16 MICRO-TOPIC PACKS LAUNCHER + HORIZONTAL CAROUSEL */}
-                <section className="space-y-3">
-                  <Link
-                    href="/packs"
-                    className="block rounded-3xl bg-gradient-to-r from-[#14382C] via-[#1B4A3A] to-[#A54B22] p-4 text-[#F6F0E3] shadow-sm active:scale-[0.99] transition-transform"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1 min-w-0">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                          <Sparkles className="h-3 w-3" /> {S.microPacks.badge}
-                        </span>
-                        <h2
-                          className="text-xl font-bold leading-snug"
-                          style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                        >
-                          {S.microPacks.title}
-                        </h2>
-                        <p className="text-sm text-[#F6F0E3]/85 leading-relaxed">
-                          {S.microPacks.subtitle}
-                        </p>
-                      </div>
-                      <span className="h-10 w-10 rounded-2xl bg-[#E6A63A] text-[#14382C] flex items-center justify-center shrink-0 mt-1">
-                        <ArrowRight className="h-4 w-4" />
-                      </span>
+                {/* MICRO-TOPIC PACKS HORIZONTAL CAROUSEL */}
+                {packs.length > 0 && (
+                  <section className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2
+                        className="text-xl font-bold text-[#14382C]"
+                        style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                      >
+                        {S.microPacks.title}
+                      </h2>
+                      <Link
+                        href="/packs"
+                        className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-0.5 shrink-0"
+                      >
+                        {S.microPacks.openAll} <ArrowRight className="h-4 w-4" />
+                      </Link>
                     </div>
-                  </Link>
 
-                  {packs.length > 0 && (
                     <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory">
                       {packs.map((pack, idx) => {
                         const isFreePack = idx < 2;
@@ -1015,8 +1005,8 @@ export function MicroGkMobileApp() {
                         );
                       })}
                     </div>
-                  )}
-                </section>
+                  </section>
+                )}
 
                 {/* 4. 4x2 STUDY HUBS & TOOLS GRID (8 full balanced tiles) */}
                 <section aria-label="Study tools" className="grid grid-cols-4 gap-2">
@@ -1051,39 +1041,8 @@ export function MicroGkMobileApp() {
                   })}
                 </section>
 
-                {/* FREE vs PRO MEMBERSHIP CARD (Unmistakable Guest vs Paid Difference) */}
-                {hasFullAccess ? (
-                  <section className="rounded-3xl bg-[#14382C] border-2 border-[#E6A63A]/60 p-4 text-[#F6F0E3] space-y-3 shadow-sm">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6A63A] text-[#14382C] px-3 py-1 text-[11px] font-black uppercase tracking-wider">
-                        <Crown className="h-3.5 w-3.5 fill-current" /> {S.proActiveBanner.badge}
-                      </span>
-                      {formattedExpiry && (
-                        <span className="text-[11px] font-semibold text-[#A9C4AA]">
-                          Valid till {formattedExpiry}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#F6F0E3]/85 leading-relaxed">
-                      {S.proActiveBanner.subtitle}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setTab("revision")}
-                        className="flex-1 min-h-[44px] rounded-xl bg-[#F6F0E3] text-[#14382C] text-xs font-bold cursor-pointer"
-                      >
-                        3 &amp; 7-Day Revision
-                      </button>
-                      <Link
-                        href="/account"
-                        className="flex-1 min-h-[44px] rounded-xl border border-[#F6F0E3]/30 text-[#F6F0E3] text-xs font-bold flex items-center justify-center"
-                      >
-                        {S.proActiveBanner.invoiceCta}
-                      </Link>
-                    </div>
-                  </section>
-                ) : (
+                {/* FREE vs PRO MEMBERSHIP CARD (Guests only) */}
+                {!hasFullAccess && (
                   <section className="rounded-3xl bg-[#ECE4D0] border border-[#A54B22]/30 p-4 space-y-3.5 shadow-xs">
                     <div className="space-y-0.5">
                       <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A54B22]">
@@ -1215,66 +1174,6 @@ export function MicroGkMobileApp() {
                           </button>
                         );
                       })}
-                    </div>
-                  )}
-                </section>
-
-                {/* 6. FREE SAMPLE CARDS (No login to start) */}
-                <section className="space-y-3">
-                  <div>
-                    <h2
-                      className="text-lg font-bold text-[#14382C]"
-                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                    >
-                      {S.sections.freeSampleTitle}
-                    </h2>
-                    <p className="text-xs text-[#14382C]/70">{S.sections.freeSampleSubtitle}</p>
-                  </div>
-
-                  {freeSampleModules.length === 0 ? (
-                    <Link
-                      href={`/try/${microgkConfig.defaultModuleSlug}`}
-                      className="block rounded-2xl bg-[#ECE4D0] border border-[#14382C]/12 p-4"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-base font-bold text-[#14382C]">
-                            Kerala Current Affairs Free Sample
-                          </p>
-                          <p className="text-xs text-[#14382C]/70">No login required</p>
-                        </div>
-                        <span className="min-h-[44px] px-4 rounded-xl bg-[#14382C] text-[#F6F0E3] text-xs font-bold inline-flex items-center gap-1 shrink-0">
-                          {S.sections.freeSampleCta} <ArrowRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {freeSampleModules.map((mod) => (
-                        <Link
-                          key={mod.id}
-                          href={`/try/${mod.slug}`}
-                          className="block rounded-2xl bg-[#ECE4D0] border border-[#14382C]/12 p-4"
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="min-w-0 space-y-0.5">
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A54B22]">
-                                Free Sample · No Login
-                              </span>
-                              <p
-                                className="text-base font-bold text-[#14382C] leading-snug"
-                                style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
-                              >
-                                {mod.title}
-                              </p>
-                              <p className="text-xs text-[#14382C]/70">{mod.subtitle}</p>
-                            </div>
-                            <span className="min-h-[44px] px-3.5 rounded-xl bg-[#14382C] text-[#F6F0E3] text-xs font-bold inline-flex items-center gap-1 shrink-0">
-                              {S.sections.freeSampleCta} <ArrowRight className="h-3.5 w-3.5" />
-                            </span>
-                          </div>
-                        </Link>
-                      ))}
                     </div>
                   )}
                 </section>
