@@ -101,7 +101,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. EXPERIENCE IT NOW — INTERACTIVE TRY-IT STAGE */}
+      {/* 2. SHORT "WHAT IS MICROGK?" INTRO */}
+      <section className="mx-auto max-w-5xl px-4 sm:px-6 pb-8">
+        <div className="rounded-3xl bg-white dark:bg-[#142620] border border-[#14382C]/12 dark:border-white/10 p-6 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#A54B22]">
+              What is {microgkConfig.brandName}?
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#14382C] dark:text-white leading-snug">
+              A modern mobile E-Book built for Kerala PSC revision.
+            </h2>
+            <p className="text-sm sm:text-base text-[#14382C]/80 dark:text-slate-300 leading-relaxed">
+              {microgkConfig.brandName} turns 2026 Kerala PSC current affairs into short, swipeable
+              9:16 E-Book packs with voice listen mode, flashcards, quick quizzes, and weak-area
+              analysis — so you revise faster in just 10 minutes a day.
+            </p>
+          </div>
+          <div className="flex flex-wrap md:flex-col gap-2 shrink-0">
+            {["9:16 Mobile E-Books", "Flashcards & Quizzes", "Weak-Area Analysis"].map((pill) => (
+              <span
+                key={pill}
+                className="inline-flex items-center gap-2 rounded-full bg-[#ECE4D0] dark:bg-white/10 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-[#14382C] dark:text-[#F6F0E3]"
+              >
+                <Check className="h-3.5 w-3.5 text-[#A54B22] shrink-0" />
+                {pill}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. EXPERIENCE IT NOW — INTERACTIVE TRY-IT STAGE */}
       <section className="mx-auto max-w-5xl px-4 sm:px-6 space-y-10 pb-12">
         {/* Quick 1-Tap Interactive Launchers */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
