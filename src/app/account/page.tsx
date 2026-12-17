@@ -83,23 +83,6 @@ function AccountContentInner() {
           </Card>
         )}
 
-        {/* Subscription Status */}
-        <Card className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <CreditCard className="h-5 w-5 text-peacock" />
-              <h2 className="font-serif text-lg text-forest">Subscription Status</h2>
-              <Badge variant="teal">7-Day Free Trial</Badge>
-            </div>
-            <p className="text-sm text-muted">
-              Your trial ends in <strong className="text-forest">6 days</strong>. Upgrade to Yearly Pass for uninterrupted access.
-            </p>
-          </div>
-          <Link href="/pricing">
-            <Button variant="primary">Upgrade (₹449/yr)</Button>
-          </Link>
-        </Card>
-
         {/* Referral Card */}
         <Card className="p-6 space-y-3 bg-peacock/5 border-peacock/25">
           <h2 className="font-serif text-lg text-forest">Refer & Earn Rewards</h2>

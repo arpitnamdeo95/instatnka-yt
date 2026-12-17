@@ -50,6 +50,7 @@ import {
 import { SEED_QUESTIONS } from "@/lib/microgk-seed";
 import { MicroGkCheckoutSheet } from "@/components/microgk/MicroGkCheckoutSheet";
 import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
+import { AvatarArtwork } from "@/components/ui/UserAvatar";
 
 type MobileTab = "home" | "course" | "practice" | "profile" | "revision";
 type CourseSubTab = "chapters" | "packs";
@@ -118,7 +119,7 @@ interface PackLocalProgress {
 
 export function MicroGkMobileApp() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, openProfileModal } = useAuth();
 
   const [tab, setTab] = useState<MobileTab>("home");
   const [courseSubTab, setCourseSubTab] = useState<CourseSubTab>("chapters");
@@ -578,29 +579,44 @@ export function MicroGkMobileApp() {
             <Menu className="h-5 w-5" />
           </button>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A54B22] leading-none">
-                {microgkConfig.brandName}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            {user?.avatarId && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  openProfileModal();
+                }}
+                aria-label="Edit username and avatar"
+                className="rounded-full ring-2 ring-[#E6A63A] shrink-0 cursor-pointer active:scale-95 transition-transform"
+              >
+                <AvatarArtwork avatarId={user.avatarId} className="h-9 w-9" />
+              </button>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A54B22] leading-none">
+                  {microgkConfig.brandName}
+                </p>
+                {hasFullAccess ? (
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider">
+                    <Crown className="h-2.5 w-2.5 fill-current" /> {S.header.proBadge}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-[#ECE4D0] border border-[#A54B22]/25 text-[#A54B22] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider">
+                    {S.header.guestBadge}
+                  </span>
+                )}
+                {offlineMode && (
+                  <span className="inline-flex items-center rounded-full bg-[#14382C]/10 text-[#14382C] px-1.5 py-0.5 text-[9px] font-bold">
+                    Offline
+                  </span>
+                )}
+              </div>
+              <p className="text-base font-bold text-[#14382C] truncate leading-snug">
+                {S.header.helloPrefix} {firstName}
               </p>
-              {hasFullAccess ? (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-[#14382C] text-[#E6A63A] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider">
-                  <Crown className="h-2.5 w-2.5 fill-current" /> {S.header.proBadge}
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-full bg-[#ECE4D0] border border-[#A54B22]/25 text-[#A54B22] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider">
-                  {S.header.guestBadge}
-                </span>
-              )}
-              {offlineMode && (
-                <span className="inline-flex items-center rounded-full bg-[#14382C]/10 text-[#14382C] px-1.5 py-0.5 text-[9px] font-bold">
-                  Offline
-                </span>
-              )}
             </div>
-            <p className="text-base font-bold text-[#14382C] truncate leading-snug">
-              {S.header.helloPrefix} {firstName}
-            </p>
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
@@ -1856,8 +1872,38 @@ export function MicroGkMobileApp() {
                       : "bg-white border border-[#14382C]/12 text-[#14382C]"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-lg font-bold">{user?.name || S.header.guestName}</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {user && (
+                        <button
+                          type="button"
+                          onClick={openProfileModal}
+                          aria-label="Change avatar"
+                          className="rounded-full ring-2 ring-[#E6A63A] shrink-0 cursor-pointer"
+                        >
+                          <AvatarArtwork
+                            avatarId={user.avatarId || "male-1"}
+                            className="h-12 w-12"
+                          />
+                        </button>
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-lg font-bold truncate">
+                          {user?.name || S.header.guestName}
+                        </p>
+                        {user && (
+                          <button
+                            type="button"
+                            onClick={openProfileModal}
+                            className={`text-[11px] font-bold underline underline-offset-2 cursor-pointer ${
+                              hasFullAccess ? "text-[#E6A63A]" : "text-[#A54B22]"
+                            }`}
+                          >
+                            Edit Username &amp; Avatar
+                          </button>
+                        )}
+                      </div>
+                    </div>
                     {hasFullAccess ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#E6A63A] text-[#14382C] px-2.5 py-0.5 text-[10px] font-black uppercase">
                         <Crown className="h-3 w-3 fill-current" /> PRO PASS

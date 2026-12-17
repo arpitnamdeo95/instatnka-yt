@@ -16,7 +16,7 @@ export default function TermsPage() {
         <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600">
           <li>Each account is strictly for single-student personal use (maximum 2 active devices).</li>
           <li>Sharing, redistributing, or re-uploading watermarked PDF notes or mock test content is prohibited.</li>
-          <li>New accounts receive a 7-day free trial, after which an annual subscription (₹449/year) is required for premium access.</li>
+          <li>Free sample access is open without login; an annual full-access pass is available at the live price shown at checkout.</li>
           <li>We reserve the right to suspend accounts violating fair-use or device-sharing policies.</li>
         </ul>
       </Card>

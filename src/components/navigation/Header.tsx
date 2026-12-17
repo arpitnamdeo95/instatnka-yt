@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { AvatarArtwork } from "@/components/ui/UserAvatar";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -88,7 +89,9 @@ export function Header() {
             <div className="hidden sm:flex items-center gap-2">
               <Link href={user.role === "admin" ? "/admin" : "/dashboard"}>
                 <Button variant="outline" size="sm">
-                  {user.role === "admin" ? (
+                  {user.avatarId ? (
+                    <AvatarArtwork avatarId={user.avatarId} className="h-5 w-5" />
+                  ) : user.role === "admin" ? (
                     <Shield className="h-3.5 w-3.5 text-terracotta" />
                   ) : (
                     <User className="h-3.5 w-3.5 text-forest" />
