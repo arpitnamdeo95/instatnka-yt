@@ -6,6 +6,8 @@
  * - Uses Web Speech Recognition API (when supported) for hands-free voice commands ("next", "back", "repeat", "pause", "quiz")
  */
 
+import { cleanNarrationText } from "@/lib/narration-clean";
+
 export interface VoiceOption {
   id: string;
   name: string;
@@ -81,14 +83,15 @@ export interface SpeakOptions {
 }
 
 export function speakText(opts: SpeakOptions): void {
-  if (!isSpeechSynthesisSupported() || !opts.text.trim()) {
+  const cleaned = cleanNarrationText(opts.text);
+  if (!isSpeechSynthesisSupported() || !cleaned) {
     opts.onEnd?.();
     return;
   }
 
   window.speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(opts.text);
+  const utterance = new SpeechSynthesisUtterance(cleaned);
   if (opts.voice) {
     utterance.voice = opts.voice;
     utterance.lang = opts.voice.lang;

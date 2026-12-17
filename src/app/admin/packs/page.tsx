@@ -72,6 +72,51 @@ export default function AdminMicroPacksPage() {
   }, []);
 
   const selected = packs.find((p) => p.id === selectedId) || packs[0] || null;
+  const [ttsVoice, setTtsVoice] = useState<"en-IN-NeerjaNeural" | "en-IN-PrabhatNeural">(
+    "en-IN-NeerjaNeural"
+  );
+  const [generatingSlideId, setGeneratingSlideId] = useState<string | null>(null);
+
+  const handleGenerateSlideVoice = async (slide: MicroSlide) => {
+    if (!selected) return;
+    if (!slide.narrationScript.trim()) {
+      setStatusMsg({ type: "err", text: "Please enter a Voice Narration Script first." });
+      return;
+    }
+    setGeneratingSlideId(slide.id);
+    setStatusMsg(null);
+    try {
+      const res = await fetch("/api/admin/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: slide.narrationScript,
+          voice: ttsVoice,
+          packSlug: selected.slug,
+          slideId: slide.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.audioUrl) {
+        setStatusMsg({ type: "err", text: data.error || "Could not generate neural voice MP3." });
+        return;
+      }
+      updateSelected((p) => ({
+        ...p,
+        slides: p.slides.map((s) =>
+          s.id === slide.id ? { ...s, audioUrl: data.audioUrl } : s
+        ),
+      }));
+      setStatusMsg({
+        type: "ok",
+        text: `Generated Indian Neural MP3 (${ttsVoice.includes("Prabhat") ? "Prabhat" : "Neerja"}). Click "Save All Packs" to publish!`,
+      });
+    } catch {
+      setStatusMsg({ type: "err", text: "Network error while generating voice MP3." });
+    } finally {
+      setGeneratingSlideId(null);
+    }
+  };
 
   const updateSelected = (updater: (pack: MicroTopicPack) => MicroTopicPack) => {
     if (!selected) return;
@@ -717,16 +762,58 @@ export default function AdminMicroPacksPage() {
 
                         <div>
                           <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                            Optional MP3 Audio URL
+                            Neural Voice MP3 URL (Cached for All Students)
                           </label>
-                          <input
-                            type="text"
-                            value={slide.audioUrl || ""}
-                            onChange={(e) => updateSlide({ audioUrl: e.target.value })}
-                            placeholder="Leave blank for free AI voice"
-                            className="w-full h-9 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#141026] px-2.5 text-xs"
-                          />
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={slide.audioUrl || ""}
+                              onChange={(e) => updateSlide({ audioUrl: e.target.value })}
+                              placeholder="Click Generate MP3 or paste URL"
+                              className="flex-1 min-w-0 h-9 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#141026] px-2.5 text-xs"
+                            />
+                          </div>
                         </div>
+                      </div>
+
+                      {/* 1-Click Indian Neural Voice MP3 Generator */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#141026] border border-slate-200 dark:border-white/10 px-3 py-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={ttsVoice}
+                            onChange={(e) =>
+                              setTtsVoice(
+                                e.target.value as "en-IN-NeerjaNeural" | "en-IN-PrabhatNeural"
+                              )
+                            }
+                            aria-label="Select Indian Neural Voice"
+                            className="h-8 rounded-lg border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5 px-2 text-[11px] font-semibold"
+                          >
+                            <option value="en-IN-NeerjaNeural">Neerja (Indian Female Neural)</option>
+                            <option value="en-IN-PrabhatNeural">Prabhat (Indian Male Neural)</option>
+                          </select>
+                          <button
+                            type="button"
+                            disabled={generatingSlideId === slide.id}
+                            onClick={() => void handleGenerateSlideVoice(slide)}
+                            className="h-8 px-3 rounded-lg bg-[#14382C] hover:bg-[#A54B22] disabled:opacity-50 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-[#E6A63A]" />
+                            {generatingSlideId === slide.id
+                              ? "Generating MP3..."
+                              : slide.audioUrl
+                              ? "Regenerate Neural MP3"
+                              : "Generate Neural MP3"}
+                          </button>
+                        </div>
+                        {slide.audioUrl && (
+                          <audio
+                            controls
+                            preload="none"
+                            src={slide.audioUrl}
+                            className="h-8 max-w-[220px]"
+                          />
+                        )}
                       </div>
                     </div>
                   );

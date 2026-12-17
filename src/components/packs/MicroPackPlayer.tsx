@@ -87,6 +87,8 @@ export function MicroPackPlayer({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [audioSpeed, setAudioSpeed] = useState<(typeof AUDIO_SPEEDS)[number]>(1);
   const [autoNext, setAutoNext] = useState(false);
+  const [showScript, setShowScript] = useState(false);
+  const [activeBulletIdx, setActiveBulletIdx] = useState<number | null>(null);
   const [fontScale, setFontScale] = useState<FontScale>("normal");
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>("");
@@ -139,6 +141,7 @@ export function MicroPackPlayer({
       audioRef.current.currentTime = 0;
     }
     setIsSpeaking(false);
+    setActiveBulletIdx(null);
   }, []);
 
   // Load persisted font scale & cache pack offline for 4G dropouts
@@ -237,6 +240,7 @@ export function MicroPackPlayer({
 
       const handleFinished = () => {
         setIsSpeaking(false);
+        setActiveBulletIdx(null);
         if (autoNext && idx < pack.slides.length - 1) {
           autoNextTimerRef.current = setTimeout(() => {
             const nextIndex = idx + 1;
@@ -246,25 +250,81 @@ export function MicroPackPlayer({
         }
       };
 
+      const bulletsCount = Math.max(1, targetSlide.bullets.length);
+
       if (targetSlide.audioUrl?.trim()) {
         const audio = new Audio(targetSlide.audioUrl.trim());
         audio.playbackRate = speed;
         audioRef.current = audio;
         setIsSpeaking(true);
+        setActiveBulletIdx(0);
+
+        // Sync live bullet highlight with MP3 playback progress
+        audio.ontimeupdate = () => {
+          if (audio.duration && Number.isFinite(audio.duration) && audio.duration > 0) {
+            const ratio = Math.min(0.999, audio.currentTime / audio.duration);
+            setActiveBulletIdx(Math.floor(ratio * bulletsCount));
+          }
+        };
+
+        // Wire Android / iOS lock-screen Media Session controls
+        if (typeof navigator !== "undefined" && "mediaSession" in navigator) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: targetSlide.heading,
+              artist: pack.title,
+              album: "microGK 9:16 Audio",
+            });
+            navigator.mediaSession.setActionHandler("play", () => {
+              audio.play().catch(() => {});
+              setIsSpeaking(true);
+            });
+            navigator.mediaSession.setActionHandler("pause", () => {
+              audio.pause();
+              setIsSpeaking(false);
+            });
+            navigator.mediaSession.setActionHandler("previoustrack", () => {
+              if (idx > 0) goToSlide(idx - 1);
+            });
+            navigator.mediaSession.setActionHandler("nexttrack", () => {
+              if (idx < pack.slides.length - 1) goToSlide(idx + 1);
+            });
+          } catch {
+            // ignore unsupported mediaSession
+          }
+        }
+
         audio.onended = handleFinished;
-        audio.onerror = () => setIsSpeaking(false);
-        audio.play().catch(() => setIsSpeaking(false));
+        audio.onerror = () => {
+          setIsSpeaking(false);
+          setActiveBulletIdx(null);
+        };
+        audio.play().catch(() => {
+          setIsSpeaking(false);
+          setActiveBulletIdx(null);
+        });
         return;
       }
 
+      const scriptLen = Math.max(1, targetSlide.narrationScript.length);
       speakText({
         text: targetSlide.narrationScript,
         voice: activeVoiceObj,
         lang: "en-IN",
         rate: speed,
-        onStart: () => setIsSpeaking(true),
+        onStart: () => {
+          setIsSpeaking(true);
+          setActiveBulletIdx(0);
+        },
+        onWordBoundary: (charIndex) => {
+          const ratio = Math.min(0.999, charIndex / scriptLen);
+          setActiveBulletIdx(Math.floor(ratio * bulletsCount));
+        },
         onEnd: handleFinished,
-        onError: () => setIsSpeaking(false),
+        onError: () => {
+          setIsSpeaking(false);
+          setActiveBulletIdx(null);
+        },
       });
     },
     [activeVoiceObj, autoNext, pack.slides]
@@ -521,6 +581,20 @@ export function MicroPackPlayer({
                     type="button"
                     onClick={() => {
                       triggerHaptic(8);
+                      setShowScript((s) => !s);
+                    }}
+                    className={`h-7 px-2.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                      showScript
+                        ? "bg-[#A54B22] text-[#F6F0E3]"
+                        : "bg-white dark:bg-white/10 border border-[#14382C]/15 text-[#14382C]/70 dark:text-slate-300"
+                    }`}
+                  >
+                    Script
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
                       setAutoNext((v) => !v);
                     }}
                     className={`h-7 px-2.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
@@ -529,10 +603,16 @@ export function MicroPackPlayer({
                         : "bg-white dark:bg-white/10 border border-[#14382C]/15 text-[#14382C]/70 dark:text-slate-300"
                     }`}
                   >
-                    Auto-Next {autoNext ? "ON" : "OFF"}
+                    Auto {autoNext ? "ON" : "OFF"}
                   </button>
                 </div>
               </div>
+
+              {showScript && currentSlide.narrationScript && (
+                <div className="rounded-2xl bg-[#F6F0E3] dark:bg-white/[0.05] border border-[#14382C]/10 px-3.5 py-2.5 text-xs text-[#14382C]/80 dark:text-slate-300 leading-relaxed">
+                  {currentSlide.narrationScript}
+                </div>
+              )}
 
               <div className="h-1.5 rounded-full bg-[#ECE4D0] dark:bg-white/10 overflow-hidden">
                 <div
@@ -575,15 +655,26 @@ export function MicroPackPlayer({
                 </h2>
 
                 <ul className={`space-y-2.5 ${bodyTextClass} text-slate-700 dark:text-slate-200`}>
-                  {currentSlide.bullets.map((b, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-2.5 rounded-xl bg-[#F6F0E3] dark:bg-white/[0.04] px-3.5 py-2.5 border border-black/[0.04] dark:border-white/[0.06]"
-                    >
-                      <span className="mt-2 h-2 w-2 rounded-full bg-[#A54B22] shrink-0" />
-                      <HighlightedBullet text={b} />
-                    </li>
-                  ))}
+                  {currentSlide.bullets.map((b, i) => {
+                    const isActiveBullet = isSpeaking && activeBulletIdx === i;
+                    return (
+                      <li
+                        key={i}
+                        className={`flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 border transition-colors ${
+                          isActiveBullet
+                            ? "bg-[#E6A63A]/20 border-[#A54B22]/45 shadow-xs"
+                            : "bg-[#F6F0E3] dark:bg-white/[0.04] border-black/[0.04] dark:border-white/[0.06]"
+                        }`}
+                      >
+                        <span
+                          className={`mt-2 h-2 w-2 rounded-full shrink-0 transition-transform ${
+                            isActiveBullet ? "bg-[#14382C] scale-125" : "bg-[#A54B22]"
+                          }`}
+                        />
+                        <HighlightedBullet text={b} />
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </div>
