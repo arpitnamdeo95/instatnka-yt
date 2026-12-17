@@ -789,6 +789,72 @@ export function MicroGkMobileApp() {
                   </Link>
                 </section>
 
+                {/* COMPACT FLAT 3-COLUMN STATS STRIP */}
+                <section aria-label="Study overview" className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setCourseSubTab("chapters");
+                      setTab("course");
+                    }}
+                    className="rounded-2xl bg-white border border-[#14382C]/10 p-3 text-left space-y-1 cursor-pointer active:scale-[0.98] transition-transform"
+                  >
+                    <p className="text-xs font-semibold text-[#14382C]/60">Progress</p>
+                    <p
+                      className="text-2xl font-bold text-[#14382C] leading-none"
+                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                    >
+                      {progressPct}%
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      router.push("/packs");
+                    }}
+                    className="rounded-2xl bg-white border border-[#14382C]/10 p-3 text-left space-y-1 cursor-pointer active:scale-[0.98] transition-transform"
+                  >
+                    <p className="text-xs font-semibold text-[#14382C]/60">Packs</p>
+                    <p
+                      className="text-2xl font-bold text-[#14382C] leading-none"
+                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                    >
+                      {packs.length}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      if (hasFullAccess) setTab("profile");
+                      else setCheckoutOpen(true);
+                    }}
+                    className={`rounded-2xl border p-3 text-left space-y-1 cursor-pointer active:scale-[0.98] transition-transform ${
+                      hasFullAccess
+                        ? "bg-[#14382C] border-[#E6A63A]/50 text-[#F6F0E3]"
+                        : "bg-white border-[#A54B22]/25 text-[#14382C]"
+                    }`}
+                  >
+                    <p
+                      className={`text-xs font-semibold ${
+                        hasFullAccess ? "text-[#E6A63A]" : "text-[#14382C]/60"
+                      }`}
+                    >
+                      Plan
+                    </p>
+                    <p
+                      className="text-2xl font-bold leading-none truncate"
+                      style={{ fontFamily: "var(--font-lora), Georgia, serif" }}
+                    >
+                      {hasFullAccess ? "PRO" : "Guest"}
+                    </p>
+                  </button>
+                </section>
+
                 {/* DUE FOR REVISION TODAY QUICK ALERT */}
                 {dueToday.length > 0 && (
                   <button
@@ -846,6 +912,30 @@ export function MicroGkMobileApp() {
                     );
                   })}
                 </section>
+
+                {/* FLAT DAILY 5-MCQ CHECK-IN BAR */}
+                <Link
+                  href="/daily"
+                  onClick={() => triggerHaptic(8)}
+                  className="rounded-2xl bg-[#ECE4D0] border border-[#14382C]/12 px-4 py-3.5 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="h-10 w-10 rounded-xl bg-[#E6A63A] text-[#14382C] flex items-center justify-center shrink-0">
+                      <Flame className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-base font-bold text-[#14382C] leading-snug">
+                        Daily 5-MCQ Quiz
+                      </p>
+                      <p className="text-xs font-semibold text-[#14382C]/70">
+                        Kerala PSC daily drill
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-[#A54B22] inline-flex items-center gap-1 shrink-0">
+                    Start <ArrowRight className="h-4 w-4" />
+                  </span>
+                </Link>
 
                 {/* MICRO-PACKS HORIZONTAL CAROUSEL */}
                 {packs.length > 0 && (
@@ -926,6 +1016,45 @@ export function MicroGkMobileApp() {
                     </div>
                   </section>
                 )}
+
+                {/* FLAT 2-COLUMN QUICK SHORTCUTS: REVISION & SAVED */}
+                <section aria-label="Quick shortcuts" className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setTab("revision");
+                    }}
+                    className="rounded-2xl bg-white border border-[#14382C]/12 p-4 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="text-sm font-bold text-[#14382C]">Revision</p>
+                      <p className="text-xs font-semibold text-[#A54B22]">
+                        {dueToday.length > 0 ? `${dueToday.length} due` : "3 & 7-day"}
+                      </p>
+                    </div>
+                    <CalendarClock className="h-5 w-5 text-[#14382C]/70 shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setCourseSubTab("chapters");
+                      setLessonFilter("saved");
+                      setTab("course");
+                    }}
+                    className="rounded-2xl bg-white border border-[#14382C]/12 p-4 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="text-sm font-bold text-[#14382C]">Saved</p>
+                      <p className="text-xs font-semibold text-[#14382C]/65">
+                        {savedLessonIds.length} bookmarked
+                      </p>
+                    </div>
+                    <Bookmark className="h-5 w-5 text-[#A54B22] shrink-0" />
+                  </button>
+                </section>
               </>
             )}
 
